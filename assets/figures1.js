@@ -1,166 +1,145 @@
-// Lecture 1. Each slide keeps its own examples, even when figures share a model.
+// Lecture 1 · Three observations and a line through the origin.
 (() => {
+  'use strict';
   const saved = new Map();
-  const ink = '#182428', slate = '#435158', berry = '#861f41', sea = '#096c70', gold = '#e87722';
-  const grid = '#d8dfe0';
-  const fmt = (n, places = 2) => String(+n.toFixed(places)).replace('-', '−');
-  const text = (x, y, label, size = 17, color = slate, align = 'middle', weight = 510) =>
-    `<text x="${x}" y="${y}" fill="${color}" font-size="${size}" text-anchor="${align}" style="font-weight:${weight}">${label}</text>`;
-  const line = (a, b, c, d, color = grid, width = 1.2, dash = '') =>
-    `<line x1="${a}" y1="${b}" x2="${c}" y2="${d}" stroke="${color}" stroke-width="${width}" stroke-dasharray="${dash || 'none'}"/>`;
-  const point = (x, y, r, fill, stroke = 'white', sw = 2) =>
-    `<circle cx="${x}" cy="${y}" r="${r}" fill="${fill}" stroke="${stroke}" stroke-width="${sw}"/>`;
-  const dot = (x, y) => point(x, y, 8, gold, ink, 1.8);
-  const svg = (height, label, content) =>
-    `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 480 ${height}" role="img" aria-label="${label}">${content}</svg>`;
-  function parameters(p) {
-    if (p.figure === 'routes') {
-      const [g,x] = {'optimal-route':[0,4], congestion:[1,4], threshold:[.5,4]}[p.id] || [1,3];
-      return [['g','Congestion γ',0,2,.1,g], ['x','Flow x₁',0,4,.05,x]];
-    }
-    if (p.figure === 'logistic') return [['w','Weight w',-1,6,.1,p.id === 'flat-loss' ? 5 : 1]];
-    if (p.figure === 'local') return [['x','Position x',-1.5,1.5,.001,.974]];
-    return [['x','Position x',3,4,.001,3.5]];
-  }
-  function defaults(p) {
-    return Object.fromEntries(parameters(p).map(([key,,,,,v]) => [key,v]));
-  }
+  const trips = [[1,2,'A'],[2,3,'B'],[2,5,'C']];
+  const start = {intro:2, fit:2, loss:1.5, gap:1};
+  const ink='#182428', slate='#435158', berry='#861f41', teal='#096c70', orange='#e87722';
+  const fmt = (v,n=2) => String(+v.toFixed(n)).replace('-', '−');
+  const signed = v => (v>0?'+':'')+fmt(v);
+  const errors = w => trips.map(([x,y]) => x*w-y);
+  const mse = w => errors(w).reduce((sum,r) => sum+r*r,0)/trips.length;
+  const units = w => `${fmt(w)} ${w===1 ? 'minute' : 'minutes'} per mile`;
+  const text = (x,y,s,sz=17,fill=slate,anchor='middle',weight=510,cls='') =>
+    `<text class="${cls}" x="${x}" y="${y}" fill="${fill}" font-size="${sz}" text-anchor="${anchor}" style="font-weight:${weight}">${s}</text>`;
+  const line = (x1,y1,x2,y2,stroke='#d8e0e1',width=1.2,dashes='none',cls='') =>
+    `<line class="${cls}" x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="${stroke}" stroke-width="${width}" stroke-dasharray="${dashes}"/>`;
+  const circle = (x,y,r,fill,stroke='white',width=2,cls='') =>
+    `<circle class="${cls}" cx="${x}" cy="${y}" r="${r}" fill="${fill}" stroke="${stroke}" stroke-width="${width}"/>`;
+  const svg = (height,label,marks) =>
+    `<svg role="img" aria-label="${label}" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 480 ${height}">${marks}</svg>`;
 
-  // A route's width represents flow. Keep zero-flow routes visible as dashed arcs.
-  function network({x}, cost) {
-    const y = 150;
-    const route = (upper, flow, color, number) => {
-      const sign = upper ? -1 : 1, middle = y + sign * 98;
-      const path = `M45,150 C112,${y + sign * 131} 368,${y + sign * 131} 435,150`;
-      const width = 6.6 * flow;
-      let s = `<path d="${path}" fill="none" stroke="${color}" stroke-width="${flow ? width : 2.5}" stroke-linecap="round" stroke-dasharray="${flow ? 'none' : '6 8'}"/>`;
-      if (flow) {
-        const arrow = width < 10 ? 7 : Math.min(8, width*.32);
-        s += `<path d="M224,${middle-arrow} l${arrow},${arrow} -${arrow},${arrow} M239,${middle-arrow} l${arrow},${arrow} -${arrow},${arrow}" stroke="${width >= 10 ? 'white' : color}" fill="none" stroke-width="${width >= 10 ? 2.5 : 3.2}" stroke-linecap="round" stroke-linejoin="round"/>`;
-      }
-      s += text(240, upper ? 22 : 291, `Route ${number}    ·    x${upper ? '₁' : '₂'} = ${fmt(flow)}`, 21, color, 'middle', 665);
-      return s;
-    };
-    let marks = route(true,x,berry,1) + route(false,4-x,sea,2);
-    for (const [cx, letter] of [[45,'A'],[435,'B']]) {
-      marks += point(cx,y,30,ink,'white',4) + text(cx,y+8,letter,24,'white','middle',690);
-    }
-    marks += text(240,116,'Total cost',17,slate) + text(240,165,fmt(cost,4),44,ink,'middle',660)
-      + text(240,196,'4 units from A to B',17,slate);
-    return svg(300, `Flow from A to B. Route 1 carries ${fmt(x)} and route 2 carries ${fmt(4-x)}. Cost ${fmt(cost,4)}.`, marks);
-  }
-
-  function curve(X, Y, lo, hi, f, color) {
-    let d = '';
-    for (let i=0; i<=240; i++) {
-      const x = lo + (hi-lo)*i/240;
-      d += (i ? 'L' : 'M') + X(x).toFixed(2) + ',' + Y(f(x)).toFixed(2);
-    }
-    return `<path d="${d}" stroke="${color}" stroke-width="3.8" stroke-linecap="round" fill="none"/>`;
-  }
-
-  function plot({lo,hi,bottom,top,xt,yt,axis,heading,info,f,x,footer,local}) {
-    const a=48, b=457, t=51, u=footer ? 219 : 250;
-    const X = v => a+(v-lo)*(b-a)/(hi-lo);
-    const Y = v => u-(v-bottom)*(u-t)/(top-bottom);
-    const px=X(x), py=Y(f(x));
-    let s = text(8,25,heading,20,ink,'start',660)+text(470,25,info,19,berry,'end',665);
+  function axes(X,Y,xt,yt,xmax,ymax,label) {
+    let s='';
     for (const y of yt) {
-      s += line(a,Y(y),b,Y(y),y===0 ? '#849295' : grid) + text(a-12,Y(y)+5,fmt(y),15,slate,'end');
+      s += line(X(0),Y(y),X(xmax),Y(y)) + text(X(0)-12,Y(y)+5,y,16,slate,'end');
     }
-    for (const v of xt) {
-      s += line(X(v),t,X(v),u,v === 0 ? '#849295' : grid,1) + text(X(v),u+22,fmt(v),16);
+    for (const x of xt) {
+      s += line(X(x),Y(ymax),X(x),Y(0)) + text(X(x),Y(0)+22,x,16);
     }
-    s += line(a,u,b,u,'#849295') + text((a+b)/2,u+46,axis,17,slate,'middle',590);
-    if (local) s += line(a,py,b,py,sea,1.6,'5 5');
-    s += curve(X,Y,lo,hi,f,berry)+line(px,py,px,u,ink,1.6,'4 4');
-    if (local) {
-      for (const v of [-1.0241203,.97399435]) s += point(X(v),Y(f(v)),6,'white',sea,3);
+    s += line(X(0),Y(ymax),X(0),Y(0),slate,1.45) + line(X(0),Y(0),X(xmax),Y(0),slate,1.45);
+    return s + text((X(0)+X(xmax))/2,Y(0)+46,label,17,slate,'middle',570);
+  }
+
+  function fit(w,intro) {
+    const X = x => intro ? 45+x*170 : 35+x*108;
+    const Y = y => intro ? 282-39*y : 225-28*y;
+    const residuals = errors(w);
+    let s = text(8,21,'Time (min)',18,ink,'start',660);
+    s += circle(153,15,7,teal) + text(167,21,'Observed',16,slate,'start',560);
+    s += line(267,15,297,15,berry,4) + text(307,21,intro?'Model at 2 min/mile':'Predicted time',16,slate,'start',560);
+    s += axes(X,Y,[0,1,2],[0,1,2,3,4,5,6],intro?2.16:2.27,6,'Distance (miles)');
+    // Draw the two errors at distance 2 slightly apart so they remain visible
+    // even if both measured times lie on the same side of the line.
+    if (!intro) {
+      trips.forEach(([x,y],i) => {
+        const offset=[0,-6,6][i], a=X(x)+offset;
+        s += line(a,Y(y),a,Y(w*x),'#b6520e',3.6,'5 2','l1-residual');
+        s += line(a,Y(w*x),X(x),Y(w*x),'#b6520e',2.6);
+      });
     }
-    s += dot(px,py);
-    if (footer) s += text(240,297,footer,18,sea,'middle',640);
-    return svg(307,`${heading}. ${axis} equals ${fmt(x,3)}. ${info}. ${footer || ''}`,s);
-  }
-  function routes({x,g},p) {
-    const f = v => v + 3*(4-v) + g*(v**2+(4-v)**2)/2;
-    if (p.layout === 'hero') return network({x},f(x));
-    const loCost = g > .5 ? f(2 + 1/g) : f(4);
-    const bottom = Math.max(0,2*Math.floor((loCost-.6)/2));
-    const top = 2*Math.ceil(f(0)/2);
-    const yt = Array.from({length:1+(top-bottom)/2},(_,i)=> bottom+2*i);
-    const freight = x + 3*(4-x);
-    const delta = f(x)-f(4);
-    const footer = p.id === 'threshold'
-      ? `Cost change from (4, 0)    ${delta > 1e-10 ? '+' : ''}${fmt(delta,4)}`
-      : `Freight ${fmt(freight)}    +    Delay ${fmt(f(x)-freight,4)}`;
-    return plot({lo:0,hi:4,bottom,top,xt:[0,1,2,3,4],yt,axis:'Flow on route 1, x₁',
-      heading:'Total cost', info:`x₂ = ${fmt(4-x)}     ·     Cost ${fmt(f(x),4)}`,f,x,footer});
-  }
-  function logistic({w},p) {
-    const f = v => Math.log1p(Math.exp(-v));
-    const footer = p.id === 'flat-loss' ? `Loss to one decimal place    ${f(w).toFixed(1)}`
-      : w===0 ? 'Both scores tie at zero' : w>0 ? '2 of 2 correct   ·   100% accuracy' : '0 of 2 correct   ·   0% accuracy';
-    return plot({lo:-1,hi:6,bottom:0,top:1.4,xt:[-1,0,1,2,3,4,5,6],yt:[0,.4,.8,1.2],
-      axis:'Weight w', heading:'Mean logistic loss', info:`Loss ${f(w).toFixed(4)}`,f,x:w,footer});
-  }
-  function local({x}) {
-    const f = v => (v*v-1)**2+.2*v;
-    return plot({lo:-1.5,hi:1.5,bottom:-.4,top:2,xt:[-1.5,-1,-.5,0,.5,1,1.5],yt:[0,.5,1,1.5,2],
-      axis:'Position x',heading:'Two valleys', info:`f(x) = ${fmt(f(x),4)}`,f,x,local:true});
-  }
-  function interval({x}) {
-    const Y = v => 221-(v-9)*163/7;
-    const endpoint = x===3 || x===4;
-    const pane = (a,open) => {
-      const X = v => a+(v-3)*163;
-      const color = open ? berry : sea;
-      const center = a+81.5;
-      let s=text(center,25,open?'Open  (3, 4)':'Closed  [3, 4]',20,color,'middle',675);
-      for (const v of [9,12,16]) {
-        s += line(a,Y(v),a+163,Y(v)) + text(a-13,Y(v)+5,v,15,slate,'end');
+    s += line(X(0),Y(0),X(2),Y(2*w),berry,4.4,'none','l1-line');
+    s += line(X(2)-13,Y(2*w),X(2)+13,Y(2*w),berry,3);
+    s += line(X(1)-8,Y(w),X(1)+8,Y(w),berry,3);
+    for (const [x,y,letter] of trips) {
+      s += circle(X(x),Y(y),intro?8.5:11.7,teal,'white',2,'l1-observed');
+      if (intro) {
+        const right=x===2;
+        s += text(X(x)+(right?19:-17),Y(y)+(right?6:-9),`(${x}, ${y})`,18,teal,right?'start':'end',650);
+      } else {
+        s += text(X(x),Y(y)+5,letter,14.5,'white','middle',730);
       }
-      for (const v of [3,3.5,4]) {
-        s += line(X(v),Y(9),X(v),Y(16))+text(X(v),247,v,16);
-      }
-      s += curve(X,Y,3,4,v=>v*v,color);
-      s += line(X(x),Y(x*x),X(x),Y(9),ink,1.6,'4 4');
-      for (const v of [3,4]) s += point(X(v),Y(v*v),6.4,open ? 'white' : color,color,3.2);
-      if (!open || !endpoint) s += dot(X(x),Y(x*x));
-      const note = open && endpoint ? 'Outside domain' : `x² = ${fmt(x*x,6)}`;
-      return s + text(center,287,note,18,open && endpoint ? berry : ink,'middle',625);
-    };
-    return svg(305,`At x = ${fmt(x,3)}, x squared is ${fmt(x*x,6)}. ${endpoint ? 'Only the closed interval includes this point.' : 'Both intervals include this point.'}`,pane(45,false)+pane(289,true));
-  }
-  function draw(p,state) {
-    switch (p.figure) {
-      case 'routes': return routes(state,p);
-      case 'logistic': return logistic(state,p);
-      case 'local': return local(state);
-      case 'interval': return interval(state);
-      default: return '';
     }
+    const label = 'Observed trips in miles and minutes are A (1, 2), B (2, 3) and C (2, 5). A rate of '
+      +units(w)+` predicts ${fmt(w)} and ${fmt(2*w)} minutes at one and two miles.`;
+    if (intro) {
+      s += text(X(2)+19,Y(4)+6,'4 min',17,berry,'start',630);
+      return svg(336,label,s);
+    }
+    s += line(300,44,300,263,'#c9d6d6');
+    s += text(320,54,'Error (min)',17,ink,'start',660);
+    residuals.forEach((v,i) => {
+      const y=89+i*34;
+      s += text(320,y,trips[i][2],17,teal,'start',670);
+      s += text(467,y,signed(v),19,ink,'end',590,'l1-error');
+    });
+    s += line(320,176,467,176,'#c9d6d6');
+    s += text(320,204,'MSE (min²)',17,ink,'start',660);
+    s += text(320,241,mse(w).toFixed(3),28,berry,'start',690,'l1-mse');
+    return svg(279,label+` The prediction errors in minutes are ${residuals.map(signed).join(', ')}. Mean squared error ${mse(w).toFixed(3)} square minutes.`,s);
+  }
+
+  function loss(w,gap) {
+    const X = x => 43+x*138, Y = y => 225-13.6*y;
+    let s = text(7,22,'Mean squared error (min²)',18,ink,'start',660)
+      + text(466,22,`F(w) = ${mse(w).toFixed(3)}`,19,berry,'end',680,'l1-mse');
+    const a=X(1), b=X(1.5), top=Y(13);
+    if (gap) {
+      s += `<rect x="${a}" y="${top}" width="${b-a}" height="${Y(0)-top}" fill="#fce9d9"/>`;
+    }
+    s += axes(X,Y,[0,.5,1,1.5,2,2.5,3],[0,3,6,9,12],3,13,'Rate w (min/mile)');
+    if (gap) {
+      for (const x of [a,b]) s += line(x,top,x,Y(0),'#aa510e',1.4,'4 4');
+      s += text((a+b)/2,80,'Gap',17,'#8e420e','middle',680);
+    }
+    // Quadratic Bézier control point from the tangent at the start of each piece.
+    for (const [lo,hi] of gap ? [[0,1],[1.5,3]] : [[0,3]]) {
+      const mid=(lo+hi)/2, control=mse(lo)+6*(lo-2)*(mid-lo);
+      s += `<path class="l1-curve" d="M${X(lo)},${Y(mse(lo))} Q${X(mid)},${Y(control)} ${X(hi)},${Y(mse(hi))}" fill="none" stroke="${berry}" stroke-width="4.2" stroke-linecap="round"/>`;
+    }
+    if (gap) {
+      for (const x of [0,1,1.5,3]) s += circle(X(x),Y(mse(x)),5.1,berry,berry,1);
+      s += circle(X(2),Y(mse(2)),6.4,teal,ink,1.4);
+    }
+    s += line(X(w),Y(mse(w)),X(w),Y(0),ink,1.7,'4 4');
+    s += circle(X(w),Y(mse(w)),8.2,orange,ink,1.8,'l1-current');
+    const domain = gap
+      ? 'Rates from 0 to 1 and 1.5 to 3 are allowed, including their endpoints. The error at 1 is 3.667 and at 2 is 0.667.'
+      : 'The curve shows rates from 0 to 3 and reaches its minimum at 2.';
+    return svg(279,`${domain} At ${units(w)} the mean squared error is ${mse(w).toFixed(3)} square minutes.`,s);
+  }
+
+  function draw(name,w) {
+    return name==='intro'||name==='fit' ? fit(w,name==='intro') : loss(w,name==='gap');
   }
   function html(p,paper=false) {
-    const state = saved.get(p.id) || defaults(p);
-    const controls = parameters(p).map(([key,label,min,max,step]) => {
-      const value = state[key];
-      const input = paper ? '' : `<input type="range" data-l1="${key}" aria-label="${label}" min="${min}" max="${max}" step="${step}" value="${value}">`;
-      return `<label><span>${label}</span><span class="l1-value">${fmt(value,3)}</span>${input}</label>`;
-    }).join('');
-    return `<div class="l1-figure"><div class="l1-plot" aria-live="polite" aria-atomic="true">${draw(p,state)}</div><div class="l1-controls">${controls}</div></div>`;
+    const name=p.figure, w=saved.get(p.id) ?? start[name];
+    const label = name==='gap' ? 'Rate w (min/mile), skipping the gap from 1 to 1.5' : 'Rate w (min/mile)';
+    const input = paper ? '' : `<input type="range" data-l1="w" min="0" max="3" step="0.05" value="${w}" aria-label="${label}" aria-valuetext="${units(w)}">`;
+    const controls = name==='intro' ? '' : `<div class="l1-controls"><label><span>Rate w (min/mile)</span><span class="l1-value">${fmt(w)}</span>${input}</label></div>`;
+    return `<div class="l1-figure" data-model="${name}"><div class="l1-plot" aria-live="polite" aria-atomic="true">${draw(name,w)}</div>${controls}</div>`;
   }
   function mount(el,p) {
-    const state = saved.get(p.id) || defaults(p);
-    const plot = el.querySelector('.l1-plot');
-    for (const input of el.querySelectorAll('input[data-l1]')) {
-      const key = input.dataset.l1;
-      input.oninput = () => {
-        state[key] = input.valueAsNumber;
-        saved.set(p.id,state);
-        input.previousElementSibling.textContent = fmt(state[key],3);
-        plot.innerHTML = draw(p,state);
-      };
-    }
+    const input=el.querySelector('input[data-l1="w"]');
+    if (!input) return;
+    let dragging=false;
+    input.onpointerdown=()=>{dragging=true;};
+    input.onpointerup=input.onpointercancel=input.onkeydown=()=>{dragging=false;};
+    const plot=el.querySelector('.l1-plot'), value=el.querySelector('.l1-value');
+    input.oninput = () => {
+      let w=input.valueAsNumber;
+      if (p.figure==='gap' && w>1 && w<1.5) {
+        const last=saved.get(p.id) ?? start.gap;
+        // One key stroke crosses the exclusion. A pointer drag snaps to the closer endpoint.
+        const fromLeft=last<=1;
+        w = dragging ? (w<1.25 ? 1 : 1.5) : (fromLeft ? 1.5 : 1);
+        input.value=w;
+      }
+      saved.set(p.id,w);
+      input.setAttribute('aria-valuetext',units(w));
+      value.textContent=fmt(w);
+      plot.innerHTML=draw(p.figure,w);
+    };
   }
   window.lectureOne = {html,mount};
 })();

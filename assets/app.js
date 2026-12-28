@@ -11,7 +11,7 @@ const isGD=course.number==='09', id='ise5406-'+course.number;
 const figures=isGD?window.lectureNine:window.lectureOne;
 const cell = lecture.find(p=>p.layout==='lab');
 const key = id+'-cell-v1';
-const base = () => ({src:cell.code, committed:cell.code, trace:cell.sample||[], step:isGD?6:28,kappa:10,
+const base = () => ({src:cell.code, committed:cell.code, trace:cell.sample||[], step:isGD?6:1,kappa:10,
   text:cell.stdout||'Run the code to generate a trace.', status:cell.sample?'Notebook output':'Ready'});
 let state = base(), running=false, invalid=false;
 try {
@@ -27,26 +27,27 @@ function labPlot(){
  const t=state.trace,k=state.step;
  if(!t.length)return '<p>Run the Python cell to display its result.</p>';
  if(isGD)return figures.contours(t,k,state.kappa,true);
- let xmin=Math.min(...t.map(a=>a[0])),xmax=Math.max(...t.map(a=>a[0]));
- const cmin=Math.min(...t.map(a=>a[1])), cmax=Math.max(...t.map(a=>a[1]));
- const X=x=>46+(x-xmin)/(xmax-xmin||1)*360;
- const Y=c=>194-(c-cmin)/(cmax-cmin||1)*139;
- let g='<text x="11" y="22" fill="#1d363b" font-weight="700">Total cost</text>';
- const [flow,cost]=t[k];
- g+=`<text x="417" y="22" fill="#861f41" text-anchor="end">x₁ = ${flow.toFixed(2)} · cost = ${cost.toFixed(3)}</text>`;
- for(const n of [0,1,2,3,4]){
-   const x=xmin+(xmax-xmin)*n/4;
-   g+=`<text x="${X(x)}" y="214" font-size="14" text-anchor="middle">${+x.toFixed(2)}</text>`;
+ const [prediction, actual]=t[k];
+ const y=i=>84+59*i;
+ const trip=t.length===3?'ABC'[k]:String(k+1);
+ let g=`<text x="13" y="20" font-size="17" fill="#1d363b">Trip ${trip} · minutes</text>
+ <text x="417" y="20" font-size="16" text-anchor="end" font-weight="650" fill="#861f41">Error² = ${((prediction-actual)**2).toFixed(2)}</text>`;
+ const low=Math.min(0,...t.flat()),high=Math.max(1,...t.flat());
+ const pos=v=>53+334*(v-low)/(high-low);
+ for(let j=0;j<=4;j++){
+   const v=low+(high-low)*j/4;
+   g+=`<path d="M${pos(v)} 47V173" stroke="#d5dddb"/><text x="${pos(v)}" y="196" font-size="14" text-anchor="middle">${+v.toFixed(2)}</text>`;
  }
- for(const n of [0,1,2]){
-   const y=cmin+(cmax-cmin)*n/2;
-   g+=`<path d="M46 ${Y(y)}H406" stroke="#d5dddb"/><text x="39" y="${Y(y)+5}" text-anchor="end" font-size="14">${+y.toFixed(2)}</text>`;
- }
- const pts=t.map(([x,y])=>X(x)+','+Y(y)).join(' ');
- g+=`<polyline points="${pts}" stroke="#096c70" stroke-width="2.8" fill="none"/>
- <path d="M${X(flow)} 42V194" stroke="#861f41" stroke-dasharray="4 4"/>
- <circle cx="${X(flow)}" cy="${Y(cost)}" r="6.5" fill="#861f41" stroke="white" stroke-width="2"/>`;
- return `<svg role="img" viewBox="0 0 430 222" aria-label="Route 1 flow ${flow.toFixed(2)}. Cost ${cost.toFixed(3)}.">${g}</svg>`;
+ [prediction,actual].forEach((v,i)=>{
+   const tint=i?'#096c70':'#861f41', name=i?'Observed':'Predicted';
+   const a=pos(0),b=pos(v);
+   g+=`<text x="53" y="${y(i)-13}" font-size="15" font-weight="650" fill="${tint}">${name} · ${+v.toFixed(3)}</text>
+   <rect x="${Math.min(a,b)}" y="${y(i)-4}" width="${Math.abs(a-b)}" height="19" rx="3" fill="${tint}"/>`;
+ });
+ return `<svg role="img" viewBox="0 0 430 205" aria-label="Trip ${trip}. Prediction ${prediction.toFixed(2)} minutes. Observed ${actual.toFixed(2)} minutes.">${g}</svg>`;
+}
+function progressLabel(k,n){
+ return isGD?`Update ${k} / ${n}`:`Trip ${k+1} / ${n+1}`;
 }
 function graphHTML(compact, paper) {
  const n=Math.max(0,state.trace.length-1),k=Math.min(n,state.step);
@@ -54,7 +55,7 @@ function graphHTML(compact, paper) {
  <input type="range" aria-label="Select a point" min="0" max="${n}" value="${k}">
  <button data-inc="1" aria-label="Next point">+</button>`;
  return `<div class="figure ${compact?'compact':''}"><div class="panes">${compact?labPlot():labPlot()+figures.losses(state.trace,k,state.kappa)}</div>
- <div class="rangebar"><output>${isGD?'Update':'Sample'} ${k} / ${n}</output>${controls}</div></div>`;
+ <div class="rangebar"><output>${progressLabel(k,n)}</output>${controls}</div></div>`;
 }
 function highlighted(code){
   const escaped = encode(code);
@@ -76,9 +77,61 @@ function labHTML(paper) {
   </div>`;
 }
 
+// One question per slide. Typed notes and pen marks have their own storage.
+// Quiz choices live only in this tab and the handout always shows the reasoning.
+const attempts=new Map();
+function quizHTML(p,paper) {
+ const q=p.quiz;
+ if(paper) return p.body+`<ol type="A">${q.choices.map(t=>'<li>'+encode(t)+'</li>').join('')}</ol>
+    <div class="solution"><p><strong>Answer ${'ABC'[q.correct]}.</strong> ${encode(q.rationale)}</p></div>`;
+ return p.body+`<div class="quick-quiz" role="group" aria-label="Choose one answer">
+   <div class="quiz-options">${q.choices.map((t,i)=>`
+   <button type="button" class="quiz-option"><span class="quiz-letter">${'ABC'[i]}</span>
+      <span>${encode(t)}</span><span class="quiz-mark"></span></button>`).join('')}</div>
+   <div class="quiz-review"><div class="quiz-feedback" role="status" aria-live="polite" aria-atomic="true"></div>
+   <button class="quiz-retry" type="button" hidden>Try again</button></div>
+   </div>`;
+}
+function bindQuiz(root,p) {
+ const q=p.quiz,buttons=[...root.querySelectorAll('.quiz-option')];
+ const feedback=$('.quiz-feedback',root),retry=$('.quiz-retry',root);
+ function show(selected){
+   const answered=selected!==undefined;
+   buttons.forEach((b,i)=>{
+     const mark=$('.quiz-mark',b);
+     b.disabled=answered;
+     mark.textContent='';
+     delete b.dataset.correct;
+     if(answered && i===q.correct){
+       b.dataset.correct='true';
+       mark.textContent='✓ Correct';
+     }else if(answered && i===selected){
+       b.dataset.correct='false';
+       mark.textContent='× Your choice';
+     }
+   });
+   retry.hidden=!answered;
+   if(!answered){feedback.textContent='Select an answer to check your reasoning.';return;}
+   const right=selected===q.correct;
+   feedback.textContent=(right?'Correct. ':q.feedback[selected]+' ')+q.rationale;
+ }
+ buttons.forEach((b,i)=>b.onclick=()=>{
+   attempts.set(p.id,i);
+   show(i);
+   retry.focus({preventScroll:true});
+   if(matchMedia('(max-width:760px)').matches)feedback.parentElement.scrollIntoView({block:'nearest'});
+ });
+ retry.onclick=()=>{
+   attempts.delete(p.id);show();buttons[0].focus({preventScroll:true});
+   if(matchMedia('(max-width:760px)').matches)root.closest('.ns-stage-area')?.scrollTo(0,0);
+ };
+ show(attempts.get(p.id));
+}
+
 function content(p,paper) {
   const figure=()=>`<div class="viz">${figures.html(p,paper)}</div>`;
   switch(p.layout) {
+    case 'quiz':return quizHTML(p,paper);
     case 'visual':case 'hero':return `<div class="hero"><div>${p.body}</div>${figure()}</div>`;
     case 'pair':return p.body+`<div class="split"><div>${p.left}</div><div>${p.right}</div></div>`+p.bottom;
     case 'lab':return p.body+labHTML(paper);
@@ -90,7 +143,7 @@ function redraw(el){
   const fig=$('.figure',el);
   if(!fig||state.trace.length<2)return;
   $('.panes',fig).innerHTML=labPlot()+(fig.classList.contains('compact')?'':figures.losses(state.trace,state.step,state.kappa));
-  $('output',fig).textContent=`${isGD?'Update':'Sample'} ${state.step} / ${state.trace.length-1}`;
+  $('output',fig).textContent=progressLabel(state.step,state.trace.length-1);
   const range=$('input',fig);
   if (range) {
     range.max=state.trace.length-1;
@@ -141,6 +194,8 @@ async function runCell(){
 }
 function mount(ctx,p){
   const root=ctx.slideElement;
+  if(!isGD && matchMedia('(max-width:760px)').matches)root.closest('.ns-stage-area')?.scrollTo(0,0);
+  if(p.layout==='quiz')bindQuiz(root,p);
   if($('.viz',root))figures.mount($('.viz',root),p);
   const range=$('.rangebar input',root);
   if(range){
@@ -181,6 +236,7 @@ const slides=lecture.map(p=>({
 const view=mountNativeDeck('#native-deck',{id,metadata:{id,course:'ISE 5406',title:course.number+'  /  '+course.title,
   homeUrl:'../../index.html',homeLabel:'← Lectures',pdfLabel:'Download .ipynb',pdfUrl:course.filename},slides},{whiteboards:3});
 const links=$('.ns-document-links');
+if(!isGD)view.root.classList.add('course-regression');
 const codeButton=document.createElement('button');
 codeButton.className='ns-link-button python-link';
 codeButton.textContent='Python cell';

@@ -1,393 +1,216 @@
 const course={"title": "Nonlinear models and minimizers", "number": "01", "filename": "lecture-01.ipynb"};
 const lecture=[
  {
-  "id": "optimal-route",
-  "title": "Which route should carry the traffic?",
-  "body": "<p>Ship four units from one origin to one destination. We can divide the shipment between two routes.</p>\n<p>\\[x_1+x_2=4,\\qquad x_1,x_2\\geq 0.\\]</p>\n<p>Route 1 costs 1 per unit. Route 2 costs 3. Start with zero congestion.</p>\n<blockquote>\n<p>When would you pay for the expensive route?</p>\n</blockquote>\n",
+  "id": "fit-intro",
+  "title": "How do we know a line fits best?",
+  "body": "<p>Two trips of the same distance took different amounts of time. A single line cannot predict both times exactly.</p>\n<p><strong>Today we will</strong></p>\n<ol>\n<li>Turn a prediction problem into an optimization model.</li>\n<li>Find the line through the origin with the smallest mean squared error.</li>\n<li>Explain how a local minimum can fail to be global.</li>\n</ol>\n",
   "bottom": "",
   "layout": "hero",
-  "section": "Nonlinear models and solutions",
-  "figure": "routes"
+  "section": "Lecture 1 · Nonlinear programming",
+  "figure": "intro"
  },
  {
-  "id": "diagnostic",
-  "title": "Which moves keep the shipment feasible?",
-  "body": "<p>Start at \\((x_1,x_2)=(4,0)\\). Work alone for a minute, then compare with a neighbor.</p>\n",
-  "bottom": "<blockquote>\n<p>Which feasible move, if any, reduces the original cost?</p>\n</blockquote>\n",
+  "id": "course-goal",
+  "title": "What should we expect from a solver?",
+  "body": "<p>In ISE 5405, a linear program had a linear objective and linear constraints. We will keep the idea of a feasible decision and allow nonlinear relationships.</p>\n",
+  "bottom": "<blockquote>\n<p>In homework and exams, explain the evidence behind a result. Today we can find a best decision and prove it by hand.</p>\n</blockquote>\n",
   "layout": "pair",
-  "section": "Ungraded diagnostic",
-  "left": "<p><strong>Test a direction</strong></p>\n<p>Consider the proposed change</p>\n<p>\\[(4,0)+t(-1,1).\\]</p>\n<p>For which values of \\(t\\) are both flows nonnegative?</p>\n",
-  "right": "<p><strong>Test a claim</strong></p>\n<p>A dispatcher proposes \\((3,0)\\) because its cost is only 3.</p>\n<p>Which condition fails? Repair the plan by changing just one flow.</p>\n"
+  "section": "Course introduction · From ISE 5405 to ISE 5406",
+  "left": "<p><strong>Finding a candidate</strong></p>\n<p>How can an algorithm improve a model using training data?</p>\n<p>We will compare gradient descent, Newton’s method and stochastic updates.</p>\n",
+  "right": "<p><strong>Defending a conclusion</strong></p>\n<p>Which feasible decisions could beat a proposed solution?</p>\n<p>We will use curvature, constraints and multipliers to justify our answers.</p>\n"
  },
  {
-  "id": "linear",
-  "title": "A lower bound settles the linear case",
-  "body": "<p>The move \\((4-t,t)\\) describes every feasible split exactly once when \\(0\\leq t\\leq4\\).</p>\n<p>\\[(4-t)+3t=4+2t.\\]</p>\n<blockquote>\n<p>Which feasible split attains the lower bound of 4?</p>\n</blockquote>\n<div class=\"solution\" data-reveal=\"1\"><p>Every positive transfer adds cost. Only \\(t=0\\) attains the bound.</p>\n<p>\\[(x_1^\\star,x_2^\\star)=(4,0).\\]</p>\n</div>",
+  "id": "trip-data",
+  "title": "What can the dispatcher choose?",
+  "body": "<p>A dispatcher wants a quick travel-time estimate for a new trip. The dispatch log contains three trips with known distances and travel times.</p>\n<table>\n<thead>\n<tr>\n<th style=\"text-align:left\">Trip</th>\n<th style=\"text-align:right\">Distance \\(x\\) (miles)</th>\n<th style=\"text-align:right\">Observed time \\(y\\) (minutes)</th>\n</tr>\n</thead>\n<tbody>\n<tr>\n<td style=\"text-align:left\">A</td>\n<td style=\"text-align:right\">1</td>\n<td style=\"text-align:right\">2</td>\n</tr>\n<tr>\n<td style=\"text-align:left\">B</td>\n<td style=\"text-align:right\">2</td>\n<td style=\"text-align:right\">3</td>\n</tr>\n<tr>\n<td style=\"text-align:left\">C</td>\n<td style=\"text-align:right\">2</td>\n<td style=\"text-align:right\">5</td>\n</tr>\n</tbody>\n</table>\n<p>Use a single rate \\(w\\ge 0\\) in minutes per mile. The predicted time is \\(\\hat y=wx\\). This <strong>linear regression</strong> model assumes zero time at zero distance.</p>\n<blockquote>\n<p>Both two-mile trips get the same prediction, \\(2w\\). How should we measure the cost of getting a prediction wrong?</p>\n</blockquote>\n",
   "bottom": "",
-  "layout": "proof",
-  "section": "Linear programming review"
+  "layout": "ledger",
+  "section": "Example 1.1 · Predicting travel time"
  },
  {
-  "id": "congestion",
-  "title": "What does congestion cost?",
-  "body": "<p>Add a delay cost of \\(\\gamma x_i^2/2\\) on each route \\(i\\), with \\(\\gamma\\geq 0\\).</p>\n<p>\\[C_\\gamma=x_1+3x_2+\\tfrac{\\gamma}{2}(x_1^2+x_2^2).\\]</p>\n<p>Doubling a flow quadruples its delay cost.</p>\n<blockquote>\n<p>Set \\(\\gamma=1\\). Move one unit to route 2. What changes?</p>\n</blockquote>\n",
+  "id": "trip-residuals",
+  "title": "Why square the prediction errors?",
+  "body": "<p>Try \\(w=2\\) minutes per mile. The signed error \\(e=\\hat y-y\\) is the prediction minus the observed time.</p>\n<table>\n<thead>\n<tr>\n<th style=\"text-align:left\">Trip</th>\n<th style=\"text-align:right\">Miles</th>\n<th style=\"text-align:right\">Actual (min)</th>\n<th style=\"text-align:right\">Predicted (min)</th>\n<th style=\"text-align:right\">Error (min)</th>\n<th style=\"text-align:right\">Error² (min²)</th>\n</tr>\n</thead>\n<tbody>\n<tr>\n<td style=\"text-align:left\">A</td>\n<td style=\"text-align:right\">1</td>\n<td style=\"text-align:right\">2</td>\n<td style=\"text-align:right\">2</td>\n<td style=\"text-align:right\">0</td>\n<td style=\"text-align:right\">0</td>\n</tr>\n<tr>\n<td style=\"text-align:left\">B</td>\n<td style=\"text-align:right\">2</td>\n<td style=\"text-align:right\">3</td>\n<td style=\"text-align:right\">4</td>\n<td style=\"text-align:right\">+1</td>\n<td style=\"text-align:right\">1</td>\n</tr>\n<tr>\n<td style=\"text-align:left\">C</td>\n<td style=\"text-align:right\">2</td>\n<td style=\"text-align:right\">5</td>\n<td style=\"text-align:right\">4</td>\n<td style=\"text-align:right\">−1</td>\n<td style=\"text-align:right\">1</td>\n</tr>\n</tbody>\n</table>\n<p>The signed errors add to zero. Squaring each error prevents an overestimate from canceling an underestimate.</p>\n<p>\\[\\text{Mean squared error (MSE)}=\\frac{0^2+1^2+(-1)^2}{3}=\\frac23\\ \\text{min}^2.\\]</p>\n",
+  "bottom": "",
+  "layout": "ledger",
+  "section": "Example 1.1 · Predicting travel time"
+ },
+ {
+  "id": "trip-fit",
+  "title": "One slope changes three predictions",
+  "body": "<p>The dots are recorded trips. The line gives the predicted time \\(wx\\) for each distance \\(x\\).</p>\n<p>Compare rates of <strong>1</strong> and <strong>2</strong> minutes per mile. The MSE averages the squares of the three vertical gaps.</p>\n<blockquote>\n<p>At \\(w=1\\) the errors are \\(-1,-1,-3\\). Their squares average to \\(11/3\\). Which rate fits better?</p>\n</blockquote>\n",
   "bottom": "",
   "layout": "visual",
-  "section": "A nonlinear objective",
-  "figure": "routes"
+  "section": "Example 1.1 · Predicting travel time",
+  "figure": "fit"
  },
  {
-  "id": "cost-ledger",
-  "title": "A higher freight bill can save money",
-  "body": "<p>Keep \\(\\gamma=1\\). Compare the freight charges and the cost of delay separately.</p>\n",
-  "bottom": "<blockquote>\n<p>Have we proved that the second split is optimal? What remains to check?</p>\n</blockquote>\n",
-  "layout": "pair",
-  "section": "A nonlinear objective",
-  "left": "<p><strong>All on route 1</strong></p>\n<p>The split \\((4,0)\\) costs 4 in freight.</p>\n<p>\\[\\text{Delay}=\\tfrac12(4^2+0^2)=8.\\]</p>\n<p>Total cost is <strong>12</strong>.</p>\n",
-  "right": "<p><strong>Divert one unit</strong></p>\n<p>The split \\((3,1)\\) costs 6 in freight.</p>\n<p>\\[\\text{Delay}=\\tfrac12(3^2+1^2)=5.\\]</p>\n<p>Total cost is <strong>11</strong>.</p>\n"
+  "id": "trip-quiz-1",
+  "title": "Which quantity can training change?",
+  "body": "<p>The log contains the trips \\((1,2),(2,3),(2,5)\\) in miles and minutes. We fit the model \\(\\hat y=wx\\) to these records. What does the optimizer choose?</p>\n",
+  "bottom": "",
+  "layout": "quiz",
+  "section": "Quick quiz 1 of 3 · Example 1.1",
+  "quiz": {
+   "choices": [
+    "The distances of the three trips",
+    "The rate w in minutes per mile",
+    "The travel times recorded in the log"
+   ],
+   "correct": 1,
+   "rationale": "The rate is the adjustable parameter. Changing it changes all three predictions.",
+   "feedback": [
+    "The distances are measurements taken before fitting.",
+    "",
+    "The observed times are the targets we compare predictions with."
+   ]
+  }
  },
  {
-  "id": "reduce",
-  "title": "Search over one flow",
-  "body": "<p>Let \\(s=x_1\\) be the flow on route 1. The balance equation fixes \\(x_2=4-s\\). Define the cost of the resulting split.</p>\n<p>\\[c_\\gamma(s)=s+3(4-s)+\\tfrac{\\gamma}{2}\\big[s^2+(4-s)^2\\big].\\]</p>\n<blockquote>\n<p>What interval must we search? Expand the expression for \\(\\gamma=1\\).</p>\n</blockquote>\n<div class=\"solution\" data-reveal=\"1\"><p>Nonnegativity of both flows gives the endpoints.</p>\n<p>\\[0\\le s\\le 4,\\qquad c_1(s)=s^2-6s+20.\\]</p>\n</div>",
+  "id": "trip-map",
+  "title": "From a fitted line to an optimization problem",
+  "body": "<p>Testing two rates tells us which one we prefer. To compare a candidate with <strong>every allowed choice</strong>, we need to name the choices and the rule for comparing them.</p>\n<table>\n<thead>\n<tr>\n<th style=\"text-align:left\">Role</th>\n<th style=\"text-align:left\">General notation</th>\n<th style=\"text-align:left\">Example 1.1</th>\n</tr>\n</thead>\n<tbody>\n<tr>\n<td style=\"text-align:left\">Fixed data</td>\n<td style=\"text-align:left\">Given observations</td>\n<td style=\"text-align:left\">The three distance and time pairs</td>\n</tr>\n<tr>\n<td style=\"text-align:left\">Decision</td>\n<td style=\"text-align:left\">\\(z\\)</td>\n<td style=\"text-align:left\">Rate \\(w\\) in minutes per mile</td>\n</tr>\n<tr>\n<td style=\"text-align:left\">Feasible set</td>\n<td style=\"text-align:left\">\\(S\\)</td>\n<td style=\"text-align:left\">All nonnegative rates</td>\n</tr>\n<tr>\n<td style=\"text-align:left\">Objective</td>\n<td style=\"text-align:left\">\\(f(z)\\)</td>\n<td style=\"text-align:left\">Mean squared error \\(F(w)\\)</td>\n</tr>\n</tbody>\n</table>\n<blockquote>\n<p>In this lecture \\(x\\) denotes an observed distance. We use \\(z\\) for a generic decision so the two roles stay distinct.</p>\n</blockquote>\n",
+  "bottom": "",
+  "layout": "ledger",
+  "section": "General theory · Formulation"
+ },
+ {
+  "id": "general-form",
+  "title": "How do constraints define our choices?",
+  "body": "<p>Let \\(z\\in\\mathbb R^n\\) collect the quantities we can change. A point is <strong>feasible</strong> if it satisfies every constraint. The set of all such points is \\(S\\).</p>\n<p>\\[\\min_{z\\in S} f(z)\n\\qquad S=\\{z:g_i(z)\\le 0\\ \\text{for all }i,\\quad h_j(z)=0\\ \\text{for all }j\\}.\\]</p>\n<p>Each \\(g_i\\) describes an inequality and each \\(h_j\\) an equality. Either group may be empty.</p>\n<blockquote>\n<p>How do we express the nonnegative rate in this notation?</p>\n</blockquote>\n<div class=\"solution\" data-reveal=\"1\"><p>Here \\(n=1\\), \\(z=w\\) and \\(g_1(w)=-w\\). There are no equalities, so \\(S=[0,\\infty)\\).</p>\n</div>",
   "bottom": "",
   "layout": "proof",
-  "section": "Eliminating an equality"
+  "section": "General theory · Formulation"
  },
  {
-  "id": "sample",
-  "title": "Find the cheapest sampled split",
-  "body": "<p>Run the grid search. Change <strong>gamma</strong> from 1.0 to 0.8. Could a split between two samples cost less?</p>\n",
+  "id": "linear-or-nonlinear",
+  "title": "Why is linear regression a nonlinear program?",
+  "body": "<p>An optimization problem is linear when its objective and constraint functions are affine in the decisions. An affine function has the form \\(a^\\top z+b\\).</p>\n",
+  "bottom": "<blockquote>\n<p>The constraint \\(-w\\le0\\) is linear. The quadratic objective makes this a nonlinear program. A nonlinear constraint could also do so.</p>\n</blockquote>\n",
+  "layout": "pair",
+  "section": "General theory · Formulation",
+  "left": "<p><strong>Prediction rule</strong></p>\n<p>For one trip, the distance \\(x\\) is fixed.</p>\n<p>\\[\\hat y=wx\\]</p>\n<p>Doubling the rate doubles the predicted time.</p>\n",
+  "right": "<p><strong>Optimization objective</strong></p>\n<p>For three trips, the average squared error is</p>\n<p>\\[F(w)=\\frac13\\sum_{i=1}^3(wx_i-y_i)^2.\\]</p>\n<p>Squaring introduces a \\(w^2\\) term.</p>\n"
+ },
+ {
+  "id": "complete-square",
+  "title": "A lower bound for every possible slope",
+  "body": "<p>Substitute the three observations into the MSE. Multiply by 3 to clear the denominator.</p>\n<p>\\[\\begin{aligned}\n3F(w)&amp;=(w-2)^2+(2w-3)^2+(2w-5)^2\\\\\n&amp;=9w^2-36w+38\\\\\n&amp;=9(w-2)^2+2.\n\\end{aligned}\\]</p>\n<blockquote>\n<p>What does the square tell us about the smallest possible error?</p>\n</blockquote>\n<div class=\"solution\" data-reveal=\"1\"><p>Dividing by 3 gives \\(F(w)=3(w-2)^2+2/3\\ge 2/3\\). The square vanishes only at \\(w=2\\). This rate is feasible, so the bound is attained.</p>\n</div>",
+  "bottom": "",
+  "layout": "proof",
+  "section": "Return to Example 1.1 · Least squares"
+ },
+ {
+  "id": "min-vs-argmin",
+  "title": "Which number goes into the prediction rule?",
+  "body": "<p>The <strong>minimum</strong> is the best objective value. The <strong>argmin</strong> is the set of all feasible decisions attaining it.</p>\n<p>\\[\\min_{w\\ge0}F(w)=\\frac23\\]\n\\[\\operatorname*{argmin}_{w\\ge0}F(w)=\\{2\\}\\]</p>\n<p>Use <strong>2 min/mile</strong> in the prediction rule. Report <strong>2/3 min²</strong> as the MSE.</p>\n",
+  "bottom": "",
+  "layout": "visual",
+  "section": "Return to Example 1.1 · Least squares",
+  "figure": "loss"
+ },
+ {
+  "id": "trip-code",
+  "title": "Check the error on each trip",
+  "body": "<p>Run at <strong>w = 2.0</strong>. Change it to <strong>1.0</strong> and predict which trip will have the largest squared error. Compare the output with the hand calculation.</p>\n",
   "bottom": "",
   "layout": "lab",
-  "section": "Python experiment",
-  "cellId": "sample-splits",
-  "code": "gamma = 1.0\nn = 40\ntrace = []\nfor i in range(n + 1):\n    x = 4 * i / n\n    y = 4 - x\n    delay = gamma * (x*x + y*y) / 2\n    cost = x + 3*y + delay\n    trace.append((x, cost))\ns, c = min(trace, key=lambda p: p[1])\nprint(f\"Flow {s:.3f}, cost {c:.4f}\")",
+  "section": "Example 1.1 · Optional Python check",
+  "cellId": "trip-python",
+  "code": "trips = [(1, 2), (2, 3), (2, 5)]\nw = 2.0\n\ntrace = []\nsquares = []\nfor x, y in trips:\n    prediction = w * x\n    trace.append((prediction, y))\n    squares.append((prediction - y)**2)\n\nmse = sum(squares) / len(trips)\nprint(\"Squared errors\", squares)\nprint(f\"Mean squared error = {mse:.4f}\")",
   "sample": [
    [
-    0.0,
-    20.0
-   ],
-   [
-    0.1,
-    19.409999999999997
-   ],
-   [
-    0.2,
-    18.839999999999996
-   ],
-   [
-    0.3,
-    18.290000000000003
-   ],
-   [
-    0.4,
-    17.76
-   ],
-   [
-    0.5,
-    17.25
-   ],
-   [
-    0.6,
-    16.759999999999998
-   ],
-   [
-    0.7,
-    16.29
-   ],
-   [
-    0.8,
-    15.840000000000003
-   ],
-   [
-    0.9,
-    15.410000000000002
-   ],
-   [
-    1.0,
-    15.0
-   ],
-   [
-    1.1,
-    14.61
-   ],
-   [
-    1.2,
-    14.239999999999998
-   ],
-   [
-    1.3,
-    13.890000000000002
-   ],
-   [
-    1.4,
-    13.560000000000002
-   ],
-   [
-    1.5,
-    13.25
-   ],
-   [
-    1.6,
-    12.959999999999999
-   ],
-   [
-    1.7,
-    12.69
-   ],
-   [
-    1.8,
-    12.440000000000001
-   ],
-   [
-    1.9,
-    12.21
-   ],
-   [
     2.0,
-    12.0
-   ],
-   [
-    2.1,
-    11.809999999999999
-   ],
-   [
-    2.2,
-    11.64
-   ],
-   [
-    2.3,
-    11.49
-   ],
-   [
-    2.4,
-    11.360000000000001
-   ],
-   [
-    2.5,
-    11.25
-   ],
-   [
-    2.6,
-    11.16
-   ],
-   [
-    2.7,
-    11.09
-   ],
-   [
-    2.8,
-    11.04
-   ],
-   [
-    2.9,
-    11.010000000000002
-   ],
-   [
-    3.0,
-    11.0
-   ],
-   [
-    3.1,
-    11.010000000000002
-   ],
-   [
-    3.2,
-    11.040000000000001
-   ],
-   [
-    3.3,
-    11.09
-   ],
-   [
-    3.4,
-    11.16
-   ],
-   [
-    3.5,
-    11.25
-   ],
-   [
-    3.6,
-    11.36
-   ],
-   [
-    3.7,
-    11.49
-   ],
-   [
-    3.8,
-    11.64
-   ],
-   [
-    3.9,
-    11.809999999999999
+    2
    ],
    [
     4.0,
-    12.0
+    3
+   ],
+   [
+    4.0,
+    5
    ]
   ],
-  "stdout": "Flow 3.000, cost 11.0000\n"
+  "stdout": "Squared errors [0.0, 1.0, 1.0]\nMean squared error = 0.6667\n"
  },
  {
-  "id": "grid-certificate",
-  "title": "Can a grid search certify the answer?",
-  "body": "<p>Completing the square compares the best sampled split with every feasible split at once.</p>\n<p>\\[c_1(s)=11+(s-3)^2.\\]</p>\n<blockquote>\n<p>The grid includes 3. What happens when the center falls between samples?</p>\n</blockquote>\n<div class=\"solution\" data-reveal=\"1\"><p>At \\(\\gamma=0.8\\), the grid points \\(3.2\\) and \\(3.3\\) tie at \\(9.952\\). Both miss the minimum.</p>\n<p>\\[c_{0.8}(s)=9.95+0.8(s-3.25)^2.\\]</p>\n</div>",
+  "id": "trip-quiz-2",
+  "title": "What is the minimum mean squared error?",
+  "body": "<p>For the three trips, \\(F(w)=3(w-2)^2+2/3\\) and \\(w\\ge0\\). Which number belongs in the report as the smallest MSE, in square minutes?</p>\n",
   "bottom": "",
-  "layout": "proof",
-  "section": "Global optimality"
+  "layout": "quiz",
+  "section": "Quick quiz 2 of 3 · Example 1.1",
+  "quiz": {
+   "choices": [
+    "0",
+    "2",
+    "2/3"
+   ],
+   "correct": 2,
+   "rationale": "The square vanishes at w = 2, leaving 2/3 as the smallest attainable MSE.",
+   "feedback": [
+    "The signed errors cancel at w = 2, but their squares add to 2.",
+    "The number 2 is the best slope, measured in minutes per mile.",
+    ""
+   ]
+  }
  },
  {
-  "id": "threshold",
-  "title": "When does route 2 enter the plan?",
-  "body": "<p>Return to \\((4,0)\\). Set \\(\\gamma=0.5\\), then try \\(0.6\\). In each case, compare \\(x_1=4\\) with \\(x_1=3.8\\).</p>\n<blockquote>\n<p>Can diverting just 0.2 units save money even when diverting a whole unit cannot?</p>\n</blockquote>\n",
+  "id": "local-definitions",
+  "title": "Which competitors must we check?",
+  "body": "<p>Fix a feasible decision \\(z^\\star\\). To decide whether it minimizes \\(f\\), specify which other feasible decisions it must beat or tie.</p>\n",
+  "bottom": "<blockquote>\n<p>A global minimizer is automatically local. A local minimum is strict if every distinct feasible point within the chosen radius has strictly larger cost.</p>\n</blockquote>\n",
+  "layout": "pair",
+  "section": "General theory · Optimality",
+  "left": "<p><strong>Global minimum</strong></p>\n<p>Compare with <strong>every</strong> point in \\(S\\).</p>\n<p>\\[f(z^\\star)\\le f(z)\\quad\\text{for all }z\\in S.\\]</p>\n<p>One better feasible decision anywhere disproves the claim.</p>\n",
+  "right": "<p><strong>Local minimum</strong></p>\n<p>For <strong>some</strong> radius \\(r&gt;0\\), require</p>\n<p>\\[f(z^\\star)\\le f(z)\\]</p>\n<p>for all \\(z\\in S\\) with \\(\\|z-z^\\star\\|&lt;r\\). The norm measures distance.</p>\n"
+ },
+ {
+  "id": "allowed-slopes",
+  "title": "What if some rates are unavailable?",
+  "body": "<p>Keep the same data and MSE. For this experiment, allow only rates in two intervals.</p>\n<p>\\[S=[0,1]\\cup[1.5,3]\\]</p>\n<p>The shaded band marks the excluded rates. Both endpoints, 1 and 1.5, are allowed.</p>\n<blockquote>\n<p>At \\(w=1\\), can we take a small step to the right and still use an allowed rate?</p>\n</blockquote>\n",
   "bottom": "",
   "layout": "visual",
-  "section": "A change in the optimal route",
-  "figure": "routes"
+  "section": "Return to Example 1.1 · Feasibility",
+  "figure": "gap"
  },
  {
-  "id": "transfer-test",
-  "title": "Prove the switching threshold",
-  "body": "<p>Divert \\(0&lt;t\\leq 4\\) units from route 1 to route 2. Subtract the cost before the move.</p>\n<p>\\[c_\\gamma(4-t)-c_\\gamma(4)=t\\big[(2-4\\gamma)+\\gamma t\\big].\\]</p>\n<blockquote>\n<p>When can a sufficiently small positive transfer lower the cost?</p>\n</blockquote>\n<div class=\"solution\" data-reveal=\"1\"><p>At or below \\(1/2\\), both terms in brackets are nonnegative. Above it, choose</p>\n<p>\\[0&lt;t&lt;4-2/\\gamma.\\]</p>\n</div>",
+  "id": "nearby-slopes",
+  "title": "Test every nearby feasible slope",
+  "body": "<p>Take \\(w^\\star=1\\) and choose \\(r=0.4\\). The neighborhood is \\(0.6&lt;w&lt;1.4\\).</p>\n<p>\\[(0.6,1.4)\\cap\\big([0,1]\\cup[1.5,3]\\big)=(0.6,1].\\]</p>\n<p>Every other feasible neighbor has \\(w&lt;1\\), so its distance from 2 is larger than 1.</p>\n<blockquote>\n<p>How does that distance affect \\(F(w)=3(w-2)^2+2/3\\)?</p>\n</blockquote>\n<div class=\"solution\" data-reveal=\"1\"><p>For \\(0.6&lt;w&lt;1\\), we have \\((w-2)^2&gt;1\\). Thus \\(F(w)&gt;F(1)=11/3\\). This proves a strict local minimum at 1.</p>\n</div>",
   "bottom": "",
   "layout": "proof",
-  "section": "A change in the optimal route"
+  "section": "Example 1.1 · Checking a neighborhood"
  },
  {
-  "id": "model",
-  "title": "What makes a program nonlinear?",
-  "body": "<p>Choose a vector \\(x\\in\\mathbb{R}^n\\) to minimize an objective \\(f(x)\\) over a feasible set \\(S\\).</p>\n",
-  "bottom": "<blockquote>\n<p>Write one inequality for the unit disk. Which points satisfy it with equality?</p>\n</blockquote>\n",
-  "layout": "pair",
-  "section": "Nonlinear programming",
-  "left": "<p><strong>Objective</strong></p>\n<p>\\[\\min_{x\\in S} f(x)\\]</p>\n<p>Our congestion cost is quadratic when \\(\\gamma&gt;0\\). The feasible splits still lie on a line segment.</p>\n",
-  "right": "<p><strong>Constraints</strong></p>\n<p>\\[S=\\{x:g(x)\\le0,\\ h(x)=0\\}\\]</p>\n<p>Even a linear objective gives a nonlinear program if a constraint is nonlinear. A disk is one example.</p>\n"
+  "id": "trip-quiz-3",
+  "title": "How should we classify the rate 1?",
+  "body": "<p>Minimize \\(F(w)=3(w-2)^2+2/3\\) over \\([0,1]\\cup[1.5,3]\\). Every other feasible slope within distance \\(0.4\\) of 1 costs more. Which conclusion holds?</p>\n",
+  "bottom": "",
+  "layout": "quiz",
+  "section": "Quick quiz 3 of 3 · Example 1.1",
+  "quiz": {
+   "choices": [
+    "A local minimum only",
+    "A global minimum",
+    "Neither a local nor a global minimum"
+   ],
+   "correct": 0,
+   "rationale": "The nearby comparison proves local optimality. The allowed rate 2 gives 2/3, strictly below the 11/3 at rate 1.",
+   "feedback": [
+    "",
+    "A global claim has to survive comparison with both intervals.",
+    "A local test only needs one radius, and the gap rules out nearby improvements."
+   ]
+  }
  },
  {
-  "id": "value-point",
-  "title": "A point and its cost answer different questions",
-  "body": "<p>An <strong>optimal value</strong> measures performance. The <strong>argmin</strong> collects every feasible decision attaining that value.</p>\n<p>\\[\\operatorname*{argmin}_{x\\in S} f(x)=\\{x\\in S:f(x)\\le f(y)\\ \\text{for all }y\\in S\\}.\\]</p>\n<blockquote>\n<p>In the congestion model with \\(\\gamma=1\\), which number belongs on the invoice?</p>\n</blockquote>\n<div class=\"solution\" data-reveal=\"1\"><p>Send the split to the dispatcher and the total to accounting.</p>\n<p>\\[\\operatorname*{argmin}_{x\\in S} C_1(x)=\\{(3,1)\\},\\qquad \\min_{x\\in S} C_1(x)=11.\\]</p>\n</div>",
+  "id": "trip-summary",
+  "title": "What makes a fitted line the best one?",
+  "body": "<p>For our three trips, the answer depends on the objective and on which rates the dispatcher can use.</p>\n<ol>\n<li><strong>Formulate.</strong> The prediction \\(wx\\) is linear. Averaging squared errors makes training a quadratic optimization problem.</li>\n<li><strong>Prove.</strong> The identity \\(F(w)=3(w-2)^2+2/3\\) gives a global bound and a feasible rate that attains it.</li>\n<li><strong>Check the domain.</strong> Removing \\((1,1.5)\\) from \\([0,3]\\) makes 1 locally optimal. The rate 2 still wins globally.</li>\n</ol>\n<blockquote>\n<p>Next time, compare \\([0,2]\\) with \\([0,2)\\). Can the error approach its best value without any allowed rate attaining it?</p>\n</blockquote>\n",
   "bottom": "",
   "layout": "proof",
-  "section": "Language of solutions"
- },
- {
-  "id": "local-global",
-  "title": "Which competitors matter?",
-  "body": "<p>Fix a feasible point \\(x^\\star\\). Both definitions compare it with other feasible points.</p>\n",
-  "bottom": "<blockquote>\n<p>A strict local minimum requires \\(&lt;\\) for distinct nearby points. Is every global minimum strict?</p>\n</blockquote>\n",
-  "layout": "pair",
-  "section": "Language of solutions",
-  "left": "<p><strong>Global minimizer</strong></p>\n<p>\\[f(x^\\star)\\le f(x)\\]</p>\n<p>The inequality holds for every \\(x\\in S\\). One cheaper feasible point disproves the claim.</p>\n",
-  "right": "<p><strong>Local minimizer</strong></p>\n<p>\\[f(x^\\star)\\le f(x)\\]</p>\n<p>For some radius \\(r&gt;0\\), it holds for all \\(x\\in S\\) with \\(\\|x-x^\\star\\|&lt;r\\).</p>\n"
- },
- {
-  "id": "two-valleys",
-  "title": "Can both valleys contain a minimum?",
-  "body": "<p>Consider an unconstrained decision \\(x\\in\\mathbb R\\).</p>\n<p>\\[f(x)=(x^2-1)^2+0.2x.\\]</p>\n<p>Inspect the valley near \\(x=1\\). Compare nearby points, then look across the origin.</p>\n<blockquote>\n<p>What claim would a single lower point disprove?</p>\n</blockquote>\n",
-  "bottom": "",
-  "layout": "visual",
-  "section": "Local and global minima",
-  "figure": "local"
- },
- {
-  "id": "reflection",
-  "title": "Rule out half the line in one step",
-  "body": "<p>The squared term takes the same value at \\(x\\) and \\(-x\\). The linear term changes sign.</p>\n<p>\\[f(x)-f(-x)=0.4x.\\]</p>\n<blockquote>\n<p>Can any positive point be globally optimal? Does this rule out a local minimum there?</p>\n</blockquote>\n<div class=\"solution\" data-reveal=\"1\"><p>Reflection improves every positive point. Continuity gives a minimum on \\([0,2]\\). It lies inside because</p>\n<p>\\[f(1)=0.2&lt;\\min\\{f(0),f(2)\\}=1.\\]</p>\n</div>",
-  "bottom": "",
-  "layout": "proof",
-  "section": "Local and global minima"
- },
- {
-  "id": "infimum",
-  "title": "A lower bound that no decision attains",
-  "body": "<p>The <strong>infimum</strong> is the greatest lower bound of the feasible objective values. Consider</p>\n<p>\\[\\inf_{t\\in\\mathbb R} e^{-t}.\\]</p>\n<blockquote>\n<p>Zero is a lower bound. How can we exclude every positive lower bound?</p>\n</blockquote>\n<div class=\"solution\" data-reveal=\"1\"><p>For any \\(\\varepsilon&gt;0\\), a finite choice beats it. The infimum is zero and the argmin is empty.</p>\n<p>\\[t&gt;\\log(1/\\varepsilon)\\quad\\Longrightarrow\\quad 0&lt; e^{-t}&lt;\\varepsilon.\\]</p>\n</div>",
-  "bottom": "",
-  "layout": "proof",
-  "section": "Existence"
- },
- {
-  "id": "missing-endpoint",
-  "title": "Does the endpoint belong to the model?",
-  "body": "<p>Minimize \\(x^2\\) on each interval. Follow the feasible points \\(x_k=3+1/k\\) for integers \\(k\\geq 2\\).</p>\n<p>\\[[3,4]\\qquad\\text{and}\\qquad (3,4)\\]</p>\n<blockquote>\n<p>Where does the sequence converge? In which problem can you choose its limit?</p>\n</blockquote>\n",
-  "bottom": "",
-  "layout": "visual",
-  "section": "Existence",
-  "figure": "interval"
- },
- {
-  "id": "classifier",
-  "title": "How can one weight classify two observations?",
-  "body": "<p>Predict label \\(y\\in\\{-1,1\\}\\) from the sign of \\(wx\\). A zero score is a tie.</p>\n",
-  "bottom": "<blockquote>\n<p>Call the signed score the functional margin. Which weights give both observations a positive margin?</p>\n</blockquote>\n",
-  "layout": "pair",
-  "section": "A training problem",
-  "left": "<p><strong>Positive example</strong></p>\n<p>For \\((x,y)=(1,1)\\) the score is \\(w\\). The signed score is</p>\n<p>\\[y(wx)=1\\cdot w=w.\\]</p>\n",
-  "right": "<p><strong>Negative example</strong></p>\n<p>For \\((x,y)=(-1,-1)\\) the score is \\(-w\\). The signed score is</p>\n<p>\\[y(wx)=(-1)(-w)=w.\\]</p>\n"
- },
- {
-  "id": "logistic-model",
-  "title": "Turn the margin into a training objective",
-  "body": "<p>Logistic loss assigns a cost to each signed margin \\(m\\). A larger positive margin earns a smaller cost.</p>\n<p>\\[\\ell(m)=\\log(1+e^{-m}).\\]</p>\n<blockquote>\n<p>Average the two losses. How many different terms remain?</p>\n</blockquote>\n<div class=\"solution\" data-reveal=\"1\"><p>Both observations have margin \\(w\\), so training reduces to a scalar problem.</p>\n<p>\\[L(w)=\\tfrac12[\\ell(w)+\\ell(w)]=\\log(1+e^{-w}).\\]</p>\n</div>",
-  "bottom": "",
-  "layout": "proof",
-  "section": "A training problem"
- },
- {
-  "id": "accuracy",
-  "title": "Same labels, different losses",
-  "body": "<p>Compare \\(w=1\\) and \\(w=2\\). Both weights classify both examples correctly.</p>\n<p>\\[L(1)\\approx0.313,\\qquad L(2)\\approx0.127.\\]</p>\n<p>Accuracy counts correct predictions. The loss also responds to their margins.</p>\n<blockquote>\n<p>Which measure would detect a change from \\(w=2\\) to \\(w=5\\)?</p>\n</blockquote>\n",
-  "bottom": "",
-  "layout": "visual",
-  "section": "Accuracy and loss",
-  "figure": "logistic"
- },
- {
-  "id": "flat-loss",
-  "title": "Can we trust a flat-looking curve?",
-  "body": "<p>At \\(w=5\\) the loss is roughly \\(0.0067\\). A display with one decimal place reports \\(0.0\\).</p>\n<p>\\[L(w)=\\log(1+e^{-w}).\\]</p>\n<blockquote>\n<p>Is zero the loss at any finite weight? How would you test a proposed positive lower bound?</p>\n</blockquote>\n",
-  "bottom": "",
-  "layout": "visual",
-  "section": "Accuracy and loss",
-  "figure": "logistic"
- },
- {
-  "id": "one-step",
-  "title": "What happens if training continues?",
-  "body": "<p>The derivative is \\(L&#x27;(w)=-1/(1+e^w)\\). Gradient descent with unit step size subtracts that derivative.</p>\n<p>\\[w_{k+1}=w_k-L&#x27;(w_k).\\]</p>\n<blockquote>\n<p>Starting at zero, calculate two updates. What happens to their size?</p>\n</blockquote>\n<div class=\"solution\" data-reveal=\"1\"><p>The weight grows with each update. The increments shrink.</p>\n<p>\\[w_1=0.5,\\qquad w_2=0.5+\\frac{1}{1+e^{0.5}}\\approx0.878.\\]</p>\n</div>",
-  "bottom": "",
-  "layout": "proof",
-  "section": "A first training step"
- },
- {
-  "id": "change-model",
-  "title": "Two ways to control the weight",
-  "body": "<p>Suppose very large weights are undesirable. Consider two changes to the training problem.</p>\n",
-  "bottom": "<blockquote>\n<p>Could the two changes produce the same weight? Would training follow the same path?</p>\n</blockquote>\n",
-  "layout": "pair",
-  "section": "Constrained training",
-  "left": "<p><strong>Limit the decision</strong></p>\n<p>\\[\\min_{|w|\\le 2} L(w)\\]</p>\n<p>A weight of 3 is infeasible. Compare the original loss only at allowed weights.</p>\n",
-  "right": "<p><strong>Change the objective</strong></p>\n<p>\\[\\min_{w\\in\\mathbb R} L(w)+\\tfrac\\lambda2 w^2\\]</p>\n<p>With \\(\\lambda&gt;0\\), a weight of 3 remains feasible and adds a cost of \\(9\\lambda/2\\).</p>\n"
- },
- {
-  "id": "roadmap",
-  "title": "What evidence should an optimizer return?",
-  "body": "<p>A computed point is a starting place for an argument. Decide what claim you need to defend.</p>\n",
-  "bottom": "<blockquote>\n<p>Which quantity would you want to see before accepting a solver’s final answer?</p>\n</blockquote>\n",
-  "layout": "pair",
-  "section": "Questions for the semester",
-  "left": "<p><strong>Routing</strong></p>\n<p>Check that the flows meet demand. Compare their cost with a lower bound.</p>\n<p>Later, we will use multipliers to put a value on additional route capacity.</p>\n",
-  "right": "<p><strong>Training</strong></p>\n<p>Track loss, accuracy and step size separately.</p>\n<p>We will compare gradient descent, stochastic gradients and Adam using the same data budget.</p>\n"
- },
- {
-  "id": "exit",
-  "title": "Would you accept this solution?",
-  "body": "<p>A solver reports \\(u=1.99\\) and cost \\(3.0001\\) for the following problem.</p>\n<p>\\[\\inf_{0\\le u&lt;2}\\big[3+(u-2)^2\\big].\\]</p>\n<blockquote>\n<p>Give a cheaper feasible point. Then state the infimum and decide whether a minimizer exists.</p>\n</blockquote>\n<div class=\"solution\" data-reveal=\"1\"><p>Moving halfway to 2 quarters the excess cost. Every feasible point admits this improvement.</p>\n<p>\\[u&#x27;=1.995,\\qquad f(u&#x27;)=3.000025,\\qquad \\inf f=3,\\quad \\arg\\min f=\\varnothing.\\]</p>\n</div>",
-  "bottom": "",
-  "layout": "proof",
-  "section": "Individual exit problem"
+  "section": "Lecture 1 · Summary"
  }
 ];
