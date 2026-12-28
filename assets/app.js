@@ -139,9 +139,9 @@ async function runCell(){
     view.printReady=view.preparePrintDeck();
   }
 }
-function mount(ctx){
+function mount(ctx,p){
   const root=ctx.slideElement;
-  if($('.viz',root))figures.mount($('.viz',root),ctx.slide);
+  if($('.viz',root))figures.mount($('.viz',root),p);
   const range=$('.rangebar input',root);
   if(range){
     const set=v=>{state.step=Math.max(0,Math.min(v,state.trace.length-1));save();redraw(root);};
@@ -175,7 +175,7 @@ function mount(ctx){
 }
 const slides=lecture.map(p=>({
   title:p.title,id:p.id,eyebrow:p.section,className:'course-slide layout-'+p.layout+(p.small?' size-small':''),
-  get html(){return content(p,false)},get printHtml(){return content(p,true)},onMount:mount
+  get html(){return content(p,false)},get printHtml(){return content(p,true)},onMount:ctx=>mount(ctx,p)
 }));
 
 const view=mountNativeDeck('#native-deck',{id,metadata:{id,course:'ISE 5406',title:course.number+'  /  '+course.title,
