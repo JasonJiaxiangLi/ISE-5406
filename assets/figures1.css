@@ -1,0 +1,37 @@
+.viz .l1-figure {
+  color: #182428;
+  font: 560 1.49cqw/1.35 var(--ns-sans);
+  font-variant-numeric: tabular-nums;
+  width: 100%;
+}
+.viz .l1-plot svg { display: block; width: 100%; height: auto }
+.viz .l1-plot text { font-family: var(--ns-sans); font-variant-numeric: tabular-nums }
+.viz .l1-controls {
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: minmax(0, 1fr);
+  gap: 2cqw;
+  margin: .94cqw .42cqw 0;
+  padding-top: .9cqw;
+  border-top: .115cqw solid #ccd5d6;
+}
+.viz .l1-controls label {
+  display: grid;
+  grid-template-columns: auto auto;
+  align-items: baseline;
+  gap: .22cqw .46cqw;
+  white-space: nowrap;
+}
+.viz .l1-controls .l1-value { text-align: right; color: #861f41; font-weight: 710 }
+.viz .l1-controls input[type=range] {
+  grid-column: 1 / -1;
+  display: block;
+  width: 100%;
+  min-width: 0;
+  margin: 0;
+  height: 2.45cqw;
+  cursor: ew-resize;
+  accent-color: #861f41;
+  touch-action: pan-y;
+}
+.viz .l1-controls input[type=range]:focus-visible { outline: .19cqw solid #096c70; outline-offset: .12cqw }

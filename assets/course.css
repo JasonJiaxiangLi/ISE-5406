@@ -1,0 +1,58 @@
+.native-deck .course-slide{font-size:1.9cqw;line-height:1.4;padding:2.55cqw 4.1cqw 2.3cqw}
+.native-deck .ns-print-slide.course-slide{font-size:1.9cqw;line-height:1.4;padding:2.55cqw 4.1cqw 2.3cqw}
+.course-slide .ns-slide-header h1{font-size:3.42cqw}
+.course-slide .ns-slide-header{margin-bottom:1.45cqw}
+.course-slide blockquote{font-style:normal;margin:0}
+.course-slide .hero{grid-template-columns:43fr 49fr;gap:2.8cqw}
+.course-slide .hero p{margin-bottom:1.35cqw}
+.course-slide .hero blockquote p{margin:0}
+.course-slide .hero mjx-container[display=true]{font-size:103%!important}
+.course-slide .hero p:has(>mjx-container[display=true]){font-size:1em}
+.course-slide .hero p:has(>mjx-container[display=true]) mjx-container{margin:.6em 0!important}
+.course-slide .viz{min-width:0;padding:1.05cqw;background:#f8fbfa;border:1px solid #d3dddc;border-radius:.48cqw}
+.layout-proof .ns-slide-body > p{margin-bottom:.72em}
+.layout-proof .solution{margin-top:1.5cqw;padding:.65em .9em}
+.layout-proof .solution mjx-container[display=true]{font-size:105%!important}
+.layout-proof p:has(>mjx-container[display]) {font-size:1.02em}
+.layout-proof .ns-slide-body>p mjx-container[display=true]{margin:.28em 0 .44em!important}
+.course-slide .split{margin-bottom:1.8cqw}
+.course-slide .split p{margin:0 0 .61em}
+.course-slide .split p:last-child{margin:0}
+.course-slide .split>div{min-width:0;font-size:1.76cqw}
+.course-slide .split mjx-container[display=true]{margin:.65em 0!important;font-size:102%!important}
+.course-slide .split p:first-child strong{line-height:1.15}
+.course-slide .ns-slide-body .solution p+p{margin-top:.4em!important}
+.course-slide .lab .panes{padding:1cqw}
+.course-slide .lab .status-line{font-size:1.3cqw}
+.course-slide .lab .console{max-height:12cqw}
+.course-slide .lab textarea,.course-slide .lab pre {tab-size:4}
+.course-slide .lab .editor :is(pre,textarea){font-size:1.49cqw!important;line-height:1.51!important}
+.ns-masthead .ns-link-button{font-size:.76rem;padding:.55rem .7rem}
+.ns-stage .course-slide .hero>div{min-width:0}
+.native-deck .ns-controls .ns-control{font:615 .73rem/1.12 var(--ns-sans)}
+.ns-progress-row span{font-size:.78rem}
+.ns-controls .ns-control[aria-pressed="true"]{box-shadow:inset 0 0 0 1px #861f41}
+.native-deck .ns-slide-surface .size-small,.native-deck .ns-print-slide.size-small {font-size:1.72cqw}
+.size-small .split>div,.size-small .hero{font-size:1.62cqw}
+.size-small .ns-slide-header h1{font-size:3.12cqw}
+.course-slide mjx-container[display] {overflow:visible!important}
+.ns-link-button[hidden]{display:none!important}
+@media(min-width:761px) and (max-width:1100px){.ns-controls .ns-control,.ns-masthead .ns-link-button{font-size:11px!important;padding:.35rem .42rem}.ns-document-links{gap:.22rem}.ns-identity{gap:.4rem}.ns-identity strong{font-size:1rem}}
+@media screen and (max-width:760px){
+.ns-slide-surface .course-slide .hero,.ns-slide-surface .course-slide .split{display:grid;grid-template-columns:minmax(0,1fr);gap:14px}
+.ns-slide-surface .course-slide .hero,.ns-slide-surface .course-slide .split>div{font-size:16px}
+.ns-slide-surface .course-slide .lab .editor :is(pre,textarea){font-size:13px!important}
+.ns-slide-surface .course-slide .lab .console{max-height:none}
+.ns-slide-surface .course-slide .stdout{max-height:120px}
+.ns-slide-surface .course-slide .lab .status-line{font-size:14px}
+.ns-slide-surface .course-slide .viz{padding:10px}
+.ns-slide-surface .course-slide .hero p{margin-block:12px}
+.ns-slide-surface .course-slide .ns-slide-body {overflow-x:auto}
+.ns-slide-surface .course-slide .ns-slide-body mjx-container[display]{overflow-x:auto!important;max-width:100%;font-size:98%!important}
+.ns-slide-surface .course-slide .ns-slide-body mjx-container[display] svg{max-width:none}
+.ns-document-links{flex-wrap:wrap}
+.ns-masthead .ns-link-button{flex:auto;font-size:11px;padding:6px;min-width:auto;min-height:36px}
+.native-deck .ns-controls{gap:4px}
+.ns-slide-surface .viz .l1-figure{font-size:14px}
+.ns-slide-surface .viz .l1-controls input[type=range]{height:32px}
+}
