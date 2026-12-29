@@ -1,11 +1,12 @@
 // Publication-grade dynamic visualizations for ISE 5406 Lecture 1.
-// Every figure visualizes an explicit mathematical model introduced on the slides.
+// Uses (x_i, y_i) for training data and w for optimization parameters.
+// Every figure layout is strictly bounded to fit cleanly inside the 16:9 slide frame.
 (() => {
   'use strict';
   window.iseFigures = window.iseFigures || {};
 
   // -------------------------------------------------------------------------
-  // 1. Example 1.1 · Linked Dual-Panel Regression: Data Space <-> Loss Parabola
+  // 1. Example 1.1 · Linked Dual-Panel Regression: Data Space <-> Parameter Space
   //    Points: (1,1), (2,5), (3,7), (4,7)  =>  F(w) = 7.5 (w - 2)^2 + 1
   // -------------------------------------------------------------------------
   const regPts = [[1, 1], [2, 5], [3, 7], [4, 7]];
@@ -16,82 +17,81 @@
   function renderRegressionDual(w, paper) {
     const P = window.isePlot, C = P.C;
 
-    // Left pane: Data space (a vs y)
-    const WL = 396, HL = 252;
-    const XL = P.scale(0, 4.6, 52, WL - 18);
-    const YL = P.scale(0, 11.5, HL - 42, 16);
+    // Left pane: Data space (x vs y), compact 430x208 aspect so full card <= 37cqw
+    const WL = 430, HL = 208;
+    const XL = P.scale(0, 4.6, 52, WL - 16);
+    const YL = P.scale(0, 11.5, HL - 40, 14);
     const defsL = P.arrowDef('l01-regL', C.axis) +
-      `<clipPath id="l01-clipL"><rect x="52" y="16" width="${WL - 70}" height="${HL - 58}"/></clipPath>`;
+      `<clipPath id="l01-clipL"><rect x="52" y="14" width="${WL - 68}" height="${HL - 54}"/></clipPath>`;
 
-    let svgL = `<rect x="52" y="16" width="${WL - 70}" height="${HL - 58}" fill="#ffffff"/>`;
+    let svgL = `<rect x="52" y="14" width="${WL - 68}" height="${HL - 54}" fill="#ffffff"/>`;
     svgL += P.axes({
       xScale: XL, yScale: YL, xDomain: [0, 4.6], yDomain: [0, 11.5],
       xTicks: [0, 1, 2, 3, 4], yTicks: [0, 2, 4, 6, 8, 10],
-      xLabel: 'Feature a', yLabel: 'Target y',
+      xLabel: 'Feature x', yLabel: 'Target y',
       xTickFmt: v => P.fmt(v, 0), yTickFmt: v => P.fmt(v, 0),
       arrowId: 'l01-regL'
     });
 
     svgL += '<g clip-path="url(#l01-clipL)">';
-    for (const [a, y] of regPts) {
-      const yhat = w * a;
-      const px = XL(a), py = YL(y), pyh = YL(yhat);
+    for (const [x, y] of regPts) {
+      const yhat = w * x;
+      const px = XL(x), py = YL(y), pyh = YL(yhat);
       const top = Math.min(py, pyh), h = Math.abs(py - pyh);
       if (h > 0.5) {
         svgL += `<rect x="${(px - 6).toFixed(1)}" y="${top.toFixed(1)}" width="12" height="${h.toFixed(1)}" fill="${C.orange}" fill-opacity="0.18" rx="2"/>`;
-        svgL += `<line x1="${px.toFixed(1)}" y1="${py.toFixed(1)}" x2="${px.toFixed(1)}" y2="${pyh.toFixed(1)}" stroke="${C.orangeDeep}" stroke-width="2.4" stroke-dasharray="4 2.5"/>`;
+        svgL += `<line x1="${px.toFixed(1)}" y1="${py.toFixed(1)}" x2="${px.toFixed(1)}" y2="${pyh.toFixed(1)}" stroke="${C.orangeDeep}" stroke-width="2.3" stroke-dasharray="4 2.5"/>`;
       }
     }
-    const xEnd = 4.5, yEnd = w * xEnd;
-    svgL += `<line x1="${XL(0).toFixed(1)}" y1="${YL(0).toFixed(1)}" x2="${XL(xEnd).toFixed(1)}" y2="${YL(yEnd).toFixed(1)}" stroke="${C.maroon}" stroke-width="3" stroke-linecap="round"/>`;
+    svgL += `<line x1="${XL(0).toFixed(1)}" y1="${YL(0).toFixed(1)}" x2="${XL(4.5).toFixed(1)}" y2="${YL(w * 4.5).toFixed(1)}" stroke="${C.maroon}" stroke-width="2.8" stroke-linecap="round"/>`;
 
-    for (const [a, y] of regPts) {
-      const yhat = w * a;
-      svgL += `<circle cx="${XL(a).toFixed(1)}" cy="${YL(yhat).toFixed(1)}" r="3.6" fill="#fff" stroke="${C.maroon}" stroke-width="2"/>`;
-      svgL += `<circle cx="${XL(a).toFixed(1)}" cy="${YL(y).toFixed(1)}" r="6" fill="${C.teal}" stroke="#fff" stroke-width="1.8"/>`;
-      const dy = y >= yhat ? -11 : 17;
-      const ly = P.clamp(YL(y) + dy, 30, HL - 48);
-      const lx = P.clamp(XL(a) + (y < yhat && YL(y) + 17 > HL - 48 ? 26 : 0), 74, WL - 40);
-      svgL += `<text x="${lx.toFixed(1)}" y="${ly.toFixed(1)}" fill="${C.teal}" font-size="11.5" font-weight="650" text-anchor="middle">(${a}, ${y})</text>`;
+    for (const [x, y] of regPts) {
+      const yhat = w * x;
+      svgL += `<circle cx="${XL(x).toFixed(1)}" cy="${YL(yhat).toFixed(1)}" r="3.4" fill="#fff" stroke="${C.maroon}" stroke-width="2"/>`;
+      svgL += `<circle cx="${XL(x).toFixed(1)}" cy="${YL(y).toFixed(1)}" r="5.6" fill="${C.teal}" stroke="#fff" stroke-width="1.7"/>`;
+      const dy = y >= yhat ? -10 : 16;
+      const ly = P.clamp(YL(y) + dy, 28, HL - 46);
+      const lx = P.clamp(XL(x) + (y < yhat && YL(y) + 16 > HL - 46 ? 26 : 0), 74, WL - 38);
+      svgL += `<text x="${lx.toFixed(1)}" y="${ly.toFixed(1)}" fill="${C.teal}" font-size="11.5" font-weight="650" text-anchor="middle">(${x}, ${y})</text>`;
     }
     svgL += '</g>';
 
     // Right pane: Parameter / Loss space (w vs F(w))
-    const WR = 396, HR = 252;
-    const XR = P.scale(0, 3.6, 54, WR - 18);
-    const YR = P.scale(0, 26, HR - 42, 16);
+    const WR = 430, HR = 208;
+    const XR = P.scale(0, 3.6, 54, WR - 16);
+    const YR = P.scale(0, 26, HR - 40, 14);
     const defsR = P.arrowDef('l01-regR', C.axis) +
       `<linearGradient id="l01-parab" x1="0" y1="0" x2="0" y2="1">
-        <stop offset="0%" stop-color="${C.maroon}" stop-opacity="0.18"/>
+        <stop offset="0%" stop-color="${C.maroon}" stop-opacity="0.16"/>
         <stop offset="100%" stop-color="${C.maroon}" stop-opacity="0.01"/>
       </linearGradient>
-      <clipPath id="l01-clipR"><rect x="54" y="16" width="${WR - 72}" height="${HR - 58}"/></clipPath>`;
+      <clipPath id="l01-clipR"><rect x="54" y="14" width="${WR - 70}" height="${HR - 54}"/></clipPath>`;
 
-    let svgR = `<rect x="54" y="16" width="${WR - 72}" height="${HR - 58}" fill="#ffffff"/>`;
+    let svgR = `<rect x="54" y="14" width="${WR - 70}" height="${HR - 54}" fill="#ffffff"/>`;
     svgR += P.axes({
       xScale: XR, yScale: YR, xDomain: [0, 3.6], yDomain: [0, 26],
       xTicks: [0, 0.5, 1, 1.5, 2, 2.5, 3, 3.5], yTicks: [0, 5, 10, 15, 20, 25],
-      xLabel: 'Parameter w', yLabel: 'MSE  F(w)',
+      xLabel: 'Weight w', yLabel: 'MSE  F(w)',
       xTickFmt: v => P.fmt(v, 1), yTickFmt: v => P.fmt(v, 0),
       arrowId: 'l01-regR'
     });
 
     svgR += '<g clip-path="url(#l01-clipR)">';
     svgR += `<path d="${P.areaPath(regMSE, 0.15, 3.55, 0, 90, XR, YR)}" fill="url(#l01-parab)"/>`;
-    svgR += `<path d="${P.curvePath(regMSE, 0.15, 3.55, 100, XR, YR, [0, 26.5])}" fill="none" stroke="${C.maroon}" stroke-width="3" stroke-linecap="round"/>`;
+    svgR += `<path d="${P.curvePath(regMSE, 0.15, 3.55, 100, XR, YR, [0, 26.5])}" fill="none" stroke="${C.maroon}" stroke-width="2.8" stroke-linecap="round"/>`;
 
-    svgR += `<line x1="${XR(2).toFixed(1)}" y1="${YR(1).toFixed(1)}" x2="${XR(2).toFixed(1)}" y2="${YR(0).toFixed(1)}" stroke="${C.teal}" stroke-width="1.4" stroke-dasharray="3 3"/>`;
-    svgR += `<circle cx="${XR(2).toFixed(1)}" cy="${YR(1).toFixed(1)}" r="5.5" fill="${C.teal}" stroke="#fff" stroke-width="1.8"/>`;
-    svgR += `<text x="${(XR(2) + 8).toFixed(1)}" y="${(YR(1) - 10).toFixed(1)}" fill="${C.teal}" font-size="11.5" font-weight="700">min (2, 1)</text>`;
+    svgR += `<line x1="${XR(2).toFixed(1)}" y1="${YR(1).toFixed(1)}" x2="${XR(2).toFixed(1)}" y2="${YR(0).toFixed(1)}" stroke="${C.teal}" stroke-width="1.3" stroke-dasharray="3 3"/>`;
+    svgR += `<circle cx="${XR(2).toFixed(1)}" cy="${YR(1).toFixed(1)}" r="5.2" fill="${C.teal}" stroke="#fff" stroke-width="1.7"/>`;
+    svgR += `<text x="${(XR(2) + 8).toFixed(1)}" y="${(YR(1) - 8).toFixed(1)}" fill="${C.teal}" font-size="11.5" font-weight="680">min (2, 1)</text>`;
 
     const fw = regMSE(w), gw = regGrad(w);
     const dt = 0.42;
-    svgR += `<line x1="${XR(w - dt).toFixed(1)}" y1="${YR(fw - gw * dt).toFixed(1)}" x2="${XR(w + dt).toFixed(1)}" y2="${YR(fw + gw * dt).toFixed(1)}" stroke="${C.orangeDeep}" stroke-width="2" stroke-dasharray="5 3"/>`;
-    svgR += `<line x1="${XR(w).toFixed(1)}" y1="${YR(fw).toFixed(1)}" x2="${XR(w).toFixed(1)}" y2="${YR(0).toFixed(1)}" stroke="${C.slate}" stroke-width="1.3" stroke-dasharray="3 3"/>`;
-    svgR += `<circle cx="${XR(w).toFixed(1)}" cy="${YR(fw).toFixed(1)}" r="6.8" fill="${C.orange}" stroke="#fff" stroke-width="2"/>`;
+    svgR += `<line x1="${XR(w - dt).toFixed(1)}" y1="${YR(fw - gw * dt).toFixed(1)}" x2="${XR(w + dt).toFixed(1)}" y2="${YR(fw + gw * dt).toFixed(1)}" stroke="${C.orangeDeep}" stroke-width="1.9" stroke-dasharray="5 3"/>`;
+    svgR += `<line x1="${XR(w).toFixed(1)}" y1="${YR(fw).toFixed(1)}" x2="${XR(w).toFixed(1)}" y2="${YR(0).toFixed(1)}" stroke="${C.slate}" stroke-width="1.2" stroke-dasharray="3 3"/>`;
+    svgR += `<circle cx="${XR(w).toFixed(1)}" cy="${YR(fw).toFixed(1)}" r="6.4" fill="${C.orange}" stroke="#fff" stroke-width="1.9"/>`;
     svgR += '</g>';
 
-    const errs = regPts.map(([a, y]) => w * a - y);
+    const errs = regPts.map(([x, y]) => w * x - y);
     const errSum = errs.reduce((s, e) => s + e, 0);
     const isOpt = Math.abs(w - 2) < 1e-6;
 
@@ -108,37 +108,45 @@
       presets: [
         { label: 'w = 1.0', active: Math.abs(w - 1.0) < 0.01 },
         { label: 'w = 1.5', active: Math.abs(w - 1.5) < 0.01 },
-        { label: 'w* = 2.0 (Global min)', active: isOpt },
+        { label: 'w* = 2.0 (min)', active: isOpt },
         { label: 'w = 3.0', active: Math.abs(w - 3.0) < 0.01 }
       ]
     });
+
+    const dock = paper
+      ? `<div class="pk-kpis pk-kpis-row">${[
+          ['Weight w', P.fmt(w, 2), 'maroon'],
+          ['MSE  F(w)', P.fmt(fw, 3), isOpt ? 'ok' : 'orange'],
+          ['Slope  F′(w)', P.signed(gw, 2), isOpt ? 'ok' : 'blue'],
+          ['Σ Residuals', P.signed(errSum, 2), 'teal']
+        ].map(([l, v, t]) => `<div class="pk-kpi" data-tone="${t}"><span class="pk-kpi-label">${l}</span><span class="pk-kpi-val">${v}</span></div>`).join('')}</div>`
+      : `<div class="pk-dock">${controls}${kpis}</div>`;
 
     return `<div class="pk-card" data-fig="regression-dual">
       <div class="pk-header">
         <span class="pk-title">Linked View · Data Space ↔ Parameter Space</span>
         ${P.legendHTML([
-          { kind: 'dot', color: C.teal, label: 'Data (aᵢ, yᵢ)' },
-          { kind: 'line', color: C.maroon, label: 'ŷ = wa / F(w)' },
+          { kind: 'dot', color: C.teal, label: 'Data (xᵢ, yᵢ)' },
+          { kind: 'line', color: C.maroon, label: 'ŷ = wx / F(w)' },
           { kind: 'dash', color: C.orangeDeep, label: 'Residuals / Tangent' }
         ])}
       </div>
       <div class="pk-dual">
         <div class="pk-pane">
-          <div class="pk-pane-title"><span>Data Space</span><span class="pk-pane-sub">ŷ = ${P.fmt(w, 2)}a</span></div>
-          <div class="pk-stage">${P.svgFrame(WL, HL, `Four training points with linear predictor y-hat equals ${P.fmt(w, 2)} a and vertical residual segments.`, svgL, defsL)}</div>
+          <div class="pk-pane-title"><span>Data Space</span><span class="pk-pane-sub">ŷ = ${P.fmt(w, 2)}x</span></div>
+          <div class="pk-stage">${P.svgFrame(WL, HL, `Four training points with linear predictor y-hat equals ${P.fmt(w, 2)} x and vertical residual segments.`, svgL, defsL)}</div>
         </div>
         <div class="pk-pane">
           <div class="pk-pane-title"><span>Parameter Space</span><span class="pk-pane-sub">F(w) = 7.5(w − 2)² + 1</span></div>
           <div class="pk-stage">${P.svgFrame(WR, HR, `Convex quadratic MSE curve F(w) with active marker at w = ${P.fmt(w, 2)} and F(w) = ${P.fmt(fw, 3)}.`, svgR, defsR)}</div>
         </div>
       </div>
-      ${kpis}
-      ${controls}
+      ${dock}
     </div>`;
   }
 
   // -------------------------------------------------------------------------
-  // 2. Example 1.2 · Hard-Margin SVM: Rotate Normal Angle -> Margin & Support Vectors
+  // 2. Example 1.2 · Hard-Margin SVM (1:1 aspect plot left + sidebar right)
   // -------------------------------------------------------------------------
   const svmPos = [[2, 3], [3, 2], [3, 3], [3.6, 3.2]];
   const svmNeg = [[0, 1], [1, 0], [0, 0], [0.3, 0.2]];
@@ -180,9 +188,10 @@
   function renderSVMMargin(deg, paper) {
     const P = window.isePlot, C = P.C;
     const st = evalSVM(deg);
-    const W = 476, H = 304;
-    const xmin = -0.5, xmax = 4.2, ymin = -0.5, ymax = 3.8;
-    const padL = 52, padR = 18, padT = 16, padB = 42;
+    // Exact 1:1 coordinate scale (62.5 px per unit on both axes) inside 355x306
+    const W = 355, H = 306;
+    const xmin = -0.45, xmax = 4.15, ymin = -0.45, ymax = 3.55;
+    const padL = 50, padR = 17, padT = 16, padB = 40;
     const X = P.scale(xmin, xmax, padL, W - padR);
     const Y = P.scale(ymin, ymax, H - padB, padT);
 
@@ -193,7 +202,7 @@
     body += P.axes({
       xScale: X, yScale: Y, xDomain: [xmin, xmax], yDomain: [ymin, ymax],
       xTicks: [0, 1, 2, 3, 4], yTicks: [0, 1, 2, 3],
-      xLabel: 'Feature a₁', yLabel: 'Feature a₂',
+      xLabel: 'Feature x₁', yLabel: 'Feature x₂',
       xTickFmt: v => P.fmt(v, 0), yTickFmt: v => P.fmt(v, 0),
       arrowId: 'l01-sarr'
     });
@@ -214,8 +223,8 @@
         [cxN - L * tx, cyN - L * ty]
       ].map(([a, b]) => `${X(a).toFixed(1)},${Y(b).toFixed(1)}`).join(' ');
       body += `<polygon points="${poly}" fill="${st.isOpt ? C.teal : C.maroon}" fill-opacity="0.11"/>`;
-      body += `<line x1="${X(segP[0][0]).toFixed(1)}" y1="${Y(segP[0][1]).toFixed(1)}" x2="${X(segP[1][0]).toFixed(1)}" y2="${Y(segP[1][1]).toFixed(1)}" stroke="${C.teal}" stroke-width="1.6" stroke-dasharray="5 4"/>`;
-      body += `<line x1="${X(segN[0][0]).toFixed(1)}" y1="${Y(segN[0][1]).toFixed(1)}" x2="${X(segN[1][0]).toFixed(1)}" y2="${Y(segN[1][1]).toFixed(1)}" stroke="${C.orangeDeep}" stroke-width="1.6" stroke-dasharray="5 4"/>`;
+      body += `<line x1="${X(segP[0][0]).toFixed(1)}" y1="${Y(segP[0][1]).toFixed(1)}" x2="${X(segP[1][0]).toFixed(1)}" y2="${Y(segP[1][1]).toFixed(1)}" stroke="${C.teal}" stroke-width="1.5" stroke-dasharray="5 4"/>`;
+      body += `<line x1="${X(segN[0][0]).toFixed(1)}" y1="${Y(segN[0][1]).toFixed(1)}" x2="${X(segN[1][0]).toFixed(1)}" y2="${Y(segN[1][1]).toFixed(1)}" stroke="${C.orangeDeep}" stroke-width="1.5" stroke-dasharray="5 4"/>`;
 
       const tAnchor = -st.u2 * 1.55 + st.u1 * 1.55;
       const mx = st.u1 * st.mid + tx * tAnchor;
@@ -225,56 +234,57 @@
     }
 
     if (segMid) {
-      body += `<line x1="${X(segMid[0][0]).toFixed(1)}" y1="${Y(segMid[0][1]).toFixed(1)}" x2="${X(segMid[1][0]).toFixed(1)}" y2="${Y(segMid[1][1]).toFixed(1)}" stroke="${st.feasible ? C.maroon : C.red}" stroke-width="2.8"/>`;
+      body += `<line x1="${X(segMid[0][0]).toFixed(1)}" y1="${Y(segMid[0][1]).toFixed(1)}" x2="${X(segMid[1][0]).toFixed(1)}" y2="${Y(segMid[1][1]).toFixed(1)}" stroke="${st.feasible ? C.maroon : C.red}" stroke-width="2.6"/>`;
     }
 
     svmPos.forEach(([a, b], i) => {
       const sv = st.feasible && Math.abs(st.pDots[i] - st.pMin) < 0.03;
-      if (sv) body += `<circle cx="${X(a).toFixed(1)}" cy="${Y(b).toFixed(1)}" r="10.5" fill="none" stroke="${C.teal}" stroke-width="2" stroke-dasharray="3 2"/>`;
-      body += `<circle cx="${X(a).toFixed(1)}" cy="${Y(b).toFixed(1)}" r="6.2" fill="${C.teal}" stroke="#fff" stroke-width="1.8"/>`;
+      if (sv) body += `<circle cx="${X(a).toFixed(1)}" cy="${Y(b).toFixed(1)}" r="9.5" fill="none" stroke="${C.teal}" stroke-width="1.8" stroke-dasharray="3 2"/>`;
+      body += `<circle cx="${X(a).toFixed(1)}" cy="${Y(b).toFixed(1)}" r="5.6" fill="${C.teal}" stroke="#fff" stroke-width="1.7"/>`;
     });
     svmNeg.forEach(([a, b], i) => {
       const sv = st.feasible && Math.abs(st.nDots[i] - st.nMax) < 0.03;
       const px = X(a), py = Y(b);
-      if (sv) body += `<circle cx="${px.toFixed(1)}" cy="${py.toFixed(1)}" r="10.5" fill="none" stroke="${C.orangeDeep}" stroke-width="2" stroke-dasharray="3 2"/>`;
-      body += `<polygon points="${px.toFixed(1)},${(py - 6.8).toFixed(1)} ${(px + 6.8).toFixed(1)},${py.toFixed(1)} ${px.toFixed(1)},${(py + 6.8).toFixed(1)} ${(px - 6.8).toFixed(1)},${py.toFixed(1)}" fill="${C.orange}" stroke="#fff" stroke-width="1.6"/>`;
+      if (sv) body += `<circle cx="${px.toFixed(1)}" cy="${py.toFixed(1)}" r="9.5" fill="none" stroke="${C.orangeDeep}" stroke-width="1.8" stroke-dasharray="3 2"/>`;
+      body += `<polygon points="${px.toFixed(1)},${(py - 6.2).toFixed(1)} ${(px + 6.2).toFixed(1)},${py.toFixed(1)} ${px.toFixed(1)},${(py + 6.2).toFixed(1)} ${(px - 6.2).toFixed(1)},${py.toFixed(1)}" fill="${C.orange}" stroke="#fff" stroke-width="1.5"/>`;
     });
     body += '</g>';
 
-    const kpis = P.kpiHTML([
-      { label: 'Normal θ', value: `${P.fmt(deg, 0)}°`, tone: 'blue' },
-      { label: 'Margin  2/‖w‖₂', value: st.feasible ? P.fmt(st.gap, 2) : '—', tone: st.isOpt ? 'ok' : st.feasible ? 'teal' : 'warn' },
-      { label: 'Objective  ½‖w‖₂²', value: st.feasible ? P.fmt(st.obj, 3) : '∞', tone: st.isOpt ? 'ok' : 'maroon' },
-      { label: 'Status', value: st.isOpt ? 'Max Margin ✓' : st.feasible ? 'Feasible' : 'Infeasible', tone: st.isOpt ? 'ok' : st.feasible ? 'orange' : 'warn' }
-    ]);
+    const kpiCol = `<div class="pk-kpis pk-kpis-col">${[
+      ['Angle θ', `${P.fmt(deg, 0)}°`, 'blue'],
+      ['Margin 2/‖w‖₂', st.feasible ? P.fmt(st.gap, 2) : '—', st.isOpt ? 'ok' : st.feasible ? 'teal' : 'warn'],
+      ['Obj ½‖w‖₂²', st.feasible ? P.fmt(st.obj, 3) : '∞', st.isOpt ? 'ok' : 'maroon'],
+      ['Status', st.isOpt ? 'Max Margin ✓' : st.feasible ? 'Feasible' : 'Infeasible', st.isOpt ? 'ok' : st.feasible ? 'orange' : 'warn']
+    ].map(([l, v, t]) => `<div class="pk-kpi" data-tone="${t}"><span class="pk-kpi-label">${l}</span><span class="pk-kpi-val">${v}</span></div>`).join('')}</div>`;
 
     const controls = P.controlsHTML({
       paper,
-      sliders: [{ name: 'deg', label: 'Normal angle θ', min: 10, max: 80, step: 1, value: deg, display: `${P.fmt(deg, 0)}°` }],
+      sliders: [{ name: 'deg', label: 'Normal θ', min: 10, max: 80, step: 1, value: deg, display: `${P.fmt(deg, 0)}°` }],
       presets: [
-        { label: 'θ = 20°', active: Math.abs(deg - 20) <= 1 },
-        { label: 'θ* = 45° (Max Margin)', active: st.isOpt },
-        { label: 'θ = 72°', active: Math.abs(deg - 72) <= 1 }
+        { label: '20°', active: Math.abs(deg - 20) <= 1 },
+        { label: '45° (Opt)', active: st.isOpt },
+        { label: '72°', active: Math.abs(deg - 72) <= 1 }
       ]
     });
 
     return `<div class="pk-card" data-fig="svm-margin">
       <div class="pk-header">
-        <span class="pk-title">Hard-Margin SVM · Margin Width vs. Direction</span>
+        <span class="pk-title">Hard-Margin SVM · Margin vs. Normal Direction</span>
         ${P.legendHTML([
           { kind: 'dot', color: C.teal, label: 'y = +1' },
           { kind: 'diamond', color: C.orange, label: 'y = −1' },
-          { kind: 'line', color: C.maroon, label: 'wᵀa + b = 0' }
+          { kind: 'line', color: C.maroon, label: 'wᵀx + b = 0' }
         ])}
       </div>
-      <div class="pk-stage">${P.svgFrame(W, H, `2D linearly separable dataset with separating boundary at ${deg} degrees, margin width ${st.feasible ? P.fmt(st.gap, 2) : 'infeasible'}, and circled support vectors.`, body, defs)}</div>
-      ${kpis}
-      ${controls}
+      <div class="pk-side">
+        <div class="pk-stage">${P.svgFrame(W, H, `2D linearly separable dataset with separating boundary at ${deg} degrees, margin width ${st.feasible ? P.fmt(st.gap, 2) : 'infeasible'}, and circled support vectors.`, body, defs)}</div>
+        <div class="pk-sidebar">${kpiCol}${controls}</div>
+      </div>
     </div>`;
   }
 
   // -------------------------------------------------------------------------
-  // 3. Smooth Nonconvex Local vs. Global Neighborhood Explorer
+  // 3. Smooth Nonconvex Local vs. Global Explorer (plot left + sidebar right)
   //    f(w) = (1/4)w^4 - (1/3)w^3 - w^2 + 3
   // -------------------------------------------------------------------------
   const locState = { w0: -1.0, eps: 0.8 };
@@ -282,9 +292,10 @@
 
   function renderLocalGlobal(w0, eps, paper) {
     const P = window.isePlot, C = P.C;
-    const W = 546, H = 258;
+    // Plot width ~58cqw -> 560x286 aspect gives height ~29.6cqw (total slide <= 37.5cqw)
+    const W = 560, H = 286;
     const xmin = -2.25, xmax = 2.95, ymin = -0.1, ymax = 5.4;
-    const padL = 52, padR = 20, padT = 18, padB = 42;
+    const padL = 52, padR = 18, padT = 16, padB = 40;
     const X = P.scale(xmin, xmax, padL, W - padR);
     const Y = P.scale(ymin, ymax, H - padB, padT);
 
@@ -317,30 +328,30 @@
     body += `<rect x="${X(nLo).toFixed(1)}" y="${padT}" width="${Math.max(0, X(nHi) - X(nLo)).toFixed(1)}" height="${H - padT - padB}" fill="${bandColor}" fill-opacity="0.13"/>`;
     body += `<line x1="${X(nLo).toFixed(1)}" y1="${padT}" x2="${X(nLo).toFixed(1)}" y2="${H - padB}" stroke="${bandColor}" stroke-width="1.4" stroke-dasharray="4 3"/>`;
     body += `<line x1="${X(nHi).toFixed(1)}" y1="${padT}" x2="${X(nHi).toFixed(1)}" y2="${H - padB}" stroke="${bandColor}" stroke-width="1.4" stroke-dasharray="4 3"/>`;
-    body += `<line x1="${padL}" y1="${Y(f0).toFixed(1)}" x2="${W - padR}" y2="${Y(f0).toFixed(1)}" stroke="${C.slate}" stroke-width="1.2" stroke-dasharray="4 4"/>`;
-    body += `<path d="${P.curvePath(fPoly, xmin, xmax, 160, X, Y, [ymin, ymax + 0.5])}" fill="none" stroke="${C.maroon}" stroke-width="3" stroke-linecap="round"/>`;
+    body += `<line x1="${padL}" y1="${Y(f0).toFixed(1)}" x2="${W - padR}" y2="${Y(f0).toFixed(1)}" stroke="${C.slate}" stroke-width="1.15" stroke-dasharray="4 4"/>`;
+    body += `<path d="${P.curvePath(fPoly, xmin, xmax, 160, X, Y, [ymin, ymax + 0.5])}" fill="none" stroke="${C.maroon}" stroke-width="2.9" stroke-linecap="round"/>`;
 
-    body += `<circle cx="${X(2).toFixed(1)}" cy="${Y(1 / 3).toFixed(1)}" r="4.6" fill="${C.teal}" stroke="#fff" stroke-width="1.5"/>`;
-    body += `<text x="${(X(2) - 10).toFixed(1)}" y="${(Y(1 / 3) + 4).toFixed(1)}" fill="${C.teal}" font-size="11.5" font-weight="700" text-anchor="end">Global min (2, 1/3)</text>`;
-    body += `<circle cx="${X(-1).toFixed(1)}" cy="${Y(31 / 12).toFixed(1)}" r="4.4" fill="${C.blue}" stroke="#fff" stroke-width="1.5"/>`;
-    body += `<text x="${(X(-1) - 4).toFixed(1)}" y="${(Y(31 / 12) + 21).toFixed(1)}" fill="${C.blue}" font-size="11" font-weight="680" text-anchor="middle">Local min (−1, 31/12)</text>`;
+    body += `<circle cx="${X(2).toFixed(1)}" cy="${Y(1 / 3).toFixed(1)}" r="4.5" fill="${C.teal}" stroke="#fff" stroke-width="1.5"/>`;
+    body += `<text x="${(X(2) - 10).toFixed(1)}" y="${(Y(1 / 3) + 4).toFixed(1)}" fill="${C.teal}" font-size="11.5" font-weight="680" text-anchor="end">Global min (2, 1/3)</text>`;
+    body += `<circle cx="${X(-1).toFixed(1)}" cy="${Y(31 / 12).toFixed(1)}" r="4.3" fill="${C.blue}" stroke="#fff" stroke-width="1.5"/>`;
+    body += `<text x="${(X(-1) - 4).toFixed(1)}" y="${(Y(31 / 12) + 20).toFixed(1)}" fill="${C.blue}" font-size="11" font-weight="660" text-anchor="middle">Local min (−1, 31/12)</text>`;
 
     if (!beatsLocal) {
-      body += `<circle cx="${X(bestW).toFixed(1)}" cy="${Y(bestInN).toFixed(1)}" r="6" fill="${C.red}" stroke="#fff" stroke-width="1.8"/>`;
+      body += `<circle cx="${X(bestW).toFixed(1)}" cy="${Y(bestInN).toFixed(1)}" r="5.8" fill="${C.red}" stroke="#fff" stroke-width="1.7"/>`;
     }
 
-    body += `<line x1="${X(w0).toFixed(1)}" y1="${Y(f0).toFixed(1)}" x2="${X(w0).toFixed(1)}" y2="${H - padB}" stroke="${C.ink}" stroke-width="1.3" stroke-dasharray="3 3"/>`;
-    body += `<circle cx="${X(w0).toFixed(1)}" cy="${Y(f0).toFixed(1)}" r="7.2" fill="${beatsLocal ? C.teal : C.orange}" stroke="#fff" stroke-width="2.1"/>`;
+    body += `<line x1="${X(w0).toFixed(1)}" y1="${Y(f0).toFixed(1)}" x2="${X(w0).toFixed(1)}" y2="${H - padB}" stroke="${C.ink}" stroke-width="1.25" stroke-dasharray="3 3"/>`;
+    body += `<circle cx="${X(w0).toFixed(1)}" cy="${Y(f0).toFixed(1)}" r="6.8" fill="${beatsLocal ? C.teal : C.orange}" stroke="#fff" stroke-width="2"/>`;
     const lblX = P.clamp(X(w0), padL + 84, W - padR - 84);
-    body += `<text x="${lblX.toFixed(1)}" y="${(padT + 14).toFixed(1)}" fill="${bandColor}" font-size="11.5" font-weight="700" text-anchor="middle">N_ε(w₀) = (${P.fmt(w0 - eps, 2)}, ${P.fmt(w0 + eps, 2)})</text>`;
+    body += `<text x="${lblX.toFixed(1)}" y="${(padT + 14).toFixed(1)}" fill="${bandColor}" font-size="11.5" font-weight="680" text-anchor="middle">N<tspan dy="2.5" font-size="9">ε</tspan><tspan dy="-2.5">(w₀) = (${P.fmt(w0 - eps, 2)}, ${P.fmt(w0 + eps, 2)})</tspan></text>`;
     body += '</g>';
 
-    const verdict = isGlobal ? 'Global & Local Min ✓' : beatsLocal ? 'Lowest in N_ε(w₀) ✓' : 'Beaten in N_ε(w₀) ✗';
+    const verdict = isGlobal ? 'Global Min ✓' : beatsLocal ? 'Local Min ✓' : 'Beaten ✗';
 
     const kpis = P.kpiHTML([
       { label: 'Candidate w₀', value: P.fmt(w0, 2), tone: 'maroon' },
       { label: 'f(w₀)', value: P.fmt(f0, 3), tone: 'blue' },
-      { label: 'Lowest in N_ε(w₀)', value: P.fmt(bestInN, 3), tone: beatsLocal ? 'ok' : 'warn' },
+      { label: 'min on N<sub>ε</sub>', value: P.fmt(bestInN, 3), tone: beatsLocal ? 'ok' : 'warn' },
       { label: 'Verdict', value: verdict, tone: beatsLocal ? 'ok' : 'warn' }
     ]);
 
@@ -351,10 +362,10 @@
         { name: 'eps', label: 'Radius ε', min: 0.2, max: 3.3, step: 0.05, value: eps, display: `ε = ${P.fmt(eps, 2)}` }
       ],
       presets: [
-        { label: 'w₀ = −1, ε = 0.8 (Local min ✓)', active: Math.abs(w0 + 1) < 0.01 && Math.abs(eps - 0.8) < 0.02 },
-        { label: 'w₀ = −1, ε = 3.2 (Reaches w = 2)', active: Math.abs(w0 + 1) < 0.01 && Math.abs(eps - 3.2) < 0.02 },
-        { label: 'w₀ = 0, ε = 0.6 (Local max)', active: Math.abs(w0) < 0.01 && Math.abs(eps - 0.6) < 0.02 },
-        { label: 'w₀ = 2, ε = 1.5 (Global min ✓)', active: Math.abs(w0 - 2) < 0.01 && Math.abs(eps - 1.5) < 0.02 }
+        { label: 'w₀ = −1, ε = 0.8', active: Math.abs(w0 + 1) < 0.01 && Math.abs(eps - 0.8) < 0.02 },
+        { label: 'w₀ = −1, ε = 3.2', active: Math.abs(w0 + 1) < 0.01 && Math.abs(eps - 3.2) < 0.02 },
+        { label: 'w₀ = 0, ε = 0.6', active: Math.abs(w0) < 0.01 && Math.abs(eps - 0.6) < 0.02 },
+        { label: 'w₀ = 2, ε = 1.5', active: Math.abs(w0 - 2) < 0.01 && Math.abs(eps - 1.5) < 0.02 }
       ]
     });
 
@@ -363,13 +374,14 @@
         <span class="pk-title">f(w) = ¼w⁴ − ⅓w³ − w² + 3 · Neighborhood Test</span>
         ${P.legendHTML([
           { kind: 'line', color: C.maroon, label: 'f(w)' },
-          { kind: 'band', color: 'rgba(9,108,112,0.18)', label: 'N_ε(w₀)' },
+          { kind: 'band', color: 'rgba(9,108,112,0.18)', label: 'N<sub>ε</sub>(w<sub>0</sub>)' },
           { kind: 'dot', color: C.red, label: 'Better neighbor' }
         ])}
       </div>
-      <div class="pk-stage">${P.svgFrame(W, H, `Smooth nonconvex objective with local minimum at -1, local maximum at 0, and global minimum at 2. Candidate w0 = ${P.fmt(w0, 2)} tested over radius ${P.fmt(eps, 2)}.`, body, defs)}</div>
-      ${kpis}
-      ${controls}
+      <div class="pk-side-wide">
+        <div class="pk-stage">${P.svgFrame(W, H, `Smooth nonconvex objective with local minimum at -1, local maximum at 0, and global minimum at 2. Candidate w0 = ${P.fmt(w0, 2)} tested over radius ${P.fmt(eps, 2)}.`, body, defs)}</div>
+        <div class="pk-sidebar">${kpis}${controls}</div>
+      </div>
     </div>`;
   }
 
