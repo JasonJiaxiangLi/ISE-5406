@@ -69,11 +69,11 @@ const lecture=[
  },
  {
   "id": "l01-quiz-1",
-  "title": "Decisions, Optimal Values, and Nonlinearity",
+  "title": "Quiz 1: Decisions, Optimal Values & Nonlinearity",
   "body": "<p>For \\(F(w) = \\tfrac{15}{2}(w-2)^2 + 1\\) over \\(w \\in \\mathbb{R}\\), which statement is correct?</p>",
   "bottom": "",
   "layout": "quiz",
-  "section": "Quick Check 1 of 3 · Example 1.1",
+  "section": "Quick Check · Example 1.1",
   "quiz": {
    "choices": [
     "Linear program (since \\(\\hat{y} = wx\\) is linear); \\(\\min F = 2\\).",
@@ -116,11 +116,11 @@ const lecture=[
  },
  {
   "id": "l01-quiz-2",
-  "title": "Classifying ML Optimization Models",
+  "title": "Quiz 2: Classifying ML Optimization Models",
   "body": "<p>Which classification is mathematically accurate for our three models?</p>",
   "bottom": "",
   "layout": "quiz",
-  "section": "Quick Check 2 of 3 · Optimization Structure",
+  "section": "Quick Check · Optimization Structure",
   "quiz": {
    "choices": [
     "Linear regression: LP;  Hard-margin SVM: nonconvex NLP;  2-layer NN: convex QP.",
@@ -171,11 +171,11 @@ const lecture=[
  },
  {
   "id": "l01-quiz-3",
-  "title": "Existential Radius in Local Optimality",
+  "title": "Quiz 3: Existential Radius in Local Optimality",
   "body": "<p>For \\(f(w) = \\tfrac{1}{4}w^4 - \\tfrac{1}{3}w^3 - w^2 + 3\\) on \\(\\mathbb{R}\\), testing \\(\\varepsilon = 3.2\\) around \\(w_0 = -1\\) reveals \\(f(2) &lt; f(-1)\\) inside \\(\\mathcal{N}_{3.2}(-1)\\). What does this prove?</p>",
   "bottom": "",
   "layout": "quiz",
-  "section": "Quick Check 3 of 3 · Local vs. Global Definition",
+  "section": "Quick Check · Local vs. Global Definition",
   "quiz": {
    "choices": [
     "\\(w_0 = -1\\) is neither a local nor a global minimizer.",
