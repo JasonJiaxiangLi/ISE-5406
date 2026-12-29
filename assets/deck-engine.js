@@ -1,4 +1,4 @@
-/* ISE 5406 presentation, adapted from Jiaxiang Li’s ISE 5405. See licenses/5405-MIT.txt. */
+/* ISE 5406 presentation runtime, adapted from Jiaxiang Li’s ISE 5405. See licenses/5405-MIT.txt. */
 const SCHEMA_VERSION = 1;
 
 function clone(value) {
