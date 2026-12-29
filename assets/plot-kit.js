@@ -94,20 +94,21 @@ window.isePlot = (() => {
     for (const x of xTicks) {
       const px = xScale(x);
       out += `<line x1="${px.toFixed(1)}" y1="${bottom.toFixed(1)}" x2="${px.toFixed(1)}" y2="${(bottom + 4.5).toFixed(1)}" stroke="${C.axis}" stroke-width="1.2"/>`;
-      out += `<text x="${px.toFixed(1)}" y="${(bottom + 18).toFixed(1)}" fill="${C.slate}" font-size="12.5" text-anchor="middle">${xTickFmt(x)}</text>`;
+      out += `<text x="${px.toFixed(1)}" y="${(bottom + 17).toFixed(1)}" fill="${C.slate}" font-size="11.5" text-anchor="middle">${xTickFmt(x)}</text>`;
     }
     for (const y of yTicks) {
       const py = yScale(y);
       out += `<line x1="${(left - 4.5).toFixed(1)}" y1="${py.toFixed(1)}" x2="${left.toFixed(1)}" y2="${py.toFixed(1)}" stroke="${C.axis}" stroke-width="1.2"/>`;
-      out += `<text x="${(left - 9).toFixed(1)}" y="${(py + 4.2).toFixed(1)}" fill="${C.slate}" font-size="12.5" text-anchor="end">${yTickFmt(y)}</text>`;
+      out += `<text x="${(left - 8).toFixed(1)}" y="${(py + 4.0).toFixed(1)}" fill="${C.slate}" font-size="11.5" text-anchor="end">${yTickFmt(y)}</text>`;
     }
 
     if (xLabel) {
-      out += `<text x="${((left + right) / 2).toFixed(1)}" y="${(bottom + 33).toFixed(1)}" fill="${C.ink}" font-size="13" font-weight="600" text-anchor="middle">${xLabel}</text>`;
+      out += `<text x="${((left + right) / 2).toFixed(1)}" y="${(bottom + 32).toFixed(1)}" fill="${C.ink}" font-size="12.5" font-weight="600" text-anchor="middle">${xLabel}</text>`;
     }
     if (yLabel) {
       const midY = (top + bottom) / 2;
-      out += `<text x="${(left - 34).toFixed(1)}" y="${midY.toFixed(1)}" fill="${C.ink}" font-size="13" font-weight="600" text-anchor="middle" transform="rotate(-90 ${(left - 34).toFixed(1)} ${midY.toFixed(1)})">${yLabel}</text>`;
+      const yx = Math.max(11, left - 38);
+      out += `<text x="${yx.toFixed(1)}" y="${midY.toFixed(1)}" fill="${C.ink}" font-size="12.5" font-weight="600" text-anchor="middle" transform="rotate(-90 ${yx.toFixed(1)} ${midY.toFixed(1)})">${yLabel}</text>`;
     }
 
     return out;
