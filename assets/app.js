@@ -107,6 +107,8 @@
 
   function content(p, paper) {
     switch (p.layout) {
+      case 'title':
+        return `<div class="title-card">${p.body}</div>`;
       case 'cover':
         return `<div class="cover-grid"><div class="cover-copy">${p.body}</div><div class="cover-visual">${figureBlock(p, paper)}</div></div>`;
       case 'quiz':

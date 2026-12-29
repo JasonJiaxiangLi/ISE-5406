@@ -52,7 +52,67 @@
 }
 .course-slide blockquote p { margin: 0; color: inherit; }
 
-/* Cover slide (Lecture 0 / Lecture 1 Slide 1) */
+/* Clean centered Title Slide (ISE 5405 style, no mystery plot) */
+.course-slide.layout-title {
+  background: radial-gradient(920px 520px at 85% 108%, #f8e7d6 0%, #fdfcfa 58%);
+  justify-content: center;
+}
+.course-slide.layout-title .ns-slide-header { display: none; }
+.title-card {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: flex-start;
+  height: 100%;
+  max-width: 86%;
+  padding-left: 1.2cqw;
+}
+.title-rule {
+  width: 6.5cqw;
+  height: .28cqw;
+  background: #e87722;
+  border-radius: 2px;
+  margin: .95cqw 0 1.25cqw;
+}
+.title-main {
+  font-family: var(--ns-serif);
+  font-size: 4.35cqw;
+  line-height: 1.05;
+  letter-spacing: -.035em;
+  font-weight: 700;
+  color: #7d1b3c;
+  margin: 0;
+}
+.title-sub {
+  font-size: 2.05cqw;
+  line-height: 1.38;
+  color: #2f4048;
+  margin: 0 0 1.55cqw;
+  font-weight: 450;
+}
+.title-author {
+  font-size: 1.62cqw;
+  font-weight: 620;
+  color: #182428;
+  margin: 0 0 .3cqw;
+}
+.title-dept {
+  font-size: 1.36cqw;
+  color: #54646c;
+  margin: 0 0 1.6cqw;
+}
+.title-readings {
+  background: #ffffff;
+  border: 1px solid #dfd7ce;
+  border-left: .28cqw solid #096c70;
+  border-radius: .4cqw;
+  padding: .72cqw 1.1cqw;
+  font-size: 1.28cqw;
+  color: #364850;
+}
+.title-readings strong { color: #096c70; }
+
+/* Cover slide (Lecture 0) */
 .course-slide.layout-cover {
   background: radial-gradient(960px 560px at 84% 108%, #f8e7d6 0%, #fdfcfa 56%);
 }
@@ -460,7 +520,13 @@
   .ns-slide-surface .ise-grid-4,
   .ns-slide-surface .ise-date-grid,
   .ns-slide-surface .ise-grade-row { grid-template-columns: 1fr; gap: 12px; }
-  .ns-slide-surface .cover-title { font-size: 30px; }
+  .ns-slide-surface .cover-title,
+  .ns-slide-surface .title-main { font-size: 30px; }
+  .ns-slide-surface .title-sub { font-size: 18px; }
+  .ns-slide-surface .title-author,
+  .ns-slide-surface .title-dept,
+  .ns-slide-surface .title-readings { font-size: 14px; }
+  .ns-slide-surface .title-card { max-width: 100%; padding-left: 0; }
   .ns-slide-surface .cover-sub,
   .ns-slide-surface .cover-outcomes ol,
   .ns-slide-surface .ise-card,

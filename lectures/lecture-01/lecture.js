@@ -1,46 +1,53 @@
 const course={"title": "Nonlinear Optimization Models & Minimizers", "number": "01", "filename": "lecture-01.ipynb"};
 const lecture=[
  {
-  "id": "l01-welcome",
-  "title": "Nonlinear Optimization & Modern AI Training",
-  "body": "<div class=\"cover-overline\">ISE 5406 · Optimization II · Lecture 1</div>\n<h1 class=\"cover-title\">Nonlinear Optimization<br>&amp; Modern AI Training</h1>\n<p class=\"cover-sub\">In ISE 5405, linear objectives over polyhedra guaranteed that any corner minimum is globally optimal. In engineering design and machine learning, objectives and constraints curve—creating multiple valleys, saddle points, and scale challenges.</p>\n<div class=\"cover-outcomes\">\n  <div class=\"cover-outcomes-title\">Today’s Learning Outcomes</div>\n  <ol>\n    <li>Bridge linear programming (ISE 5405) to the general nonlinear program \\(\\min_{w \\in S} f(w)\\).</li>\n    <li>Formulate three core ML/AI optimization models: regression, hard-margin SVM, and neural networks.</li>\n    <li>Define and prove the difference between <strong>local</strong>, <strong>strict local</strong>, and <strong>global</strong> minimizers.</li>\n  </ol>\n</div>",
+  "id": "l01-title",
+  "title": "Lecture 1 — Introduction to Nonlinear Optimization",
+  "body": "<div class=\"cover-overline\">ISE 5406 · Optimization II · Spring 2027</div>\n<h1 class=\"title-main\">Lecture 1 — Introduction to<br>Nonlinear Optimization</h1>\n<div class=\"title-rule\"></div>\n<p class=\"title-sub\">Models, Machine Learning Formulations, and Local vs. Global Optimality</p>\n<p class=\"title-author\">Dr. Jiaxiang “Jason” Li</p>\n<p class=\"title-dept\">Grado Department of Industrial &amp; Systems Engineering · Virginia Tech</p>\n<div class=\"title-readings\"><strong>Readings:</strong> Bertsekas Ch. 1 &nbsp;·&nbsp; Nocedal &amp; Wright Ch. 1, §2.1 &nbsp;·&nbsp; Boyd &amp; Vandenberghe Ch. 1 &nbsp;·&nbsp; Bazaraa et al. Ch. 1</div>",
   "bottom": "",
-  "layout": "cover",
-  "section": "ISE 5406 · Lecture 1 · Course Introduction",
-  "figure": "hero-landscape"
+  "layout": "title",
+  "section": "ISE 5406 · Optimization II · Spring 2027"
+ },
+ {
+  "id": "l01-outline",
+  "title": "Outline & Learning Goals",
+  "body": "<div class=\"ise-grid-4\">\n  <div class=\"ise-card\">\n    <span class=\"ise-unit-badge\">1 · Setup</span>\n    <h3>LP \\(\\to\\) NLP &amp; Standard Form</h3>\n    <p>General problem \\(\\min_{w\\in S} f(w)\\), constraints, and course notation.</p>\n  </div>\n  <div class=\"ise-card tone-teal\">\n    <span class=\"ise-unit-badge\">2 · Example 1.1</span>\n    <h3>Linear &amp; Ridge Regression</h3>\n    <p>Convex quadratic MSE, interactive fit, global proof, and \\(d\\)-feature form.</p>\n  </div>\n  <div class=\"ise-card tone-orange\">\n    <span class=\"ise-unit-badge\">3 · Examples 1.2 &amp; 1.3</span>\n    <h3>SVM, Neural Nets &amp; LLMs</h3>\n    <p>Constrained QP classification (from ISE 5405) and nonconvex deep learning.</p>\n  </div>\n  <div class=\"ise-card tone-blue\">\n    <span class=\"ise-unit-badge\">4 · Optimality</span>\n    <h3>Local vs. Global Minimizers</h3>\n    <p>Formal \\(\\varepsilon\\)-neighborhood definitions, interactive test, and algebraic proofs.</p>\n  </div>\n</div>\n<blockquote><p><strong>Goal:</strong> Formulate nonlinear &amp; ML models precisely, separate optimal values from minimizers, and prove local vs. global optimality.</p></blockquote>",
+  "bottom": "",
+  "layout": "proof",
+  "section": "Lecture 1 · Route"
  },
  {
   "id": "l01-bridge",
-  "title": "What changes when linearity disappears?",
-  "body": "<p>ISE 5406 builds directly on the optimization mindset from ISE 5405—decisions, feasible sets, and optimality certificates—while moving into curved objectives, nonlinear constraints, and massive data-driven models.</p>",
-  "bottom": "<blockquote><p><strong>Four-unit arc:</strong> (1) Convex Foundations → (2) Deterministic &amp; Proximal Solvers → (3) AutoDiff &amp; Stochastic AI Training → (4) Constrained Theory, Farkas/KKT &amp; Duality.</p></blockquote>",
+  "title": "From Linear to Nonlinear Programming",
+  "body": "",
+  "bottom": "",
   "layout": "pair",
-  "section": "Course Introduction · From ISE 5405 to ISE 5406",
-  "left": "<p><strong>ISE 5405 · Linear Programming</strong></p>\n<p>\\[\\min_{x \\in \\mathbb{R}^n}\\; c^\\top x \\quad \\text{s.t.}\\quad Ax \\le b\\]</p>\n<ul><li>Objective &amp; constraints are affine; feasible set is a polyhedron.</li><li>Optima occur at vertices (extreme points).</li><li>Every local minimum is automatically global; LP duality certifies optimality.</li></ul>",
-  "right": "<p><strong>ISE 5406 · Nonlinear Programming &amp; AI</strong></p>\n<p>\\[\\min_{w \\in S}\\; f(w), \\quad S = \\{w : g_i(w)\\le 0,\\; h_j(w)=0\\}\\]</p>\n<ul><li>Optima may lie in the interior or along curved boundaries.</li><li>Nonconvexity creates multiple local minima and saddle points.</li><li>Algorithms iterate using gradients/Hessians; certificates rely on convexity, constraint qualifications, and KKT/duality.</li></ul>"
+  "section": "Course Introduction · ISE 5405 to ISE 5406",
+  "left": "<p><strong>Linear Programming (ISE 5405)</strong></p>\n<p>\\[\\min_{x \\in \\mathbb{R}^n}\\; c^\\top x \\quad \\text{s.t.}\\quad Ax \\le b\\]</p>\n<ul><li>Affine objective &amp; constraints</li><li>Polyhedral feasible set; optima at vertices</li><li>\\(\\text{Local min} \\implies \\text{Global min}\\)</li><li>LP duality certifies optimality</li></ul>",
+  "right": "<p><strong>Nonlinear Programming (ISE 5406)</strong></p>\n<p>\\[\\min_{w \\in S}\\; f(w), \\quad S = \\{w : g_i(w)\\le 0,\\; h_j(w)=0\\}\\]</p>\n<ul><li>Nonlinear objective and/or constraints</li><li>Interior or curved-boundary optima</li><li>\\(\\text{Local min} \\not\\Rightarrow \\text{Global min}\\) (nonconvex)</li><li>Iterative solvers; convexity, CQs &amp; KKT certificates</li></ul>"
  },
  {
   "id": "l01-formulation",
-  "title": "Anatomy of a nonlinear optimization problem",
-  "body": "<p>Every optimization model specifies <strong>what can be changed</strong> (the decision), <strong>what is allowed</strong> (the feasible set), and <strong>how candidates are scored</strong> (the objective):</p>\n<p>\\[\\min_{w \\in S}\\; f(w), \\qquad S = \\bigl\\{w \\in \\mathbb{R}^d : g_i(w) \\le 0 \\ (i=1,\\dots,m),\\; h_j(w) = 0 \\ (j=1,\\dots,p)\\bigr\\}.\\]</p>\n<table><thead><tr><th style=\"text-align:left\">Symbol</th><th style=\"text-align:left\">Role in ISE 5406</th><th style=\"text-align:left\">Remarks</th></tr></thead><tbody><tr><td style=\"text-align:left\">\\(w \\in \\mathbb{R}^d\\)</td><td style=\"text-align:left\">Decision / parameter vector</td><td style=\"text-align:left\">Fixed data uses \\(\\{(a_i, y_i)\\}_{i=1}^n\\) so inputs never collide with decisions</td></tr><tr><td style=\"text-align:left\">\\(f: \\mathbb{R}^d \\to \\mathbb{R}\\)</td><td style=\"text-align:left\">Objective (or training loss)</td><td style=\"text-align:left\">Maximizing \\(u(w)\\) is equivalent to minimizing \\(-u(w)\\)</td></tr><tr><td style=\"text-align:left\">\\(S \\subseteq \\mathbb{R}^d\\)</td><td style=\"text-align:left\">Feasible set</td><td style=\"text-align:left\">Unconstrained when \\(S = \\mathbb{R}^d\\) (\\(m = p = 0\\)); constrained otherwise</td></tr><tr><td style=\"text-align:left\">\\(f^\\star\\), \\(\\operatorname*{argmin}_{w\\in S} f(w)\\)</td><td style=\"text-align:left\">Optimal value &amp; minimizer set</td><td style=\"text-align:left\">\\(f^\\star = \\inf_{w\\in S} f(w)\\) is a <strong>number</strong>; \\(\\operatorname*{argmin}\\) is a <strong>set of vectors</strong></td></tr></tbody></table>\n<blockquote><p>A problem is a <strong>nonlinear program (NLP)</strong> whenever \\(f\\), any \\(g_i\\), or any \\(h_j\\) is not an affine function of \\(w\\).</p></blockquote>",
+  "title": "Standard Form & Course Notation",
+  "body": "<p>\\[\\min_{w \\in S}\\; f(w), \\qquad S = \\bigl\\{w \\in \\mathbb{R}^d : g_i(w) \\le 0 \\ (i=1,\\dots,m),\\; h_j(w) = 0 \\ (j=1,\\dots,p)\\bigr\\}.\\]</p>\n<table><thead><tr><th style=\"text-align:left\">Symbol</th><th style=\"text-align:left\">Meaning</th><th style=\"text-align:left\">Convention</th></tr></thead><tbody><tr><td style=\"text-align:left\">\\(w \\in \\mathbb{R}^d\\)</td><td style=\"text-align:left\">Decision / parameter vector</td><td style=\"text-align:left\">Training data written \\(\\{(a_i, y_i)\\}_{i=1}^n\\) (distinct from \\(w\\))</td></tr><tr><td style=\"text-align:left\">\\(f: \\mathbb{R}^d \\to \\mathbb{R}\\)</td><td style=\"text-align:left\">Objective (or loss)</td><td style=\"text-align:left\">\\(\\max u(w) \\iff -\\min(-u(w))\\)</td></tr><tr><td style=\"text-align:left\">\\(S \\subseteq \\mathbb{R}^d\\)</td><td style=\"text-align:left\">Feasible set</td><td style=\"text-align:left\">Unconstrained if \\(S = \\mathbb{R}^d\\) (\\(m = p = 0\\)); constrained otherwise</td></tr><tr><td style=\"text-align:left\">\\(f^\\star,\\; \\operatorname*{argmin}_{w\\in S} f(w)\\)</td><td style=\"text-align:left\">Optimal value &amp; solution set</td><td style=\"text-align:left\">\\(f^\\star = \\inf_{w\\in S} f(w) \\in \\mathbb{R}\\) (scalar); \\(\\operatorname*{argmin} \\subseteq S\\) (set)</td></tr></tbody></table>\n<blockquote><p><strong>NLP:</strong> Whenever \\(f\\), any \\(g_i\\), or any \\(h_j\\) is non-affine in \\(w\\).</p></blockquote>",
   "bottom": "",
   "layout": "ledger",
-  "section": "General Theory · Standard Form & Notation",
+  "section": "General Theory · Standard Form",
   "compact": true
  },
  {
   "id": "l01-reg-setup",
-  "title": "Fitting a predictive model from training data",
-  "body": "<p>Suppose we observe \\(n = 4\\) input–output pairs \\((a_i, y_i)\\)—for example, server load \\(a_i\\) and response metric \\(y_i\\)—and want a linear prediction rule \\(\\hat{y}(a) = w a\\) parameterized by a single weight \\(w \\in \\mathbb{R}\\):</p>\n<table><thead><tr><th style=\"text-align:center\">Sample \\(i\\)</th><th style=\"text-align:right\">Input feature \\(a_i\\)</th><th style=\"text-align:right\">Observed target \\(y_i\\)</th><th style=\"text-align:right\">Prediction \\(\\hat{y}_i = w a_i\\) (at \\(w=2\\))</th><th style=\"text-align:right\">Residual \\(e_i = \\hat{y}_i - y_i\\)</th><th style=\"text-align:right\">Squared error \\(e_i^2\\)</th></tr></thead><tbody><tr><td style=\"text-align:center\">1</td><td style=\"text-align:right\">1</td><td style=\"text-align:right\">1</td><td style=\"text-align:right\">2</td><td style=\"text-align:right\">\\(+1\\)</td><td style=\"text-align:right\">1</td></tr><tr><td style=\"text-align:center\">2</td><td style=\"text-align:right\">2</td><td style=\"text-align:right\">5</td><td style=\"text-align:right\">4</td><td style=\"text-align:right\">\\(-1\\)</td><td style=\"text-align:right\">1</td></tr><tr><td style=\"text-align:center\">3</td><td style=\"text-align:right\">3</td><td style=\"text-align:right\">7</td><td style=\"text-align:right\">6</td><td style=\"text-align:right\">\\(-1\\)</td><td style=\"text-align:right\">1</td></tr><tr><td style=\"text-align:center\">4</td><td style=\"text-align:right\">4</td><td style=\"text-align:right\">7</td><td style=\"text-align:right\">8</td><td style=\"text-align:right\">\\(+1\\)</td><td style=\"text-align:right\">1</td></tr></tbody></table>\n<p>At \\(w = 2\\), the signed residuals sum to \\(+1 - 1 - 1 + 1 = 0\\) even though every prediction misses by \\(1\\). Squaring prevents cancellation and defines the <strong>mean squared error (MSE)</strong>:</p>\n<p>\\[F(w) = \\frac{1}{4}\\sum_{i=1}^{4}(w a_i - y_i)^2, \\qquad F(2) = \\frac{1 + 1 + 1 + 1}{4} = 1.\\]</p>\n<blockquote><p>Even though the predictor \\(\\hat{y} = wa\\) is linear in \\(w\\), squaring makes the training objective \\(F(w)\\) <strong>quadratic (nonlinear)</strong> in \\(w\\).</p></blockquote>",
+  "title": "Fitting a Line via Mean Squared Error",
+  "body": "<p>Given \\(n = 4\\) data pairs \\((a_i, y_i)\\), choose weight \\(w \\in \\mathbb{R}\\) for predictor \\(\\hat{y}(a) = wa\\).</p>\n<table><thead><tr><th style=\"text-align:center\">Sample \\(i\\)</th><th style=\"text-align:right\">Feature \\(a_i\\)</th><th style=\"text-align:right\">Target \\(y_i\\)</th><th style=\"text-align:right\">\\(\\hat{y}_i = 2a_i\\)</th><th style=\"text-align:right\">Residual \\(e_i = \\hat{y}_i - y_i\\)</th><th style=\"text-align:right\">\\(e_i^2\\)</th></tr></thead><tbody><tr><td style=\"text-align:center\">1</td><td style=\"text-align:right\">1</td><td style=\"text-align:right\">1</td><td style=\"text-align:right\">2</td><td style=\"text-align:right\">\\(+1\\)</td><td style=\"text-align:right\">1</td></tr><tr><td style=\"text-align:center\">2</td><td style=\"text-align:right\">2</td><td style=\"text-align:right\">5</td><td style=\"text-align:right\">4</td><td style=\"text-align:right\">\\(-1\\)</td><td style=\"text-align:right\">1</td></tr><tr><td style=\"text-align:center\">3</td><td style=\"text-align:right\">3</td><td style=\"text-align:right\">7</td><td style=\"text-align:right\">6</td><td style=\"text-align:right\">\\(-1\\)</td><td style=\"text-align:right\">1</td></tr><tr><td style=\"text-align:center\">4</td><td style=\"text-align:right\">4</td><td style=\"text-align:right\">7</td><td style=\"text-align:right\">8</td><td style=\"text-align:right\">\\(+1\\)</td><td style=\"text-align:right\">1</td></tr></tbody></table>\n<p>Signed residuals cancel (\\(\\sum e_i = 0\\)); squaring gives the <strong>mean squared error (MSE)</strong>:</p>\n<p>\\[F(w) = \\frac{1}{4}\\sum_{i=1}^{4}(w a_i - y_i)^2, \\qquad F(2) = \\frac{1 + 1 + 1 + 1}{4} = 1.\\]</p>\n<blockquote><p>Predictor \\(\\hat{y} = wa\\) is linear in \\(w\\), but \\(F(w)\\) is <strong>quadratic (nonlinear)</strong> in \\(w\\).</p></blockquote>",
   "bottom": "",
   "layout": "ledger",
-  "section": "Example 1.1 · Linear & Ridge Regression",
+  "section": "Example 1.1 · Linear Regression",
   "compact": true
  },
  {
   "id": "l01-reg-viz",
-  "title": "How one parameter moves predictions and the loss together",
-  "body": "<p>Drag <strong>w</strong> (or click a preset) to watch how the line in <strong>data space</strong> moves the active point along the quadratic loss curve in <strong>parameter space</strong>. Notice that the tangent slope \\(F'(w)\\) flattens to zero right at the bottom of the parabola.</p>",
+  "title": "Data Space Meets Parameter Space",
+  "body": "<p>Drag <strong>\\(w\\)</strong> (or click a preset) to link \\(\\hat{y} = wa\\) with \\(F(w) = \\tfrac{15}{2}(w-2)^2 + 1\\). Watch the tangent slope \\(F'(w) \\to 0\\) at \\(w^\\star = 2\\).</p>",
   "bottom": "",
   "layout": "wide-visual",
   "section": "Example 1.1 · Interactive Exploration",
@@ -48,47 +55,55 @@ const lecture=[
  },
  {
   "id": "l01-reg-proof",
-  "title": "Proving w* = 2 beats every real weight—and scaling to d features",
-  "body": "<p>Expand the sum over the four training points \\((1,1), (2,5), (3,7), (4,7)\\):</p>\n<p>\\[\\begin{aligned}\n4F(w) &amp;= (w - 1)^2 + (2w - 5)^2 + (3w - 7)^2 + (4w - 7)^2 \\\\\n      &amp;= (1 + 4 + 9 + 16)w^2 - (2 + 20 + 42 + 56)w + (1 + 25 + 49 + 49) \\\\\n      &amp;= 30w^2 - 120w + 124 = 30(w - 2)^2 + 4.\n\\end{aligned}\\]</p>\n<p>Dividing by \\(4\\) gives the exact algebraic identity \\(F(w) = \\tfrac{15}{2}(w - 2)^2 + 1\\).</p>\n<blockquote><p>Why does this single identity simultaneously prove both the <strong>minimum value</strong> and the <strong>unique minimizer</strong>?</p></blockquote><div class=\"solution\" data-reveal=\"1\"><p>Since \\((w - 2)^2 \\ge 0\\) for every \\(w \\in \\mathbb{R}\\), we have \\(F(w) \\ge 1\\) everywhere, with equality <strong>if and only if</strong> \\(w = 2\\). Hence \\(\\min_{w\\in\\mathbb{R}} F(w) = 1\\) and \\(\\operatorname*{argmin}_{w\\in\\mathbb{R}} F(w) = \\{2\\}\\).</p>\n<p><strong>In general ML (\\(d\\) features):</strong> Given data matrix \\(A \\in \\mathbb{R}^{n\\times d}\\) and targets \\(y \\in \\mathbb{R}^n\\), least-squares / ridge regression solves \\(\\min_{w\\in\\mathbb{R}^d}\\; \\tfrac{1}{2n}\\|Aw - y\\|_2^2 + \\tfrac{\\lambda}{2}\\|w\\|_2^2\\). When \\(d\\) is huge, solving the normal equations \\((A^\\top A + n\\lambda I)w = A^\\top y\\) directly is too expensive—motivating the iterative solvers in Units 2–3.</p></div>",
+  "title": "Proving w* = 2 Minimizes F(w) Over All ℝ",
+  "body": "<p>Expand \\(4F(w)\\) for \\((1,1), (2,5), (3,7), (4,7)\\):</p>\n<p>\\[\\begin{aligned}\n4F(w) &amp;= (w - 1)^2 + (2w - 5)^2 + (3w - 7)^2 + (4w - 7)^2 \\\\\n      &amp;= (1 + 4 + 9 + 16)w^2 - (2 + 20 + 42 + 56)w + (1 + 25 + 49 + 49) \\\\\n      &amp;= 30w^2 - 120w + 124 = 30(w - 2)^2 + 4.\n\\end{aligned}\\]</p>\n<p>Dividing by \\(4\\) gives \\(F(w) = \\tfrac{15}{2}(w - 2)^2 + 1\\).</p>\n<blockquote><p>What does this identity prove about \\(\\min F\\) and \\(\\operatorname*{argmin} F\\)?</p></blockquote><div class=\"solution\" data-reveal=\"1\"><p>For all \\(w \\in \\mathbb{R}\\), \\((w - 2)^2 \\ge 0\\) with equality iff \\(w = 2\\), so \\(F(w) \\ge 1\\) everywhere:</p>\n<p>\\[\\min_{w \\in \\mathbb{R}} F(w) = 1, \\qquad \\operatorname*{argmin}_{w \\in \\mathbb{R}} F(w) = \\{2\\}.\\]</p></div>",
   "bottom": "",
   "layout": "proof",
   "section": "Example 1.1 · Global Optimality Certificate"
  },
  {
+  "id": "l01-reg-general",
+  "title": "Scaling to d Features: Least Squares & Ridge",
+  "body": "<p>Stack training rows \\(a_i^\\top \\in \\mathbb{R}^{1\\times d}\\) into \\(A \\in \\mathbb{R}^{n\\times d}\\) and targets into \\(y \\in \\mathbb{R}^n\\):</p>\n<div class=\"ise-grid-2\">\n  <div class=\"ise-card\">\n    <h3>Least Squares</h3>\n    \\[\\min_{w \\in \\mathbb{R}^d}\\; \\frac{1}{2n}\\|Aw - y\\|_2^2\\]\n    <p>Convex quadratic; normal equations \\(A^\\top A w = A^\\top y\\).</p>\n  </div>\n  <div class=\"ise-card tone-teal\">\n    <h3>Ridge Regression (\\(\\lambda &gt; 0\\))</h3>\n    \\[\\min_{w \\in \\mathbb{R}^d}\\; \\frac{1}{2n}\\|Aw - y\\|_2^2 + \\frac{\\lambda}{2}\\|w\\|_2^2\\]\n    <p>Strictly convex; unique solution \\((A^\\top A + n\\lambda I)w^\\star = A^\\top y\\).</p>\n  </div>\n</div>\n<blockquote><p><strong>Why iterative methods?</strong> Direct matrix inversion costs \\(O(d^3)\\)—infeasible at large \\(d\\) \\(\\implies\\) gradient descent, CG, and SGD (Units 2–3).</p></blockquote>",
+  "bottom": "",
+  "layout": "proof",
+  "section": "Example 1.1 · General ML Formulation"
+ },
+ {
   "id": "l01-quiz-1",
-  "title": "Distinguishing decisions, optimal values, and nonlinearity",
-  "body": "<p>For the four training pairs \\((1,1),(2,5),(3,7),(4,7)\\), we proved \\(F(w) = \\tfrac{15}{2}(w-2)^2 + 1\\). Which statement is completely accurate?</p>",
+  "title": "Decisions, Optimal Values, and Nonlinearity",
+  "body": "<p>For \\(F(w) = \\tfrac{15}{2}(w-2)^2 + 1\\) over \\(w \\in \\mathbb{R}\\), which statement is correct?</p>",
   "bottom": "",
   "layout": "quiz",
   "section": "Quick Check 1 of 3 · Example 1.1",
   "quiz": {
    "choices": [
-    "The problem is a linear program because \\(\\hat{y} = wa\\) is linear; the minimum MSE is \\(2\\).",
-    "The problem is a convex quadratic (nonlinear) program; the optimal weight is \\(w^\\star = 2\\) and the minimum MSE is \\(F(w^\\star) = 1\\).",
-    "The optimizer chooses the data pairs \\((a_i, y_i)\\) so that the signed error sum equals \\(0\\)."
+    "Linear program (since \\(\\hat{y} = wa\\) is linear); \\(\\min F = 2\\).",
+    "Convex quadratic NLP; \\(w^\\star = 2\\) (\\(\\operatorname*{argmin}\\)) and \\(F(w^\\star) = 1\\) (\\(\\min\\)).",
+    "The optimizer adjusts \\((a_i, y_i)\\) until the signed error sum is \\(0\\)."
    ],
    "correct": 1,
-   "rationale": "Squaring the residuals produces a quadratic objective in the adjustable weight \\(w\\). The unique minimizer is \\(w^\\star = 2\\) (\\(\\operatorname*{argmin}\\)), and the minimum objective value is \\(F(2) = 1\\) (\\(\\min\\)).",
+   "rationale": "Squaring residuals produces a quadratic objective in \\(w\\). The unique minimizer is \\(w^\\star = 2\\) and the optimal value is \\(F(2) = 1\\).",
    "feedback": [
-    "A linear predictor still produces a quadratic (nonlinear) MSE objective, and \\(2\\) is the minimizing weight \\(w^\\star\\), not the minimum MSE.",
+    "A linear predictor still creates a quadratic (nonlinear) MSE objective, and \\(2\\) is the minimizer \\(w^\\star\\), not the minimum value.",
     "",
-    "Training data \\((a_i, y_i)\\) are fixed observations; only the parameter \\(w\\) is adjustable, and zero signed error does not mean zero MSE."
+    "The data pairs \\((a_i, y_i)\\) are fixed inputs; only \\(w\\) is optimized, and \\(\\sum e_i = 0\\) does not imply zero MSE."
    ]
   }
  },
  {
   "id": "l01-svm-form",
-  "title": "Linear constraints from ISE 5405 meet a quadratic objective",
-  "body": "<p>Given linearly separable binary data \\(\\{(a_i, y_i)\\}_{i=1}^n\\) with \\(a_i \\in \\mathbb{R}^d\\) and labels \\(y_i \\in \\{-1, +1\\}\\), we seek a hyperplane \\(w^\\top a + b = 0\\) separating the two classes with the <strong>widest possible margin</strong>.</p>\n<div class=\"ise-grid-2\">\n  <div class=\"ise-card\">\n    <h3>1 · Linear Margin Constraints</h3>\n    <p>Rescaling \\((w, b)\\) fixes the margin boundaries at \\(w^\\top a + b = \\pm 1\\), yielding one linear inequality per sample:</p>\n    \\[y_i(w^\\top a_i + b) \\ge 1, \\qquad i = 1, \\dots, n.\\]\n  </div>\n  <div class=\"ise-card tone-teal\">\n    <h3>2 · Quadratic Margin Objective</h3>\n    <p>The perpendicular distance between \\(w^\\top a + b = +1\\) and \\(w^\\top a + b = -1\\) is \\(\\dfrac{2}{\\|w\\|_2}\\). Maximizing \\(\\dfrac{2}{\\|w\\|_2}\\) is equivalent to minimizing \\(\\tfrac{1}{2}\\|w\\|_2^2\\):</p>\n    \\[\\min_{w \\in \\mathbb{R}^d,\\; b \\in \\mathbb{R}}\\; \\tfrac{1}{2}\\|w\\|_2^2 \\quad \\text{s.t.}\\quad y_i(w^\\top a_i + b) \\ge 1.\\]\n  </div>\n</div>\n<blockquote><p><strong>Why this bridges ISE 5405 and ISE 5406:</strong> The feasible set is a <strong>polyhedron</strong> (just like an LP!), but the objective \\(\\tfrac{1}{2}\\|w\\|_2^2\\) is <strong>convex quadratic</strong>—making Hard-Margin SVM a <strong>Quadratic Program (QP)</strong>. In Unit 4 we will derive its dual and prove that only the closest points (<strong>support vectors</strong>) carry nonzero KKT multipliers.</p></blockquote>",
+  "title": "Linear Constraints (ISE 5405) + Quadratic Objective",
+  "body": "<p>Given linearly separable data \\(\\{(a_i, y_i)\\}_{i=1}^n\\) (\\(y_i \\in \\{-1, +1\\}\\)), find a maximum-margin separator \\(w^\\top a + b = 0\\).</p>\n<div class=\"ise-grid-2\">\n  <div class=\"ise-card\">\n    <h3>1 · Linear Margin Constraints</h3>\n    <p>Normalize \\((w, b)\\) so the margin boundaries satisfy \\(w^\\top a + b = \\pm 1\\):</p>\n    \\[y_i(w^\\top a_i + b) \\ge 1, \\qquad i = 1, \\dots, n.\\]\n  </div>\n  <div class=\"ise-card tone-teal\">\n    <h3>2 · Quadratic Objective</h3>\n    <p>Distance between \\(w^\\top a + b = \\pm 1\\) is \\(\\dfrac{2}{\\|w\\|_2}\\). Maximizing it gives:</p>\n    \\[\\min_{w \\in \\mathbb{R}^d,\\; b \\in \\mathbb{R}}\\; \\tfrac{1}{2}\\|w\\|_2^2 \\quad \\text{s.t.}\\quad y_i(w^\\top a_i + b) \\ge 1.\\]\n  </div>\n</div>\n<blockquote><p><strong>Convex QP:</strong> Polyhedral feasible set (ISE 5405) + quadratic objective \\(\\implies\\) closest points (<strong>support vectors</strong>) carry nonzero KKT multipliers (Unit 4).</p></blockquote>",
   "bottom": "",
   "layout": "proof",
-  "section": "Example 1.2 · Constrained ML (Hard-Margin SVM)",
+  "section": "Example 1.2 · Hard-Margin SVM",
   "compact": true
  },
  {
   "id": "l01-svm-viz",
-  "title": "Why maximizing the margin shrinks ‖w‖₂",
-  "body": "<p>Positive samples (\\(y=+1\\)) sit at \\((2,3), (3,2), (3,3), (3.6,3.2)\\); negative samples (\\(y=-1\\)) sit at \\((0,1), (1,0), (0,0), (0.3,0.2)\\).</p>\n<p>Rotate the normal angle \\(\\theta\\) to compare valid separating hyperplanes. At \\(\\theta^\\star = 45^\\circ\\), the optimal classifier is</p>\n<p>\\[w^\\star = (\\tfrac{1}{2}, \\tfrac{1}{2}), \\quad b^\\star = -\\tfrac{3}{2}, \\quad \\text{margin} = \\frac{2}{\\|w^\\star\\|_2} = 2\\sqrt{2} \\approx 2.83.\\]</p>\n<blockquote><p>Which four points touch the dashed margin lines \\(w^\\top a + b = \\pm 1\\) at \\(\\theta^\\star = 45^\\circ\\)?</p></blockquote>",
+  "title": "Maximizing the Margin Shrinks ‖w‖₂",
+  "body": "<ul><li>\\(y = +1\\): \\((2,3), (3,2), (3,3), (3.6,3.2)\\)</li><li>\\(y = -1\\): \\((0,1), (1,0), (0,0), (0.3,0.2)\\)</li></ul>\n<p>At \\(\\theta^\\star = 45^\\circ\\), the unique optimum is</p>\n<p>\\[w^\\star = (\\tfrac{1}{2}, \\tfrac{1}{2}), \\quad b^\\star = -\\tfrac{3}{2}, \\quad \\frac{2}{\\|w^\\star\\|_2} = 2\\sqrt{2} \\approx 2.83.\\]</p>\n<blockquote><p>Which 4 points satisfy \\(y_i(w^{\\star\\top} a_i + b^\\star) = 1\\)?</p></blockquote>",
   "bottom": "",
   "layout": "visual",
   "section": "Example 1.2 · Interactive Geometry",
@@ -96,39 +111,39 @@ const lecture=[
  },
  {
   "id": "l01-nn-llm",
-  "title": "Why modern AI training is nonconvex optimization at scale",
-  "body": "<p>Most modern AI systems are trained by <strong>empirical risk minimization (ERM)</strong> over parameters \\(\\theta \\in \\mathbb{R}^d\\):</p>\n<p>\\[\\min_{\\theta \\in \\mathbb{R}^d}\\; F(\\theta) = \\frac{1}{n}\\sum_{i=1}^{n} \\ell\\bigl(g_\\theta(a_i),\\, y_i\\bigr).\\]</p>\n<div class=\"ise-grid-2\">\n  <div class=\"ise-card\">\n    <h3>2-Layer Neural Network</h3>\n    <p>Compose linear layers with a nonlinear activation \\(\\sigma\\) (e.g., ReLU or \\(\\tanh\\)):</p>\n    \\[g_\\theta(a) = W_2\\,\\sigma(W_1 a + b_1) + b_2, \\quad \\theta = (W_1, b_1, W_2, b_2).\\]\n    <p>Composing parameters through \\(\\sigma\\) makes \\(F(\\theta)\\) <strong>nonconvex</strong>—creating multiple local minima and saddle points.</p>\n  </div>\n  <div class=\"ise-card tone-orange\">\n    <h3>LLM Pretraining (Bird’s-Eye View)</h3>\n    <p>Given token prefix \\(x_{\\le t}\\), a transformer outputs next-token probabilities \\(P_\\theta(\\cdot \\mid x_{\\le t})\\) and minimizes average cross-entropy loss:</p>\n    \\[\\min_{\\theta}\\; \\frac{1}{T}\\sum_{t=1}^{T} -\\log P_\\theta(x_{t+1} \\mid x_{\\le t}).\\]\n    <p>Billions of parameters and massive datasets require mini-batch SGD, momentum, and AdamW (Unit 3).</p>\n  </div>\n</div>\n<blockquote><p><strong>Four questions guiding ISE 5406:</strong> (1) Does a minimizer exist? (2) When is a local minimum global? (3) How fast do iterative/stochastic methods converge? (4) How do constraints and KKT multipliers certify solutions?</p></blockquote>",
+  "title": "Nonconvex Empirical Risk Minimization at Scale",
+  "body": "<p>\\[\\min_{\\theta \\in \\mathbb{R}^d}\\; F(\\theta) = \\frac{1}{n}\\sum_{i=1}^{n} \\ell\\bigl(g_\\theta(a_i),\\, y_i\\bigr).\\]</p>\n<div class=\"ise-grid-2\">\n  <div class=\"ise-card\">\n    <h3>2-Layer Neural Network</h3>\n    \\[g_\\theta(a) = W_2\\,\\sigma(W_1 a + b_1) + b_2\\]\n    <ul>\n      <li>Parameters \\(\\theta = (W_1, b_1, W_2, b_2)\\)</li>\n      <li>Nonlinear \\(\\sigma\\) (ReLU, \\(\\tanh\\)) \\(\\implies\\) <strong>nonconvex</strong> \\(F(\\theta)\\)</li>\n      <li>Multiple local minima &amp; saddle points</li>\n    </ul>\n  </div>\n  <div class=\"ise-card tone-orange\">\n    <h3>LLM Pretraining (Next-Token CE)</h3>\n    \\[\\min_{\\theta}\\; \\frac{1}{T}\\sum_{t=1}^{T} -\\log P_\\theta(x_{t+1} \\mid x_{\\le t})\\]\n    <ul>\n      <li>\\(P_\\theta(\\cdot\\mid x_{\\le t})\\): predicted next-token distribution</li>\n      <li>Huge \\(d, T \\implies\\) mini-batch SGD, momentum &amp; AdamW (Unit 3)</li>\n    </ul>\n  </div>\n</div>\n<blockquote><p><strong>Core questions of ISE 5406:</strong> Existence? Local vs. global? Convergence speed? Constraints &amp; KKT certificates?</p></blockquote>",
   "bottom": "",
   "layout": "proof",
-  "section": "Example 1.3 · Neural Networks & Large Language Models",
+  "section": "Example 1.3 · Deep Learning & LLMs",
   "compact": true
  },
  {
   "id": "l01-quiz-2",
-  "title": "Classifying ML training formulations",
-  "body": "<p>Which pairing correctly describes the mathematical structure of the three models we just formulated?</p>",
+  "title": "Classifying ML Optimization Models",
+  "body": "<p>Which classification is mathematically accurate for our three models?</p>",
   "bottom": "",
   "layout": "quiz",
-  "section": "Quick Check 2 of 3 · Optimization Model Structure",
+  "section": "Quick Check 2 of 3 · Optimization Structure",
   "quiz": {
    "choices": [
-    "Linear regression: LP;  Hard-margin SVM: nonconvex NLP;  2-layer neural network: convex QP.",
-    "Linear regression: convex quadratic NLP;  Hard-margin SVM: convex QP with linear inequalities;  2-layer neural network: nonconvex NLP.",
-    "All three models are linear programs because they compute weighted sums of input features."
+    "Linear regression: LP;  Hard-margin SVM: nonconvex NLP;  2-layer NN: convex QP.",
+    "Linear regression: convex quadratic NLP;  Hard-margin SVM: convex QP;  2-layer NN: nonconvex NLP.",
+    "All three are LPs because each multiplies weights by input features."
    ],
    "correct": 1,
-   "rationale": "MSE regression has a convex quadratic objective; hard-margin SVM minimizes \\(\\tfrac{1}{2}\\|w\\|_2^2\\) over linear margin inequalities (convex QP); composing weights through nonlinear activations in a neural network destroys convexity.",
+   "rationale": "MSE regression is a convex quadratic NLP; hard-margin SVM minimizes \\(\\tfrac{1}{2}\\|w\\|_2^2\\) over linear inequalities (convex QP); nonlinear activations make neural network loss nonconvex.",
    "feedback": [
-    "Check the objective of regression (\\(w^2\\) is quadratic, not linear) and the convexity of SVM (\\(\\tfrac{1}{2}\\|w\\|_2^2\\) with linear constraints is a convex QP).",
+    "MSE is quadratic (\\(w^2\\)), not linear; hard-margin SVM has a convex quadratic objective and linear constraints (a convex QP).",
     "",
-    "Weighted sums appear inside the models, but optimization classifies a problem by how the objective and constraints depend on the decision parameters."
+    "Classification depends on how the objective and constraints depend on the decision parameters, not whether inner products appear inside the model."
    ]
   }
  },
  {
   "id": "l01-local-defs",
-  "title": "Precise definitions: global, local, and strict local minimizers",
-  "body": "<p>Let \\(f: \\mathbb{R}^d \\to \\mathbb{R}\\) and \\(S \\subseteq \\mathbb{R}^d\\). For any \\(\\varepsilon &gt; 0\\), the <strong>open \\(\\varepsilon\\)-neighborhood</strong> of \\(w^\\star\\) is \\(\\mathcal{N}_\\varepsilon(w^\\star) = \\{w \\in \\mathbb{R}^d : \\|w - w^\\star\\|_2 &lt; \\varepsilon\\}\\).</p>\n<div class=\"ise-grid-3\">\n  <div class=\"ise-card tone-teal\">\n    <h3>Global Minimizer</h3>\n    <p>\\(w^\\star \\in S\\) is a <strong>global minimizer</strong> if</p>\n    \\[f(w^\\star) \\le f(w) \\quad \\forall\\, w \\in S.\\]\n    <p>Beats or ties <em>every</em> feasible point. (Strict if \\(f(w^\\star) &lt; f(w)\\) for all \\(w \\in S \\setminus \\{w^\\star\\}\\).) </p>\n  </div>\n  <div class=\"ise-card\">\n    <h3>Local Minimizer</h3>\n    <p>\\(w^\\star \\in S\\) is a <strong>local minimizer</strong> if \\(\\exists\\, \\varepsilon &gt; 0\\) such that</p>\n    \\[f(w^\\star) \\le f(w) \\quad \\forall\\, w \\in S \\cap \\mathcal{N}_\\varepsilon(w^\\star).\\]\n    <p>Beats or ties all nearby feasible points within some positive radius.</p>\n  </div>\n  <div class=\"ise-card tone-orange\">\n    <h3>Strict Local Minimizer</h3>\n    <p>\\(w^\\star \\in S\\) is a <strong>strict local minimizer</strong> if \\(\\exists\\, \\varepsilon &gt; 0\\) such that</p>\n    \\[f(w^\\star) &lt; f(w) \\quad \\forall\\, w \\in S \\cap \\mathcal{N}_\\varepsilon(w^\\star),\\; w \\ne w^\\star.\\]\n    <p>Strictly better than every distinct nearby feasible point.</p>\n  </div>\n</div>\n<blockquote><p><strong>Key implications &amp; caution:</strong> Every global minimizer is automatically local, but a local minimizer need not be global. Also distinguish <strong>infimum</strong> from <strong>minimum</strong>: \\(\\inf_{w\\in\\mathbb{R}} \\log(1 + e^{-w}) = 0\\) even though no finite \\(w\\) achieves \\(0\\) (Lecture 2!).</p></blockquote>",
+  "title": "Global, Local, and Strict Local Minimizers",
+  "body": "<p>Open \\(\\varepsilon\\)-neighborhood (\\(\\varepsilon &gt; 0\\)): \\(\\;\\mathcal{N}_\\varepsilon(w^\\star) = \\{w \\in \\mathbb{R}^d : \\|w - w^\\star\\|_2 &lt; \\varepsilon\\}\\). Let \\(w^\\star \\in S\\).</p>\n<div class=\"ise-grid-3\">\n  <div class=\"ise-card tone-teal\">\n    <h3>Global Minimizer</h3>\n    \\[f(w^\\star) \\le f(w) \\quad \\forall\\, w \\in S\\]\n    <p><em>Strict:</em> \\(f(w^\\star) &lt; f(w)\\) for all \\(w \\in S \\setminus \\{w^\\star\\}\\).</p>\n  </div>\n  <div class=\"ise-card\">\n    <h3>Local Minimizer</h3>\n    \\[\\exists\\, \\varepsilon &gt; 0 : f(w^\\star) \\le f(w)\\]\n    <p>\\(\\forall\\, w \\in S \\cap \\mathcal{N}_\\varepsilon(w^\\star)\\).</p>\n  </div>\n  <div class=\"ise-card tone-orange\">\n    <h3>Strict Local Minimizer</h3>\n    \\[\\exists\\, \\varepsilon &gt; 0 : f(w^\\star) &lt; f(w)\\]\n    <p>\\(\\forall\\, w \\in S \\cap \\mathcal{N}_\\varepsilon(w^\\star),\\; w \\ne w^\\star\\).</p>\n  </div>\n</div>\n<blockquote><p>\\(\\text{Global} \\implies \\text{Local}\\), but converse fails in general. Also \\(\\inf \\ne \\min\\): \\(\\inf_{w\\in\\mathbb{R}} \\log(1 + e^{-w}) = 0\\) is never attained at any finite \\(w\\) (Lecture 2).</p></blockquote>",
   "bottom": "",
   "layout": "proof",
   "section": "General Theory · Optimality Definitions",
@@ -136,51 +151,58 @@ const lecture=[
  },
  {
   "id": "l01-nonconvex-viz",
-  "title": "Testing local vs. global optimality on a smooth nonconvex loss",
-  "body": "<p>Explore the smooth double-well objective \\(f(w) = \\tfrac{1}{4}w^4 - \\tfrac{1}{3}w^3 - w^2 + 3\\) on \\(S = \\mathbb{R}\\). Adjust the candidate <strong>\\(w_0\\)</strong> and radius <strong>\\(\\varepsilon\\)</strong> to test whether \\(f(w_0) \\le f(w)\\) holds across \\(\\mathcal{N}_\\varepsilon(w_0)\\) versus all of \\(\\mathbb{R}\\).</p>",
+  "title": "Testing Local vs. Global Optimality in N_ε(w₀)",
+  "body": "<p>Smooth nonconvex objective \\(f(w) = \\tfrac{1}{4}w^4 - \\tfrac{1}{3}w^3 - w^2 + 3\\) on \\(S = \\mathbb{R}\\). Vary <strong>\\(w_0\\)</strong> and <strong>\\(\\varepsilon\\)</strong> to test \\(f(w_0) \\le f(w)\\) on \\(\\mathcal{N}_\\varepsilon(w_0)\\) vs. \\(\\mathbb{R}\\).</p>",
   "bottom": "",
   "layout": "wide-visual",
-  "section": "General Theory · Interactive Neighborhood Test",
+  "section": "General Theory · Interactive Test",
   "figure": "local-global"
  },
  {
-  "id": "l01-nonconvex-proof",
-  "title": "Proving w = −1 is strictly locally optimal but not global",
-  "body": "<p>Consider \\(f(w) = \\tfrac{1}{4}w^4 - \\tfrac{1}{3}w^3 - w^2 + 3\\) on \\(S = \\mathbb{R}\\). Its derivative factors cleanly as \\(f'(w) = w^3 - w^2 - 2w = w(w + 1)(w - 2)\\), giving stationary points \\(w \\in \\{-1, 0, 2\\}\\).</p>\n<p><strong>1. Check \\(w^\\star = -1\\) inside \\(\\mathcal{N}_1(-1) = (-2, 0)\\).</strong> Since \\(f(-1) = \\tfrac{31}{12}\\), exact factorization gives:</p>\n<p>\\[12\\bigl(f(w) - f(-1)\\bigr) = 3w^4 - 4w^3 - 12w^2 + 5 = (w + 1)^2\\,(3w^2 - 10w + 5).\\]</p>\n<blockquote><p>Why is the right-hand side strictly positive for every \\(w \\in (-2, 0) \\setminus \\{-1\\}\\) without even using the quadratic formula?</p></blockquote><div class=\"solution\" data-reveal=\"1\"><p>For any \\(w \\in (-2, 0) \\setminus \\{-1\\}\\), we have \\((w+1)^2 &gt; 0\\) and \\(-10w &gt; 0\\), so \\(3w^2 - 10w + 5 &gt; 5 &gt; 0\\) immediately! Thus \\(f(w) &gt; f(-1) = \\tfrac{31}{12}\\) on \\((-2, 0) \\setminus \\{-1\\}\\), proving <strong>\\(w = -1\\) is a strict local minimizer</strong>.</p>\n<p><strong>2. Check global optimality:</strong> At \\(w = 2\\), \\(f(2) = \\tfrac{1}{3} &lt; \\tfrac{31}{12} = f(-1)\\), and for <em>all</em> \\(w \\in \\mathbb{R}\\), \\[12\\bigl(f(w) - f(2)\\bigr) = (w - 2)^2(3w^2 + 8w + 8) = (w - 2)^2\\!\\left[3\\bigl(w + \\tfrac{4}{3}\\bigr)^2 + \\tfrac{8}{3}\\right] \\ge 0,\\] with equality iff \\(w = 2\\). Thus <strong>\\(w = 2\\) is the unique global minimizer</strong>. <em>(Note: if constraints restrict \\(S = [-2, 0]\\), then \\(w = -1\\) becomes global on \\(S\\)!)</em></p></div>",
+  "id": "l01-proof-local",
+  "title": "Proving w = −1 Is a Strict Local Minimizer",
+  "body": "<p>Let \\(f(w) = \\tfrac{1}{4}w^4 - \\tfrac{1}{3}w^3 - w^2 + 3\\) on \\(S = \\mathbb{R}\\). Then \\(f'(w) = w(w+1)(w-2) = 0\\) at \\(w \\in \\{-1, 0, 2\\}\\).</p>\n<p>At \\(w^\\star = -1\\), \\(f(-1) = \\tfrac{31}{12}\\), and exact factorization gives:</p>\n<p>\\[12\\bigl(f(w) - f(-1)\\bigr) = 3w^4 - 4w^3 - 12w^2 + 5 = (w + 1)^2\\,(3w^2 - 10w + 5).\\]</p>\n<blockquote><p>Why is \\(12(f(w) - f(-1)) &gt; 0\\) for every \\(w \\in \\mathcal{N}_1(-1) \\setminus \\{-1\\} = (-2, 0) \\setminus \\{-1\\}\\)?</p></blockquote><div class=\"solution\" data-reveal=\"1\"><p>For \\(w \\in (-2, 0) \\setminus \\{-1\\}\\): \\((w+1)^2 &gt; 0\\) and \\(-10w &gt; 0 \\implies 3w^2 - 10w + 5 &gt; 5 &gt; 0\\).</p>\n<p>Therefore \\(f(w) &gt; f(-1) = \\tfrac{31}{12}\\) on \\((-2, 0) \\setminus \\{-1\\}\\) \\(\\implies\\) <strong>\\(w = -1\\) is a strict local minimizer</strong> (certified by \\(\\varepsilon = 1\\)).</p></div>",
   "bottom": "",
   "layout": "proof",
-  "section": "General Theory · Worked Proof",
-  "compact": true
+  "section": "General Theory · Worked Proof I"
+ },
+ {
+  "id": "l01-proof-global",
+  "title": "Proving w = 2 Is the Unique Global Minimizer",
+  "body": "<p>Since \\(f(2) = \\tfrac{1}{3} &lt; \\tfrac{31}{12} = f(-1)\\), the point \\(w = -1\\) is <strong>not</strong> globally optimal on \\(\\mathbb{R}\\).</p>\n<p>Factoring around \\(w = 2\\) gives:</p>\n<p>\\[12\\bigl(f(w) - f(2)\\bigr) = 3w^4 - 4w^3 - 12w^2 + 32 = (w - 2)^2\\,(3w^2 + 8w + 8).\\]</p>\n<blockquote><p>Why is \\(3w^2 + 8w + 8 &gt; 0\\) for <strong>every</strong> \\(w \\in \\mathbb{R}\\)?</p></blockquote><div class=\"solution\" data-reveal=\"1\"><p>Completing the square: \\(3w^2 + 8w + 8 = 3\\bigl(w + \\tfrac{4}{3}\\bigr)^2 + \\tfrac{8}{3} &gt; 0\\;\\forall w\\in\\mathbb{R}\\).</p>\n<p>Hence \\(f(w) \\ge f(2) = \\tfrac{1}{3}\\) for all \\(w\\in\\mathbb{R}\\), with equality iff \\(w = 2\\) \\(\\implies\\) <strong>\\(w = 2\\) is the unique global minimizer</strong>. <em>(Constrained domain remark: on \\(S = [-2, 0]\\), \\(w = -1\\) becomes the unique global minimizer!)</em></p></div>",
+  "bottom": "",
+  "layout": "proof",
+  "section": "General Theory · Worked Proof II"
  },
  {
   "id": "l01-quiz-3",
-  "title": "Testing what the definition of local minimizer requires",
-  "body": "<p>For \\(f(w) = \\tfrac{1}{4}w^4 - \\tfrac{1}{3}w^3 - w^2 + 3\\) on \\(S = \\mathbb{R}\\), suppose a student tests \\(\\varepsilon = 3.2\\) around \\(w_0 = -1\\) and finds \\(f(2) &lt; f(-1)\\) inside \\(\\mathcal{N}_{3.2}(-1)\\). What does that prove?</p>",
+  "title": "Existential Radius in Local Optimality",
+  "body": "<p>For \\(f(w) = \\tfrac{1}{4}w^4 - \\tfrac{1}{3}w^3 - w^2 + 3\\) on \\(\\mathbb{R}\\), testing \\(\\varepsilon = 3.2\\) around \\(w_0 = -1\\) reveals \\(f(2) &lt; f(-1)\\) inside \\(\\mathcal{N}_{3.2}(-1)\\). What does this prove?</p>",
   "bottom": "",
   "layout": "quiz",
-  "section": "Quick Check 3 of 3 · Local vs. Global Optimality",
+  "section": "Quick Check 3 of 3 · Local vs. Global Definition",
   "quiz": {
    "choices": [
-    "It proves \\(w_0 = -1\\) is neither a local nor a global minimizer.",
-    "It disproves global optimality of \\(w_0 = -1\\), but \\(w_0 = -1\\) is still a strict local minimizer because the definition only requires <em>some</em> radius \\(\\varepsilon &gt; 0\\) (such as \\(\\varepsilon = 1\\)).",
-    "It proves \\(w_0 = -1\\) is a local maximizer."
+    "\\(w_0 = -1\\) is neither a local nor a global minimizer.",
+    "\\(w_0 = -1\\) is not globally optimal, but remains a strict local minimizer (since \\(\\exists\\,\\varepsilon &gt; 0\\), e.g. \\(\\varepsilon = 1\\), works).",
+    "\\(w_0 = -1\\) is a local maximizer."
    ],
    "correct": 1,
-   "rationale": "The local-minimizer definition has an existential quantifier (\\(\\exists\\, \\varepsilon &gt; 0\\)): exhibiting one radius like \\(\\varepsilon = 1\\) suffices. Finding \\(f(2) &lt; f(-1)\\) at distance \\(3 &lt; 3.2\\) only disproves global optimality.",
+   "rationale": "Local optimality only requires <em>some</em> \\(\\varepsilon &gt; 0\\) (\\(\\varepsilon = 1\\) certifies \\(w_0 = -1\\)). Finding \\(f(2) &lt; f(-1)\\) at distance \\(3 &lt; 3.2\\) only disproves global optimality.",
    "feedback": [
-    "A large radius \\(\\varepsilon = 3.2\\) failing does not violate \\(\\exists\\, \\varepsilon &gt; 0\\); you must check whether a <em>smaller</em> positive radius works.",
+    "One large radius (\\(\\varepsilon = 3.2\\)) failing does not violate \\(\\exists\\,\\varepsilon &gt; 0\\); check smaller positive radii.",
     "",
-    "At \\(w_0 = -1\\), nearby points in \\((-2, 0)\\) have strictly <em>larger</em> values than \\(f(-1)\\), so it is a local minimum, not a maximum."
+    "On \\((-2, 0)\\), all distinct neighbors have strictly <em>higher</em> objective values than \\(f(-1)\\)."
    ]
   }
  },
  {
   "id": "l01-summary",
-  "title": "Key takeaways, textbook readings, and preview of Lecture 2",
-  "body": "<div class=\"ise-grid-2\">\n  <div class=\"ise-card\">\n    <h3>Lecture 1 Takeaways</h3>\n    <ul>\n      <li><strong>Standard NLP:</strong> \\(\\min_{w\\in S} f(w)\\) separates fixed data \\((a_i, y_i)\\) from decision \\(w\\), optimal value \\(f^\\star\\), and solution set \\(\\operatorname*{argmin} f\\).</li>\n      <li><strong>ML/AI spectrum:</strong> Regression (convex quadratic), Hard-Margin SVM (convex QP with LP constraints), and neural networks / LLMs (large-scale nonconvex ERM).</li>\n      <li><strong>Optimality:</strong> Nonconvexity creates strict local minima (\\(w=-1\\)) that fail globally (\\(w=2\\)).</li>\n    </ul>\n  </div>\n  <div class=\"ise-card tone-teal\">\n    <h3>Suggested Readings</h3>\n    <ul>\n      <li><strong>Bertsekas</strong> (3rd ed.), Ch. 1 (Introduction &amp; Unconstrained/Constrained Models)</li>\n      <li><strong>Nocedal &amp; Wright</strong> (2nd ed.), Ch. 1 &amp; §2.1</li>\n      <li><strong>Boyd &amp; Vandenberghe</strong>, Ch. 1 (Mathematical Optimization)</li>\n      <li><strong>Bazaraa, Sherali &amp; Shetty</strong> (3rd ed.), Ch. 1</li>\n    </ul>\n  </div>\n</div>\n<blockquote><p><strong>Self-study check (previewing Lecture 2 — Attainment):</strong> Compare \\(\\min_{w \\in [0, 2]} (w-2)^2 + 1\\) with \\(\\min_{w \\in [0, 2)} (w-2)^2 + 1\\), and consider logistic loss \\(\\min_{w \\in \\mathbb{R}} \\log(1 + e^{-w})\\). When does a bounded-below objective fail to attain its infimum?</p></blockquote><div class=\"solution\" data-reveal=\"1\"><p><strong>Worked answer:</strong> On \\([0, 2]\\), the minimum \\(1\\) is attained at \\(w^\\star = 2\\). On the half-open set \\([0, 2)\\), the infimum is still \\(1\\) (via \\(w_k = 2 - 1/k \\to 2\\)), but <strong>no feasible point attains it</strong>. Similarly, \\(\\inf_{w\\in\\mathbb{R}} \\log(1+e^{-w}) = 0\\), yet \\(\\log(1+e^{-w}) &gt; 0\\) for every finite \\(w\\). <strong>Next meeting (Lecture 2):</strong> Convex sets, compactness, and the Weierstrass theorem—exact conditions guaranteeing a minimizer exists!</p></div>",
+  "title": "Key Takeaways, Readings & Preview of Lecture 2",
+  "body": "<div class=\"ise-grid-2\">\n  <div class=\"ise-card\">\n    <h3>Takeaways</h3>\n    <ul>\n      <li><strong>Standard NLP:</strong> \\(\\min_{w\\in S} f(w)\\); distinguish data \\((a_i,y_i)\\) from decision \\(w\\), and \\(\\min\\) from \\(\\operatorname*{argmin}\\).</li>\n      <li><strong>ML models:</strong> Regression (convex quadratic), Hard-Margin SVM (convex QP), NN &amp; LLMs (nonconvex ERM).</li>\n      <li><strong>Optimality:</strong> Nonconvexity separates strict local minima (\\(w=-1\\)) from global minima (\\(w=2\\)).</li>\n    </ul>\n  </div>\n  <div class=\"ise-card tone-teal\">\n    <h3>Suggested Readings</h3>\n    <ul>\n      <li>Bertsekas (3rd ed.), Ch. 1</li>\n      <li>Nocedal &amp; Wright (2nd ed.), Ch. 1 &amp; §2.1</li>\n      <li>Boyd &amp; Vandenberghe, Ch. 1</li>\n      <li>Bazaraa, Sherali &amp; Shetty (3rd ed.), Ch. 1</li>\n    </ul>\n  </div>\n</div>\n<blockquote><p><strong>Self-study check (previewing Lecture 2 — Attainment):</strong> Compare \\(\\min_{w\\in[0,2]}(w-2)^2+1\\), \\(\\min_{w\\in[0,2)}(w-2)^2+1\\), and \\(\\min_{w\\in\\mathbb{R}}\\log(1+e^{-w})\\). Which ones attain their infimum?</p></blockquote><div class=\"solution\" data-reveal=\"1\"><p>Only \\([0, 2]\\) attains its minimum (\\(1\\) at \\(w^\\star = 2\\)). On \\([0, 2)\\), the infimum \\(1\\) is unattained (\\(w_k = 2 - 1/k \\to 2 \\notin [0, 2)\\)). For \\(\\log(1+e^{-w})\\), \\(\\inf = 0\\) is unattained for all finite \\(w\\). <strong>Next meeting (Lecture 2):</strong> Convex sets, compactness &amp; the Weierstrass theorem!</p></div>",
   "bottom": "",
   "layout": "proof",
-  "section": "Lecture 1 · Wrap-Up & Self-Study",
+  "section": "Lecture 1 · Summary & Next Meeting",
   "compact": true
  }
 ];
