@@ -1,6 +1,8 @@
 // Publication-grade dynamic visualizations for ISE 5406 Lecture 1.
 // Uses (x_i, y_i) for training data and w for optimization parameters.
 // Every figure layout is strictly bounded to fit cleanly inside the 16:9 slide frame.
+// IMPORTANT: Interactive controls stay mounted across slider/preset updates—only
+// dedicated SVG, KPI, and readout slots are patched in place so dragging works smoothly.
 (() => {
   'use strict';
   window.iseFigures = window.iseFigures || {};
@@ -10,11 +12,12 @@
   //    Points: (1,1), (2,5), (3,7), (4,7)  =>  F(w) = 7.5 (w - 2)^2 + 1
   // -------------------------------------------------------------------------
   const regPts = [[1, 1], [2, 5], [3, 7], [4, 7]];
+  const regPresets = [1.0, 1.5, 2.0, 3.0];
   const regState = { w: 1.2 };
   const regMSE = w => 7.5 * (w - 2) * (w - 2) + 1;
   const regGrad = w => 15 * (w - 2);
 
-  function renderRegressionDual(w, paper) {
+  function buildRegressionParts(w) {
     const P = window.isePlot, C = P.C;
 
     // Left pane: Data space (x vs y), compact 430x208 aspect so full card <= 37cqw
@@ -91,36 +94,45 @@
     svgR += `<circle cx="${XR(w).toFixed(1)}" cy="${YR(fw).toFixed(1)}" r="6.4" fill="${C.orange}" stroke="#fff" stroke-width="1.9"/>`;
     svgR += '</g>';
 
-    const errs = regPts.map(([x, y]) => w * x - y);
-    const errSum = errs.reduce((s, e) => s + e, 0);
-    const isOpt = Math.abs(w - 2) < 1e-6;
+    const errSum = regPts.reduce((s, [x, y]) => s + (w * x - y), 0);
+    const isOpt = Math.abs(w - 2) < 0.006;
 
-    const kpis = P.kpiHTML([
+    const kpiItems = [
       { label: 'Weight w', value: P.fmt(w, 2), tone: 'maroon' },
       { label: 'MSE  F(w)', value: P.fmt(fw, 3), tone: isOpt ? 'ok' : 'orange' },
       { label: 'Slope  F′(w)', value: P.signed(gw, 2), tone: isOpt ? 'ok' : 'blue' },
       { label: 'Σ Residuals', value: P.signed(errSum, 2), tone: 'teal' }
-    ]);
+    ];
 
+    return {
+      svgL: P.svgFrame(WL, HL, `Four training points with linear predictor y-hat equals ${P.fmt(w, 2)} x and vertical residual segments.`, svgL, defsL),
+      svgR: P.svgFrame(WR, HR, `Convex quadratic MSE curve F(w) with active marker at w = ${P.fmt(w, 2)} and F(w) = ${P.fmt(fw, 3)}.`, svgR, defsR),
+      subL: `ŷ = ${P.fmt(w, 2)}x`,
+      outW: `w = ${P.fmt(w, 2)}`,
+      kpiInner: kpiItems.map(it =>
+        `<div class="pk-kpi" data-tone="${it.tone}"><span class="pk-kpi-label">${it.label}</span><span class="pk-kpi-val">${it.value}</span></div>`
+      ).join(''),
+      activePresets: regPresets.map(v => Math.abs(w - v) < 0.006)
+    };
+  }
+
+  function renderRegressionDual(w, paper) {
+    const P = window.isePlot, C = P.C;
+    const parts = buildRegressionParts(w);
     const controls = P.controlsHTML({
       paper,
-      sliders: [{ name: 'w', label: 'Model weight w', min: 0.4, max: 3.4, step: 0.05, value: w, display: `w = ${P.fmt(w, 2)}` }],
+      sliders: [{ name: 'w', label: 'Model weight w', min: 0.4, max: 3.4, step: 0.01, value: w, display: parts.outW }],
       presets: [
-        { label: 'w = 1.0', active: Math.abs(w - 1.0) < 0.01 },
-        { label: 'w = 1.5', active: Math.abs(w - 1.5) < 0.01 },
-        { label: 'w* = 2.0 (min)', active: isOpt },
-        { label: 'w = 3.0', active: Math.abs(w - 3.0) < 0.01 }
+        { label: 'w = 1.0', active: parts.activePresets[0] },
+        { label: 'w = 1.5', active: parts.activePresets[1] },
+        { label: 'w* = 2.0 (min)', active: parts.activePresets[2] },
+        { label: 'w = 3.0', active: parts.activePresets[3] }
       ]
     });
 
     const dock = paper
-      ? `<div class="pk-kpis pk-kpis-row">${[
-          ['Weight w', P.fmt(w, 2), 'maroon'],
-          ['MSE  F(w)', P.fmt(fw, 3), isOpt ? 'ok' : 'orange'],
-          ['Slope  F′(w)', P.signed(gw, 2), isOpt ? 'ok' : 'blue'],
-          ['Σ Residuals', P.signed(errSum, 2), 'teal']
-        ].map(([l, v, t]) => `<div class="pk-kpi" data-tone="${t}"><span class="pk-kpi-label">${l}</span><span class="pk-kpi-val">${v}</span></div>`).join('')}</div>`
-      : `<div class="pk-dock">${controls}${kpis}</div>`;
+      ? `<div class="pk-kpis pk-kpis-row" data-slot="kpis">${parts.kpiInner}</div>`
+      : `<div class="pk-dock">${controls}<div class="pk-kpis" data-slot="kpis">${parts.kpiInner}</div></div>`;
 
     return `<div class="pk-card" data-fig="regression-dual">
       <div class="pk-header">
@@ -133,16 +145,37 @@
       </div>
       <div class="pk-dual">
         <div class="pk-pane">
-          <div class="pk-pane-title"><span>Data Space</span><span class="pk-pane-sub">ŷ = ${P.fmt(w, 2)}x</span></div>
-          <div class="pk-stage">${P.svgFrame(WL, HL, `Four training points with linear predictor y-hat equals ${P.fmt(w, 2)} x and vertical residual segments.`, svgL, defsL)}</div>
+          <div class="pk-pane-title"><span>Data Space</span><span class="pk-pane-sub" data-slot="subL">${parts.subL}</span></div>
+          <div class="pk-stage" data-slot="svgL">${parts.svgL}</div>
         </div>
         <div class="pk-pane">
           <div class="pk-pane-title"><span>Parameter Space</span><span class="pk-pane-sub">F(w) = 7.5(w − 2)² + 1</span></div>
-          <div class="pk-stage">${P.svgFrame(WR, HR, `Convex quadratic MSE curve F(w) with active marker at w = ${P.fmt(w, 2)} and F(w) = ${P.fmt(fw, 3)}.`, svgR, defsR)}</div>
+          <div class="pk-stage" data-slot="svgR">${parts.svgR}</div>
         </div>
       </div>
       ${dock}
     </div>`;
+  }
+
+  function updateRegressionDual(el, syncInputs) {
+    const parts = buildRegressionParts(regState.w);
+    const sL = el.querySelector('[data-slot="svgL"]');
+    const sR = el.querySelector('[data-slot="svgR"]');
+    const subL = el.querySelector('[data-slot="subL"]');
+    const kpis = el.querySelector('[data-slot="kpis"]');
+    const outW = el.querySelector('[data-out="w"]');
+    if (sL) sL.innerHTML = parts.svgL;
+    if (sR) sR.innerHTML = parts.svgR;
+    if (subL) subL.textContent = parts.subL;
+    if (kpis) kpis.innerHTML = parts.kpiInner;
+    if (outW) outW.textContent = parts.outW;
+    if (syncInputs) {
+      const inp = el.querySelector('input[data-param="w"]');
+      if (inp) inp.value = String(regState.w);
+    }
+    el.querySelectorAll('[data-preset]').forEach((btn, idx) => {
+      btn.setAttribute('aria-pressed', parts.activePresets[idx] ? 'true' : 'false');
+    });
   }
 
   // -------------------------------------------------------------------------
@@ -150,6 +183,7 @@
   // -------------------------------------------------------------------------
   const svmPos = [[2, 3], [3, 2], [3, 3], [3.6, 3.2]];
   const svmNeg = [[0, 1], [1, 0], [0, 0], [0.3, 0.2]];
+  const svmPresets = [20, 45, 72];
   const svmState = { deg: 24 };
 
   function evalSVM(deg) {
@@ -164,7 +198,7 @@
     const mid = (pMin + nMax) / 2;
     const wNorm = feasible ? 2 / gap : NaN;
     const obj = feasible ? 0.5 * wNorm * wNorm : NaN;
-    const isOpt = feasible && Math.abs(deg - 45) <= 1;
+    const isOpt = feasible && Math.abs(deg - 45) <= 0.6;
     return { u1, u2, pMin, nMax, gap, feasible, mid, obj, isOpt, pDots, nDots };
   }
 
@@ -185,7 +219,7 @@
     return pts.length >= 2 ? [pts[0], pts[1]] : null;
   }
 
-  function renderSVMMargin(deg, paper) {
+  function buildSVMParts(deg) {
     const P = window.isePlot, C = P.C;
     const st = evalSVM(deg);
     // Exact 1:1 coordinate scale (62.5 px per unit on both axes) inside 355x306
@@ -250,20 +284,32 @@
     });
     body += '</g>';
 
-    const kpiCol = `<div class="pk-kpis pk-kpis-col">${[
-      ['Angle θ', `${P.fmt(deg, 0)}°`, 'blue'],
+    const degLabel = `${P.fmt(deg, Number.isInteger(deg) ? 0 : 1)}°`;
+    const kpiInner = [
+      ['Angle θ', degLabel, 'blue'],
       ['Margin 2/‖w‖₂', st.feasible ? P.fmt(st.gap, 2) : '—', st.isOpt ? 'ok' : st.feasible ? 'teal' : 'warn'],
       ['Obj ½‖w‖₂²', st.feasible ? P.fmt(st.obj, 3) : '∞', st.isOpt ? 'ok' : 'maroon'],
       ['Status', st.isOpt ? 'Max Margin ✓' : st.feasible ? 'Feasible' : 'Infeasible', st.isOpt ? 'ok' : st.feasible ? 'orange' : 'warn']
-    ].map(([l, v, t]) => `<div class="pk-kpi" data-tone="${t}"><span class="pk-kpi-label">${l}</span><span class="pk-kpi-val">${v}</span></div>`).join('')}</div>`;
+    ].map(([l, v, t]) => `<div class="pk-kpi" data-tone="${t}"><span class="pk-kpi-label">${l}</span><span class="pk-kpi-val">${v}</span></div>`).join('');
 
+    return {
+      svg: P.svgFrame(W, H, `2D linearly separable dataset with separating boundary at ${degLabel}, margin width ${st.feasible ? P.fmt(st.gap, 2) : 'infeasible'}, and circled support vectors.`, body, defs),
+      kpiInner,
+      outDeg: degLabel,
+      activePresets: svmPresets.map(v => Math.abs(deg - v) <= 0.6)
+    };
+  }
+
+  function renderSVMMargin(deg, paper) {
+    const P = window.isePlot, C = P.C;
+    const parts = buildSVMParts(deg);
     const controls = P.controlsHTML({
       paper,
-      sliders: [{ name: 'deg', label: 'Normal θ', min: 10, max: 80, step: 1, value: deg, display: `${P.fmt(deg, 0)}°` }],
+      sliders: [{ name: 'deg', label: 'Normal θ', min: 10, max: 80, step: 0.5, value: deg, display: parts.outDeg }],
       presets: [
-        { label: '20°', active: Math.abs(deg - 20) <= 1 },
-        { label: '45° (Opt)', active: st.isOpt },
-        { label: '72°', active: Math.abs(deg - 72) <= 1 }
+        { label: '20°', active: parts.activePresets[0] },
+        { label: '45° (Opt)', active: parts.activePresets[1] },
+        { label: '72°', active: parts.activePresets[2] }
       ]
     });
 
@@ -277,20 +323,46 @@
         ])}
       </div>
       <div class="pk-side">
-        <div class="pk-stage">${P.svgFrame(W, H, `2D linearly separable dataset with separating boundary at ${deg} degrees, margin width ${st.feasible ? P.fmt(st.gap, 2) : 'infeasible'}, and circled support vectors.`, body, defs)}</div>
-        <div class="pk-sidebar">${kpiCol}${controls}</div>
+        <div class="pk-stage" data-slot="svg">${parts.svg}</div>
+        <div class="pk-sidebar">
+          <div class="pk-kpis pk-kpis-col" data-slot="kpis">${parts.kpiInner}</div>
+          ${controls}
+        </div>
       </div>
     </div>`;
+  }
+
+  function updateSVMMargin(el, syncInputs) {
+    const parts = buildSVMParts(svmState.deg);
+    const svg = el.querySelector('[data-slot="svg"]');
+    const kpis = el.querySelector('[data-slot="kpis"]');
+    const outDeg = el.querySelector('[data-out="deg"]');
+    if (svg) svg.innerHTML = parts.svg;
+    if (kpis) kpis.innerHTML = parts.kpiInner;
+    if (outDeg) outDeg.textContent = parts.outDeg;
+    if (syncInputs) {
+      const inp = el.querySelector('input[data-param="deg"]');
+      if (inp) inp.value = String(svmState.deg);
+    }
+    el.querySelectorAll('[data-preset]').forEach((btn, idx) => {
+      btn.setAttribute('aria-pressed', parts.activePresets[idx] ? 'true' : 'false');
+    });
   }
 
   // -------------------------------------------------------------------------
   // 3. Smooth Nonconvex Local vs. Global Explorer (plot left + sidebar right)
   //    f(w) = (1/4)w^4 - (1/3)w^3 - w^2 + 3
   // -------------------------------------------------------------------------
+  const locPresets = [
+    { w0: -1.0, eps: 0.8 },
+    { w0: -1.0, eps: 3.2 },
+    { w0: 0.0, eps: 0.6 },
+    { w0: 2.0, eps: 1.5 }
+  ];
   const locState = { w0: -1.0, eps: 0.8 };
   const fPoly = w => 0.25 * w ** 4 - (w ** 3) / 3 - w * w + 3;
 
-  function renderLocalGlobal(w0, eps, paper) {
+  function buildLocalGlobalParts(w0, eps) {
     const P = window.isePlot, C = P.C;
     // Plot width ~58cqw -> 560x286 aspect gives height ~29.6cqw (total slide <= 37.5cqw)
     const W = 560, H = 286;
@@ -347,25 +419,38 @@
     body += '</g>';
 
     const verdict = isGlobal ? 'Global Min ✓' : beatsLocal ? 'Local Min ✓' : 'Beaten ✗';
-
-    const kpis = P.kpiHTML([
+    const kpiInner = [
       { label: 'Candidate w₀', value: P.fmt(w0, 2), tone: 'maroon' },
       { label: 'f(w₀)', value: P.fmt(f0, 3), tone: 'blue' },
       { label: 'min on N<sub>ε</sub>', value: P.fmt(bestInN, 3), tone: beatsLocal ? 'ok' : 'warn' },
       { label: 'Verdict', value: verdict, tone: beatsLocal ? 'ok' : 'warn' }
-    ]);
+    ].map(it =>
+      `<div class="pk-kpi" data-tone="${it.tone}"><span class="pk-kpi-label">${it.label}</span><span class="pk-kpi-val">${it.value}</span></div>`
+    ).join('');
 
+    return {
+      svg: P.svgFrame(W, H, `Smooth nonconvex objective with local minimum at -1, local maximum at 0, and global minimum at 2. Candidate w0 = ${P.fmt(w0, 2)} tested over radius ${P.fmt(eps, 2)}.`, body, defs),
+      kpiInner,
+      outW0: `w₀ = ${P.fmt(w0, 2)}`,
+      outEps: `ε = ${P.fmt(eps, 2)}`,
+      activePresets: locPresets.map(pr => Math.abs(w0 - pr.w0) < 0.015 && Math.abs(eps - pr.eps) < 0.025)
+    };
+  }
+
+  function renderLocalGlobal(w0, eps, paper) {
+    const P = window.isePlot, C = P.C;
+    const parts = buildLocalGlobalParts(w0, eps);
     const controls = P.controlsHTML({
       paper,
       sliders: [
-        { name: 'w0', label: 'Candidate w₀', min: -1.9, max: 2.6, step: 0.05, value: w0, display: `w₀ = ${P.fmt(w0, 2)}` },
-        { name: 'eps', label: 'Radius ε', min: 0.2, max: 3.3, step: 0.05, value: eps, display: `ε = ${P.fmt(eps, 2)}` }
+        { name: 'w0', label: 'Candidate w₀', min: -1.9, max: 2.6, step: 0.01, value: w0, display: parts.outW0 },
+        { name: 'eps', label: 'Radius ε', min: 0.2, max: 3.3, step: 0.01, value: eps, display: parts.outEps }
       ],
       presets: [
-        { label: 'w₀ = −1, ε = 0.8', active: Math.abs(w0 + 1) < 0.01 && Math.abs(eps - 0.8) < 0.02 },
-        { label: 'w₀ = −1, ε = 3.2', active: Math.abs(w0 + 1) < 0.01 && Math.abs(eps - 3.2) < 0.02 },
-        { label: 'w₀ = 0, ε = 0.6', active: Math.abs(w0) < 0.01 && Math.abs(eps - 0.6) < 0.02 },
-        { label: 'w₀ = 2, ε = 1.5', active: Math.abs(w0 - 2) < 0.01 && Math.abs(eps - 1.5) < 0.02 }
+        { label: 'w₀ = −1, ε = 0.8', active: parts.activePresets[0] },
+        { label: 'w₀ = −1, ε = 3.2', active: parts.activePresets[1] },
+        { label: 'w₀ = 0, ε = 0.6', active: parts.activePresets[2] },
+        { label: 'w₀ = 2, ε = 1.5', active: parts.activePresets[3] }
       ]
     });
 
@@ -379,10 +464,34 @@
         ])}
       </div>
       <div class="pk-side-wide">
-        <div class="pk-stage">${P.svgFrame(W, H, `Smooth nonconvex objective with local minimum at -1, local maximum at 0, and global minimum at 2. Candidate w0 = ${P.fmt(w0, 2)} tested over radius ${P.fmt(eps, 2)}.`, body, defs)}</div>
-        <div class="pk-sidebar">${kpis}${controls}</div>
+        <div class="pk-stage" data-slot="svg">${parts.svg}</div>
+        <div class="pk-sidebar">
+          <div class="pk-kpis" data-slot="kpis">${parts.kpiInner}</div>
+          ${controls}
+        </div>
       </div>
     </div>`;
+  }
+
+  function updateLocalGlobal(el, syncInputs) {
+    const parts = buildLocalGlobalParts(locState.w0, locState.eps);
+    const svg = el.querySelector('[data-slot="svg"]');
+    const kpis = el.querySelector('[data-slot="kpis"]');
+    const outW0 = el.querySelector('[data-out="w0"]');
+    const outEps = el.querySelector('[data-out="eps"]');
+    if (svg) svg.innerHTML = parts.svg;
+    if (kpis) kpis.innerHTML = parts.kpiInner;
+    if (outW0) outW0.textContent = parts.outW0;
+    if (outEps) outEps.textContent = parts.outEps;
+    if (syncInputs) {
+      const inpW0 = el.querySelector('input[data-param="w0"]');
+      const inpEps = el.querySelector('input[data-param="eps"]');
+      if (inpW0) inpW0.value = String(locState.w0);
+      if (inpEps) inpEps.value = String(locState.eps);
+    }
+    el.querySelectorAll('[data-preset]').forEach((btn, idx) => {
+      btn.setAttribute('aria-pressed', parts.activePresets[idx] ? 'true' : 'false');
+    });
   }
 
   function html(p, paper = false) {
@@ -395,34 +504,46 @@
   }
 
   function mount(el, p) {
-    const redraw = () => { el.innerHTML = html(p, false); mount(el, p); };
-
     if (p.figure === 'regression-dual') {
       const inp = el.querySelector('input[data-param="w"]');
-      if (inp) inp.oninput = () => { regState.w = inp.valueAsNumber; redraw(); };
-      const vals = [1.0, 1.5, 2.0, 3.0];
+      if (inp) {
+        inp.oninput = () => {
+          regState.w = inp.valueAsNumber;
+          updateRegressionDual(el, false);
+        };
+      }
       el.querySelectorAll('[data-preset]').forEach(btn => {
-        btn.onclick = () => { regState.w = vals[Number(btn.dataset.preset)]; redraw(); };
+        btn.onclick = () => {
+          regState.w = regPresets[Number(btn.dataset.preset)];
+          updateRegressionDual(el, true);
+        };
       });
     } else if (p.figure === 'svm-margin') {
       const inp = el.querySelector('input[data-param="deg"]');
-      if (inp) inp.oninput = () => { svmState.deg = inp.valueAsNumber; redraw(); };
-      const vals = [20, 45, 72];
+      if (inp) {
+        inp.oninput = () => {
+          svmState.deg = inp.valueAsNumber;
+          updateSVMMargin(el, false);
+        };
+      }
       el.querySelectorAll('[data-preset]').forEach(btn => {
-        btn.onclick = () => { svmState.deg = vals[Number(btn.dataset.preset)]; redraw(); };
+        btn.onclick = () => {
+          svmState.deg = svmPresets[Number(btn.dataset.preset)];
+          updateSVMMargin(el, true);
+        };
       });
     } else if (p.figure === 'local-global') {
       el.querySelectorAll('input[data-param]').forEach(inp => {
-        inp.oninput = () => { locState[inp.dataset.param] = inp.valueAsNumber; redraw(); };
+        inp.oninput = () => {
+          locState[inp.dataset.param] = inp.valueAsNumber;
+          updateLocalGlobal(el, false);
+        };
       });
-      const presets = [
-        { w0: -1.0, eps: 0.8 },
-        { w0: -1.0, eps: 3.2 },
-        { w0: 0.0, eps: 0.6 },
-        { w0: 2.0, eps: 1.5 }
-      ];
       el.querySelectorAll('[data-preset]').forEach(btn => {
-        btn.onclick = () => { Object.assign(locState, presets[Number(btn.dataset.preset)]); redraw(); };
+        btn.onclick = () => {
+          Object.assign(locState, locPresets[Number(btn.dataset.preset)]);
+          updateLocalGlobal(el, true);
+        };
       });
     }
   }
