@@ -153,8 +153,8 @@
     title: course.number + '  /  ' + course.title,
     homeUrl: '../../index.html',
     homeLabel: '← Course Home',
-    pdfLabel: course.filename ? 'Download .ipynb' : 'Syllabus (PDF)',
-    pdfUrl: course.filename ? course.filename : '../../syllabus.pdf'
+    pdfLabel: course.filename ? 'Notes & Code' : 'Syllabus (PDF)',
+    pdfUrl: course.filename ? 'notes.html' : '../../syllabus.pdf'
   };
 
   const view = mountNativeDeck('#native-deck', { id, metadata: meta, slides }, { whiteboards: 3 });

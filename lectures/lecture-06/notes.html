@@ -1,0 +1,267 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Lecture 6: Subgradients &amp; Convex Optimality (Notes &amp; Code) · ISE 5406</title>
+<link rel="icon" href="../../assets/mark.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../../assets/notebook.css?v=13">
+<script>
+window.MathJax = {
+  tex: { inlineMath: [['\\(', '\\)']], displayMath: [['\\[', '\\]']] },
+  svg: { fontCache: 'none' },
+  options: { enableMenu: false }
+};
+</script>
+<script defer src="../../assets/math/tex-svg.js?v=13"></script>
+<script defer src="../../assets/notebook.js?v=13"></script>
+</head>
+<body>
+<div class="sb-backdrop" aria-hidden="true"></div>
+<div class="book-shell">
+  <nav class="book-sidebar" aria-label="Course book navigation">
+    <a class="sb-brand" href="../../index.html"><img class="sb-mark" src="../../assets/mark.svg" alt=""><div><div class="sb-title">ISE 5406</div><div class="sb-sub">Optimization II · Spring 2027</div></div></a>
+<div class="sb-quick">
+<a class="sb-link" href="../../index.html"><span>← Course Home</span></a>
+<a class="sb-link" href="../../lectures/lecture-00/index.html"><span>Lecture 0 · Syllabus Slides</span></a>
+<a class="sb-link" href="../../syllabus.pdf"><span>Syllabus (PDF)</span></a>
+<a class="sb-link" href="../../setup.html"><span>Python &amp; Env Setup</span></a>
+</div>
+<div class="sb-section-label">Unit 1 · Models &amp; Convex Analysis</div>
+<div class="sb-quick">
+<a class="sb-link" href="../../lectures/lecture-01/notes.html"><span class="sb-num">L1</span><span>Nonlinear Optimization Models &amp; Minimizers</span></a>
+<a class="sb-link" href="../../lectures/lecture-02/notes.html"><span class="sb-num">L2</span><span>Convex Sets, Compactness &amp; Attainment</span></a>
+<a class="sb-link" href="../../lectures/lecture-03/notes.html"><span class="sb-num">L3</span><span>Projection &amp; Separating Hyperplanes</span></a>
+<a class="sb-link" href="../../lectures/lecture-04/notes.html"><span class="sb-num">L4</span><span>Convex Functions, Minimizer Sets &amp; Nonattainment</span></a>
+<a class="sb-link" href="../../lectures/lecture-05/notes.html"><span class="sb-num">L5</span><span>Differentiability, Curvature &amp; Hessian Tests</span></a>
+<a class="sb-link active" href="../../lectures/lecture-06/notes.html"><span class="sb-num">L6</span><span>Subgradients &amp; Convex Optimality</span></a>
+<a class="sb-link" href="../../lectures/lecture-07/notes.html"><span class="sb-num">L7</span><span>Strong Convexity &amp; Unconstrained Local Tests</span></a>
+</div>
+<div class="sb-section-label">Unit 2 · Deterministic Algorithms</div>
+<div class="sb-quick">
+<a class="sb-link" href="../../lectures/lecture-08/notes.html"><span class="sb-num">L8</span><span>Gradient Descent &amp; Line Search</span></a>
+<a class="sb-link" href="../../lectures/lecture-09/notes.html"><span class="sb-num">L9</span><span>Convergence Rates, Conditioning &amp; Acceleration</span></a>
+<a class="sb-link" href="../../lectures/lecture-10/notes.html"><span class="sb-num">L10</span><span>Newton’s Method &amp; Quasi-Newton (BFGS)</span></a>
+<a class="sb-link" href="../../lectures/lecture-11/notes.html"><span class="sb-num">L11</span><span>Conjugate Gradient Method</span></a>
+<a class="sb-link" href="../../lectures/lecture-12/notes.html"><span class="sb-num">L12</span><span>Proximal Gradient &amp; ℓ₁ Regularization (LASSO)</span></a>
+</div>
+  </nav>
+  <div class="book-main">
+    <header class="book-topbar">
+      <div class="tb-left">
+        <button type="button" class="tb-menu-btn" data-sb-toggle aria-expanded="false" aria-label="Toggle lecture menu">☰</button>
+        <div class="tb-crumb"><strong>Lecture 6</strong> · Notes &amp; Code</div>
+      </div>
+      <div class="tb-actions">
+        <a class="tb-btn tb-btn-colab" href="https://colab.research.google.com/github/JasonJiaxiangLi/ISE-5406/blob/gh-pages/lectures/lecture-06/lecture-06.ipynb" target="_blank" rel="noopener" title="Launch an interactive runnable copy in Google Colab"><svg viewBox="0 0 24 24" aria-hidden="true"><polygon points="5 3 19 12 5 21 5 3"/></svg> Open in Colab</a><a class="tb-btn" href="lecture-06.ipynb" download title="Download pre-executed Jupyter notebook"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M4 16v4h16v-4"/></svg> .ipynb</a><a class="tb-btn tb-btn-slides" href="index.html" title="Open interactive 16:9 presentation slides"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2" y="3" width="20" height="14" rx="2"/><path d="M8 21h8m-4-4v4"/></svg> Slides</a>
+      </div>
+    </header>
+    <main class="book-article">
+      <div class="nb-doc-header"><div class="nb-overline">ISE 5406 · Optimization II · Unit 1 · Lecture 6</div><h1>Lecture 6 — Subgradients &amp; Convex Optimality</h1><div class="nb-reading-box"><strong>Reading:</strong> <a href="https://sites.math.washington.edu/~ddrusv/crs/Math_516_2021/bookwithindex.pdf" target="_blank" rel="noopener">Drusvyatskiy</a> §3.5.1 (7 pp) &nbsp;·&nbsp; <em>Optional:</em> <a href="https://arxiv.org/pdf/1405.4980" target="_blank" rel="noopener">Bubeck</a> §1.2</div><div class="nb-toolbar-row"><span class="nb-meta-pill">Executed Python outputs &amp; Matplotlib figures embedded below · <a href="../../setup.html">Python &amp; Colab Setup</a></span><button type="button" class="nb-expand-btn" data-expand-all>Expand all proofs &amp; answers</button></div></div>
+<p>In Lecture 5 we relied on gradients \(\nabla f(w)\) and Hessians \(\nabla^2 f(w)\). Yet two of the most famous convex losses in modern ML—<strong>LASSO (\(\ell_1\) regularization)</strong> and <strong>SVM hinge loss</strong>—are <strong>nondifferentiable right at their optima!</strong></p>
+<p>Today we replace the unique tangent hyperplane with <strong>subgradients</strong> (supporting hyperplanes to the epigraph), derive the exact <strong>soft-thresholding</strong> solution for LASSO, and establish the <strong>first-order optimality condition on convex constraint sets</strong> (where \(\nabla f(w^\star) \ne 0\) at boundary optima!).</p>
+<div class="nb-cell" id="cell-l06-nb-setup"><div class="nb-cell-bar"><span class="nb-in-tag">In [1]: &nbsp;Python</span><button type="button" class="nb-copy-btn" aria-label="Copy Python code">Copy</button></div><pre class="nb-code-pre"><code><span class="tok-kw">import</span> numpy <span class="tok-kw">as</span> np
+<span class="tok-kw">import</span> matplotlib.pyplot <span class="tok-kw">as</span> plt
+
+VT_MAROON = <span class="tok-str">&quot;#861f41&quot;</span>
+VT_ORANGE = <span class="tok-str">&quot;#e87722&quot;</span>
+VT_TEAL   = <span class="tok-str">&quot;#096c70&quot;</span>
+VT_SLATE  = <span class="tok-str">&quot;#334155&quot;</span>
+plt.rcParams.update({<span class="tok-str">&quot;axes.spines.top&quot;</span>: <span class="tok-kw">False</span>, <span class="tok-str">&quot;axes.spines.right&quot;</span>: <span class="tok-kw">False</span>, <span class="tok-str">&quot;font.size&quot;</span>: <span class="tok-num">10</span>})</code></pre></div>
+<div class="nb-sec-tag">Lecture 6 · Outline</div><h2 id="outline-learning-goals">Outline &amp; Learning Goals</h2><div class="ise-grid-4">
+  <div class="ise-card">
+    <span class="ise-unit-badge">1 · Motivation</span>
+    <h3>Nonsmooth ML Losses</h3>
+    <p>Why \(\ell_1\) (LASSO) and SVM hinge loss land directly on nondifferentiable kinks.</p>
+  </div>
+  <div class="ise-card tone-teal">
+    <span class="ise-unit-badge">2 · Subgradients</span>
+    <h3>\(\partial f(w)\) &amp; Calculus</h3>
+    <p>Global linear underestimators, supporting epigraphs, \(|w|\), \(\|w\|_1\), and hinge loss.</p>
+  </div>
+  <div class="ise-card tone-orange">
+    <span class="ise-unit-badge">3 · Nonsmooth Min</span>
+    <h3>\(0 \in \partial f(w^\star)\) &amp; LASSO</h3>
+    <p>Deriving exact soft-thresholding and sparsity thresholds from Fermat’s rule.</p>
+  </div>
+  <div class="ise-card tone-blue">
+    <span class="ise-unit-badge">4 · Constrained</span>
+    <h3>Convex-Set Optimality</h3>
+    <p>\(\nabla f(w^\star)^\top(w - w^\star) \ge 0\), boundary optima, and normal-cone geometry.</p>
+  </div>
+</div>
+<blockquote><p>Goal: compute subdifferentials of hinge and \(\ell_1\) losses, certify nonsmooth optima via \(0 \in \partial f(w^\star)\), and verify boundary optima on convex sets.</p></blockquote>
+<div class="nb-sec-tag">Motivation · Kinks at the Optimum</div><h2 id="why-nondifferentiable-convex-losses-matter-in-ml"><span class="sec-num">§1</span>Why Nondifferentiable Convex Losses Matter in ML</h2><p>Many flagship ML models are <strong>convex</strong> yet <strong>nondifferentiable</strong> precisely at the solution we want:</p>
+<div class="ise-grid-2">
+  <div class="ise-card">
+    <h3>LASSO (\(\ell_1\)-Regularized Regression)</h3>
+    \[\min_{w \in \mathbb{R}^d}\; \frac{1}{2n}\|Xw - y\|_2^2 + \lambda\|w\|_1\]
+    <ul>
+      <li>\(\|w\|_1 = \sum_{j=1}^d |w_j|\) has kinks whenever \(w_j = 0\).</li>
+      <li>Sparsity happens <em>because</em> optimal weights land at the kink \(w_j^\star = 0\)!</li>
+    </ul>
+  </div>
+  <div class="ise-card tone-teal">
+    <h3>Soft-Margin SVM (Hinge Loss)</h3>
+    \[\min_{w, b}\; \frac{1}{n}\sum_{i=1}^n \max\!\bigl(0,\; 1 - y_i(w^\top x_i + b)\bigr) + \frac{\lambda}{2}\|w\|_2^2\]
+    <ul>
+      <li>Hinge loss \(\max(0, 1 - m)\) has a kink at margin \(m = 1\).</li>
+      <li>Support vectors sit directly on the kink \(y_i(w^\top x_i + b) = 1\)!</li>
+    </ul>
+  </div>
+</div>
+<blockquote><p>We cannot set \(\nabla f(w^\star) = 0\) where \(\nabla f(w^\star)\) does not exist—so we generalize the first-order underestimator!</p></blockquote>
+<div class="nb-sec-tag">Subgradients · Definition &amp; Geometry</div><h2 id="subgradients-and-the-subdifferential-f-w"><span class="sec-num">§2</span>Subgradients and the Subdifferential ∂f(w)</h2><p>Let \(f : \mathbb{R}^d \to \mathbb{R}\) be convex. A vector \(g \in \mathbb{R}^d\) is a <strong>subgradient</strong> of \(f\) at \(w_0\) if the affine function \(f(w_0) + g^\top(w - w_0)\) globally underestimates \(f\): \[f(w) \ge f(w_0) + g^\top(w - w_0) \qquad \forall\, w \in \mathbb{R}^d.\]</p>
+<ul><li>The set of all subgradients at \(w_0\) is the <strong>subdifferential</strong> \(\partial f(w_0) \subseteq \mathbb{R}^d\).</li><li><strong>Geometric meaning (Lecture 3 + 4):</strong> Rewriting \(g^\top(w - w_0) - (t - f(w_0)) \le 0\) for all \((w, t) \in \operatorname{epi}(f)\) shows that \((g, -1) \in \mathbb{R}^{d+1}\) is the normal of a <strong>non-vertical supporting hyperplane</strong> to \(\operatorname{epi}(f)\) at \((w_0, f(w_0))\)!</li></ul>
+<blockquote><p>Every smooth convex function has a unique tangent hyperplane; at a kink, an entire <strong>fan of supporting hyperplanes</strong> touches \((w_0, f(w_0))\) from below.</p></blockquote>
+<div class="nb-sec-tag">Subgradients · Core Properties</div><h2 id="fundamental-properties-of-the-subdifferential"><span class="sec-num">§3</span>Fundamental Properties of the Subdifferential</h2><p>Let \(f : \mathbb{R}^d \to \mathbb{R}\) be convex (finite everywhere on \(\mathbb{R}^d\)). For every \(w_0 \in \mathbb{R}^d\):</p>
+<ol><li><strong>Nonemptiness (Existence):</strong> \(\partial f(w_0) \ne \emptyset\) at every point (proved in Appendix A by applying Lecture 3&#x27;s Supporting Hyperplane Theorem to \(\operatorname{epi}(f)\)!).</li><li><strong>Closed &amp; convex:</strong> \(\partial f(w_0) = \bigcap_{w \in \mathbb{R}^d} \{g : g^\top(w - w_0) \le f(w) - f(w_0)\}\) is an intersection of closed halfspaces \(\implies\) <strong>closed and convex</strong> (in fact compact!).</li><li><strong>Smooth specialization:</strong> If \(f\) is differentiable at \(w_0\), then \(\partial f(w_0) = \{\nabla f(w_0)\}\) is a <strong>singleton</strong>.</li><li><strong>Sum &amp; scaling rules:</strong> For convex \(f_1, f_2\) on \(\mathbb{R}^d\) and \(\alpha \ge 0\), \[\partial(\alpha f_1)(w_0) = \alpha\,\partial f_1(w_0), \qquad \partial(f_1 + f_2)(w_0) = \partial f_1(w_0) + \partial f_2(w_0).\]</li></ol>
+<blockquote><p>Because \(\partial(f_1 + f_2)\) adds subdifferentials, smooth + nonsmooth composite objectives like \(\frac{1}{2n}\|Xw-y\|_2^2 + \lambda\|w\|_1\) differentiate cleanly piece by piece!</p></blockquote>
+<div class="nb-sec-tag">Subgradients · Interactive Geometry</div><h2 id="supporting-lines-and-the-subdifferential-fan-at-kinks"><span class="sec-num">§4</span>Supporting Lines and the Subdifferential Fan at Kinks</h2><p>Choose \(|w|\), Hinge Loss \(\max(0, 1 - w)\), or 1D LASSO, then drag anchor \(w_0\) and slope \(g\): test whether \(f(w_0) + g(w - w_0) \le f(w)\) holds globally!</p>
+<div class="nb-cell" id="cell-l06-nb-fig1"><div class="nb-cell-bar"><span class="nb-in-tag">In [2]: &nbsp;Python</span><button type="button" class="nb-copy-btn" aria-label="Copy Python code">Copy</button></div><pre class="nb-code-pre"><code><span class="tok-com"># Figure 6.1: Subdifferential fan at kinks of |w| and hinge loss max(0, 1 - w)</span>
+w = np.linspace(-<span class="tok-num">1.5</span>, <span class="tok-num">2.5</span>, <span class="tok-num">300</span>)
+fig, axes = plt.subplots(<span class="tok-num">1</span>, <span class="tok-num">2</span>, figsize=(<span class="tok-num">8.8</span>, <span class="tok-num">3.2</span>), dpi=<span class="tok-num">130</span>)
+
+<span class="tok-com"># |w| at w0 = 0</span>
+axes[<span class="tok-num">0</span>].plot(w, np.<span class="tok-bi">abs</span>(w), color=VT_MAROON, lw=<span class="tok-num">2.5</span>, label=<span class="tok-str">r&quot;$f(w) = |w|$&quot;</span>)
+<span class="tok-kw">for</span> g, col, ls <span class="tok-kw">in</span> [(-<span class="tok-num">1.0</span>, VT_TEAL, <span class="tok-str">&quot;--&quot;</span>), (<span class="tok-num">0.0</span>, VT_TEAL, <span class="tok-str">&quot;:&quot;</span>), (<span class="tok-num">0.6</span>, VT_TEAL, <span class="tok-str">&quot;--&quot;</span>), (<span class="tok-num">1.4</span>, <span class="tok-str">&quot;#b52b3b&quot;</span>, <span class="tok-str">&quot;-.&quot;</span>)]:
+    axes[<span class="tok-num">0</span>].plot(w, g * w, color=col, lw=<span class="tok-num">1.6</span>, ls=ls, label=<span class="tok-str">f&quot;g = {g:+.1f}&quot;</span> + (<span class="tok-str">&quot; (valid)&quot;</span> <span class="tok-kw">if</span> <span class="tok-bi">abs</span>(g) &lt;= <span class="tok-num">1</span> <span class="tok-kw">else</span> <span class="tok-str">&quot; (invalid)&quot;</span>))
+axes[<span class="tok-num">0</span>].set_ylim(-<span class="tok-num">0.6</span>, <span class="tok-num">2.5</span>); axes[<span class="tok-num">0</span>].set_title(<span class="tok-str">r&quot;$|w|$ at $w_0=0$: $\partial f(0) = [-1, 1]$&quot;</span>, fontweight=<span class="tok-str">&quot;bold&quot;</span>)
+
+<span class="tok-com"># Hinge max(0, 1 - w) at w0 = 1</span>
+h = np.maximum(<span class="tok-num">0.0</span>, <span class="tok-num">1.0</span> - w)
+axes[<span class="tok-num">1</span>].plot(w, h, color=VT_MAROON, lw=<span class="tok-num">2.5</span>, label=<span class="tok-str">r&quot;$h(w) = \max(0, 1-w)$&quot;</span>)
+<span class="tok-kw">for</span> g, col, ls <span class="tok-kw">in</span> [(-<span class="tok-num">1.0</span>, VT_TEAL, <span class="tok-str">&quot;--&quot;</span>), (-<span class="tok-num">0.5</span>, VT_TEAL, <span class="tok-str">&quot;:&quot;</span>), (<span class="tok-num">0.0</span>, VT_TEAL, <span class="tok-str">&quot;--&quot;</span>), (<span class="tok-num">0.4</span>, <span class="tok-str">&quot;#b52b3b&quot;</span>, <span class="tok-str">&quot;-.&quot;</span>)]:
+    axes[<span class="tok-num">1</span>].plot(w, g * (w - <span class="tok-num">1.0</span>), color=col, lw=<span class="tok-num">1.6</span>, ls=ls, label=<span class="tok-str">f&quot;g = {g:+.1f}&quot;</span>)
+axes[<span class="tok-num">1</span>].set_ylim(-<span class="tok-num">0.6</span>, <span class="tok-num">2.5</span>); axes[<span class="tok-num">1</span>].set_title(<span class="tok-str">r&quot;Hinge at $w_0=1$: $\partial h(1) = [-1, 0]$&quot;</span>, fontweight=<span class="tok-str">&quot;bold&quot;</span>)
+
+<span class="tok-kw">for</span> ax <span class="tok-kw">in</span> axes:
+    ax.set_xlabel(<span class="tok-str">r&quot;$w$&quot;</span>); ax.grid(alpha=<span class="tok-num">0.22</span>); ax.legend(frameon=<span class="tok-kw">False</span>, fontsize=<span class="tok-num">7.5</span>)
+plt.tight_layout(); plt.show()</code></pre><div class="nb-output"><div class="nb-out-label">Out [2]:</div><figure class="nb-figure"><img src="figs/l06-nb-fig1-0.png" loading="lazy" alt="Matplotlib figure generated by Lecture 6 cell l06-nb-fig1"></figure></div></div>
+<div class="nb-sec-tag">Subgradients · Essential Formulas</div><h2 id="computing-key-ml-subdifferentials"><span class="sec-num">§5</span>Computing Key ML Subdifferentials</h2><p>Three workhorse subdifferentials appear throughout the rest of ISE 5406:</p>
+<table><thead><tr><th style="text-align:left">Function</th><th style="text-align:left">Subdifferential formula</th><th style="text-align:left">Behavior at kink</th></tr></thead><tbody><tr><td style="text-align:left">Absolute value \(\|w\|\) (\(w\in\mathbb{R}\))</td><td style="text-align:left">\(\{-1\}\) (\(w&lt;0\)), \([-1,1]\) (\(w=0\)), \(\{+1\}\) (\(w&gt;0\))</td><td style="text-align:left">Closed interval \([-1, 1]\)</td></tr><tr><td style="text-align:left">\(\ell_1\) norm \(\|w\|_1 = \sum_j |w_j|\)</td><td style="text-align:left">Coordinatewise: \(g_j = \operatorname{sign}(w_j)\) if \(w_j \ne 0\), else \(g_j \in [-1, 1]\)</td><td style="text-align:left">Hypercube face \([-1,1]^{|\{j:w_j=0\}|}\)</td></tr><tr><td style="text-align:left">Pointwise max \(\max_{1\le k\le m} f_k(w)\)</td><td style="text-align:left">\(\operatorname{conv}\bigl\{\nabla f_k(w) : f_k(w) = f(w)\bigr\}\) (for \(C^1\) convex \(f_k\))</td><td style="text-align:left">Convex hull of active gradients</td></tr><tr><td style="text-align:left">Hinge \(\max(0, 1 - y_i w^\top x_i)\)</td><td style="text-align:left">\(\{-y_i x_i\}\) (\(m_i &lt; 1\)), \([0,1]\cdot(-y_i x_i)\) (\(m_i = 1\)), \(\{0\}\) (\(m_i &gt; 1\))</td><td style="text-align:left">Line segment from \(0\) to \(-y_i x_i\)</td></tr></tbody></table>
+<blockquote><p><strong>Chain rule (affine map):</strong> If \(h(w) = \phi(a^\top w + b)\) with convex \(\phi : \mathbb{R} \to \mathbb{R}\), then \(\partial h(w) = \{s\,a : s \in \partial\phi(a^\top w + b)\}\).</p></blockquote>
+<h2 id="quiz-1-subdifferential-of-the-svm-hinge-loss" class="nb-quiz-heading">Quiz 1: Subdifferential of the SVM Hinge Loss</h2><div class="nb-quiz-card"><p>For the 1D hinge loss \(h(u) = \max(0, 1 - u)\), what is the subdifferential \(\partial h(u)\) at \(u = 0\), \(u = 1\), and \(u = 2\)?</p><ul class="nb-quiz-choices"><li><strong>A.</strong> \(\partial h(0) = \{-1\}\), \(\partial h(1) = \emptyset\) (not differentiable), \(\partial h(2) = \{0\}\).</li><li><strong>B.</strong> \(\partial h(0) = \{-1\}\), \(\partial h(1) = [-1, 0]\), \(\partial h(2) = \{0\}\).</li><li><strong>C.</strong> \(\partial h(0) = \{-1\}\), \(\partial h(1) = [-1, 1]\), \(\partial h(2) = \{1\}\).</li></ul><details class="nb-dropdown"><summary>Check answer &amp; explanation</summary><div class="nb-dropdown-body"><p><strong>Answer B.</strong> Left of \(u=1\) the slope is \(-1\); right of \(u=1\) the slope is \(0\); at the kink \(u=1\), both active branches \(1-u\) and \(0\) meet, giving \(\operatorname{conv}\{-1, 0\} = [-1, 0]\).</p><p>Even though \(h\) is not differentiable at \(u=1\), a finite convex function ALWAYS has a nonempty subdifferential—here \([-1, 0]\). For \(u &gt; 1\), \(h(u) = 0\) is flat (slope \(0\), not \(1\)), so the interval at \(u=1\) is \([-1, 0]\), not \([-1, 1]\).</p></div></details></div>
+<div class="nb-sec-tag">Nonsmooth Optimality · Fermat&#x27;s Subgradient Rule</div><h2 id="unconstrained-nonsmooth-optimality-0-f-w"><span class="sec-num">§6</span>Unconstrained Nonsmooth Optimality: 0 ∈ ∂f(w*)</h2><p><strong>Theorem (Subgradient Optimality).</strong> Let \(f : \mathbb{R}^d \to \mathbb{R}\) be convex. Then \[w^\star \in \operatorname*{argmin}_{w \in \mathbb{R}^d} f(w) \quad \Longleftrightarrow \quad 0 \in \partial f(w^\star).\]</p>
+<p><strong>Proof (1 line!):</strong> By the definition of subgradient with \(g = 0\), \[0 \in \partial f(w^\star) \;\Longleftrightarrow\; f(w) \ge f(w^\star) + 0^\top(w - w^\star) = f(w^\star) \quad \forall\, w \in \mathbb{R}^d. \qquad \square\]</p>
+<ul><li>When \(f\) is differentiable, \(\partial f(w^\star) = \{\nabla f(w^\star)\}\), recovering \(\nabla f(w^\star) = 0\)!</li><li>When \(f\) has a kink at \(w^\star\), a <strong>horizontal</strong> supporting hyperplane (\(g = 0\)) simply needs to sit inside the fan \(\partial f(w^\star)\)!</li></ul>
+<blockquote><p><strong>Caution:</strong> Unlike gradients, \(-g\) for an arbitrary \(g \in \partial f(w)\) is NOT guaranteed to be a descent direction (we will handle nonsmooth \(\ell_1\) cleanly with Proximal Gradient in Lecture 12!).</p></blockquote>
+<div class="nb-sec-tag">ML Application · Exact Soft-Thresholding</div><h2 id="solving-1d-lasso-via-0-f-w"><span class="sec-num">§7</span>Solving 1D LASSO via 0 ∈ ∂f(w*)</h2><p>Consider the scalar LASSO / proximal-\(\ell_1\) problem with observation \(z \in \mathbb{R}\) and penalty \(\lambda &gt; 0\): \[\min_{w \in \mathbb{R}}\; f(w) = \tfrac{1}{2}(w - z)^2 + \lambda |w|.\]</p>
+<p>By the sum rule, \(0 \in \partial f(w^\star) = (w^\star - z) + \lambda\,\partial|w^\star|\):</p>
+<ul><li>If \(w^\star &gt; 0\): \(w^\star - z + \lambda = 0 \implies w^\star = z - \lambda\) (valid iff \(z &gt; \lambda\)).</li><li>If \(w^\star &lt; 0\): \(w^\star - z - \lambda = 0 \implies w^\star = z + \lambda\) (valid iff \(z &lt; -\lambda\)).</li></ul>
+<blockquote><p>Complete the third case (\(w^\star = 0\)): for which values of \(z\) does \(0 \in \partial f(0)\) hold?</p></blockquote>
+<details class="nb-dropdown"><summary>Show worked derivation / answer</summary><div class="nb-dropdown-body"><p>At \(w^\star = 0\), \(\partial|0| = [-1, 1]\), so \(0 \in -z + [-\lambda, \lambda] \iff z \in [-\lambda, \lambda] \iff |z| \le \lambda\). Combining all three mutually exclusive cases gives the <strong>soft-thresholding operator</strong>: \[w^\star = S_\lambda(z) := \operatorname{sign}(z)\,\max(|z| - \lambda,\; 0) = \begin{cases} z - \lambda, &amp; z &gt; \lambda, \\ 0, &amp; |z| \le \lambda, \\ z + \lambda, &amp; z &lt; -\lambda. \end{cases}\] Every signal with \(|z| \le \lambda\) is snapped <strong>exactly to zero</strong> (sparse feature selection!). \(\square\)</p></div></details>
+<div class="nb-sec-tag">ML Application · Interactive Sparsity</div><h2 id="1d-lasso-objective-and-soft-thresholding-map"><span class="sec-num">§8</span>1D LASSO Objective and Soft-Thresholding Map</h2><p>Drag signal \(z\) and penalty \(\lambda\): observe how any \(|z| \le \lambda\) traps \(0 \in \partial f(0)\) inside the kink so \(w^\star = 0\) exactly!</p>
+<div class="nb-cell" id="cell-l06-nb-fig2"><div class="nb-cell-bar"><span class="nb-in-tag">In [3]: &nbsp;Python</span><button type="button" class="nb-copy-btn" aria-label="Copy Python code">Copy</button></div><pre class="nb-code-pre"><code><span class="tok-com"># Figure 6.2: Linked 1D LASSO objective and soft-thresholding shrinkage map</span>
+fig, axes = plt.subplots(<span class="tok-num">1</span>, <span class="tok-num">2</span>, figsize=(<span class="tok-num">9.2</span>, <span class="tok-num">3.2</span>), dpi=<span class="tok-num">130</span>)
+w = np.linspace(-<span class="tok-num">2.5</span>, <span class="tok-num">3.2</span>, <span class="tok-num">300</span>)
+lam = <span class="tok-num">1.0</span>
+<span class="tok-kw">for</span> z_val, col <span class="tok-kw">in</span> [(<span class="tok-num">2.2</span>, VT_MAROON), (<span class="tok-num">0.6</span>, VT_TEAL)]:
+    fv = <span class="tok-num">0.5</span> * (w - z_val) ** <span class="tok-num">2</span> + lam * np.<span class="tok-bi">abs</span>(w)
+    ws = np.sign(z_val) * <span class="tok-bi">max</span>(<span class="tok-bi">abs</span>(z_val) - lam, <span class="tok-num">0.0</span>)
+    axes[<span class="tok-num">0</span>].plot(w, fv, color=col, lw=<span class="tok-num">2.3</span>, label=<span class="tok-str">f&quot;z = {z_val:.1f} -&gt; w* = {ws:.1f}&quot;</span>)
+    axes[<span class="tok-num">0</span>].scatter([ws], [<span class="tok-num">0.5</span> * (ws - z_val)**<span class="tok-num">2</span> + lam * <span class="tok-bi">abs</span>(ws)], color=col, s=<span class="tok-num">60</span>, zorder=<span class="tok-num">5</span>)
+axes[<span class="tok-num">0</span>].set_title(<span class="tok-str">r&quot;1D LASSO ($\lambda = 1$): Kink Traps Small $|z|$&quot;</span>, fontweight=<span class="tok-str">&quot;bold&quot;</span>)
+axes[<span class="tok-num">0</span>].set_xlabel(<span class="tok-str">r&quot;$w$&quot;</span>); axes[<span class="tok-num">0</span>].set_ylabel(<span class="tok-str">r&quot;$f(w)$&quot;</span>); axes[<span class="tok-num">0</span>].grid(alpha=<span class="tok-num">0.22</span>); axes[<span class="tok-num">0</span>].legend(frameon=<span class="tok-kw">False</span>, fontsize=<span class="tok-num">8.5</span>)
+
+zg = np.linspace(-<span class="tok-num">3.0</span>, <span class="tok-num">3.0</span>, <span class="tok-num">300</span>)
+axes[<span class="tok-num">1</span>].plot(zg, zg, color=VT_SLATE, lw=<span class="tok-num">1.2</span>, ls=<span class="tok-str">&quot;:&quot;</span>, label=<span class="tok-str">r&quot;Identity $w=z$&quot;</span>)
+axes[<span class="tok-num">1</span>].plot(zg, np.sign(zg) * np.maximum(np.<span class="tok-bi">abs</span>(zg) - lam, <span class="tok-num">0.0</span>), color=VT_MAROON, lw=<span class="tok-num">2.6</span>, label=<span class="tok-str">r&quot;$S_\lambda(z)$ (deadzone $[-1,1]$)&quot;</span>)
+axes[<span class="tok-num">1</span>].axvspan(-lam, lam, color=VT_TEAL, alpha=<span class="tok-num">0.12</span>)
+axes[<span class="tok-num">1</span>].set_title(<span class="tok-str">r&quot;Soft-Thresholding Operator $S_\lambda(z)$&quot;</span>, fontweight=<span class="tok-str">&quot;bold&quot;</span>)
+axes[<span class="tok-num">1</span>].set_xlabel(<span class="tok-str">r&quot;$z$&quot;</span>); axes[<span class="tok-num">1</span>].set_ylabel(<span class="tok-str">r&quot;$w^\star$&quot;</span>); axes[<span class="tok-num">1</span>].grid(alpha=<span class="tok-num">0.22</span>); axes[<span class="tok-num">1</span>].legend(frameon=<span class="tok-kw">False</span>, fontsize=<span class="tok-num">8.5</span>)
+plt.tight_layout(); plt.show()</code></pre><div class="nb-output"><div class="nb-out-label">Out [3]:</div><figure class="nb-figure"><img src="figs/l06-nb-fig2-0.png" loading="lazy" alt="Matplotlib figure generated by Lecture 6 cell l06-nb-fig2"></figure></div></div>
+<h2 id="quiz-2-exact-sparsity-threshold-from-0-f-0" class="nb-quiz-heading">Quiz 2: Exact Sparsity Threshold from 0 ∈ ∂f(0)</h2><div class="nb-quiz-card"><p>For \(f(w) = \tfrac{1}{2}(w - 3)^2 + \lambda|w|\) over \(w \in \mathbb{R}\), what is the <strong>smallest</strong> value of \(\lambda \ge 0\) that produces the sparse solution \(w^\star = 0\)?</p><ul class="nb-quiz-choices"><li><strong>A.</strong> \(\lambda = 1.5\).</li><li><strong>B.</strong> \(\lambda = 3\), because \(0 \in \partial f(0) = -3 + [-\lambda, \lambda] \iff \lambda \ge 3\).</li><li><strong>C.</strong> No finite \(\lambda\) makes \(w^\star = 0\); \(w^\star\) only approaches \(0\) as \(\lambda \to \infty\).</li></ul><details class="nb-dropdown"><summary>Check answer &amp; explanation</summary><div class="nb-dropdown-body"><p><strong>Answer B.</strong> Optimality at \(w^\star = 0\) requires \(0 \in (0 - 3) + [-\lambda, \lambda]\), i.e., \(3 \in [-\lambda, \lambda]\), which holds iff \(\lambda \ge 3\).</p><p>At \(\lambda = 1.5\), soft-thresholding gives \(w^\star = 3 - 1.5 = 1.5 \ne 0\). That is true for smooth Ridge (\(\frac{\lambda}{2}w^2\) gives \(w^\star = \frac{3}{1+\lambda} &gt; 0\)), whereas \(\ell_1\) produces <em>exact</em> zeros for finite \(\lambda \ge |z|\)!</p></div></details></div>
+<div class="nb-sec-tag">Constrained Convex Optimization · First-Order Condition</div><h2 id="first-order-optimality-on-a-convex-set-s"><span class="sec-num">§9</span>First-Order Optimality on a Convex Set S</h2><p>Now consider minimizing a <strong>\(C^1\) convex</strong> function \(f\) over a <strong>convex constraint set</strong> \(S \subseteq \mathbb{R}^d\): \(\min_{w\in S} f(w)\).</p>
+<p><strong>Theorem (Variational Inequality for Convex Sets).</strong> Let \(S \subseteq \mathbb{R}^d\) be convex and \(f \in C^1\) be convex on an open set containing \(S\). Then \(w^\star \in S\) is a <strong>global minimizer</strong> of \(f\) on \(S\) if and only if \[\nabla f(w^\star)^\top(w - w^\star) \ge 0 \qquad \forall\, w \in S.\]</p>
+<ul><li><strong>Geometric reading:</strong> Every feasible move \(d = w - w^\star\) makes a nonnegative inner product with \(\nabla f(w^\star)\)—equivalently, <strong>no feasible descent direction</strong> (\(\nabla f(w^\star)^\top d &lt; 0\)) exists!</li><li><strong>Interior special case:</strong> If \(w^\star \in \operatorname{int}(S)\), both \(\pm d\) are feasible for small steps \(\implies \nabla f(w^\star) = 0\).</li><li><strong>Boundary case:</strong> At \(w^\star \in \partial S\), we can have <strong>\(\nabla f(w^\star) \ne 0\)</strong> while \(-\nabla f(w^\star)\) points straight out of \(S\)!</li></ul>
+<div class="nb-sec-tag">Constrained Convex Optimization · Worked Proof</div><h2 id="proof-normal-cone-interpretation"><span class="sec-num">§10</span>Proof &amp; Normal-Cone Interpretation</h2><p><strong>(\(\Longleftarrow\)) Sufficiency (1 line from Lecture 5!):</strong> If \(\nabla f(w^\star)^\top(w - w^\star) \ge 0\) for all \(w \in S\), then first-order convexity of \(f\) directly gives \[f(w) \ge f(w^\star) + \underbrace{\nabla f(w^\star)^\top(w - w^\star)}_{\ge\, 0} \ge f(w^\star) \qquad \forall\, w \in S.\]</p>
+<p><strong>(\(\implies\)) Necessity:</strong> Suppose \(w^\star \in S\) minimizes \(f\) over \(S\). For any \(w \in S\) and \(t \in (0, 1]\), convexity of \(S\) puts \(w^\star + t(w - w^\star) \in S\).</p>
+<blockquote><p>Complete the necessity proof and rewrite \(\nabla f(w^\star)^\top(w - w^\star) \ge 0\) using the <strong>normal cone</strong> \(N_S(w^\star) = \{v : v^\top(w - w^\star) \le 0\;\forall w \in S\}\).</p></blockquote>
+<details class="nb-dropdown"><summary>Show worked derivation / answer</summary><div class="nb-dropdown-body"><p>Optimality gives \(f(w^\star + t(w - w^\star)) - f(w^\star) \ge 0\) for all \(t \in (0, 1]\). Dividing by \(t &gt; 0\) and letting \(t \downarrow 0\) yields \(\nabla f(w^\star)^\top(w - w^\star) \ge 0\). Equivalently, \((-\nabla f(w^\star))^\top(w - w^\star) \le 0\;\forall w\in S\), i.e., \[-\nabla f(w^\star) \in N_S(w^\star).\] Look back at Lecture 3: for \(f(w) = \frac{1}{2}\|w - z\|_2^2\), \(-\nabla f(w^\star) = z - w^\star \in N_S(w^\star)\) is literally the obtuse-angle projection theorem! \(\square\)</p></div></details>
+<div class="nb-sec-tag">Constrained Convex Optimization · Interactive Geometry</div><h2 id="boundary-optimum-with-nonzero-gradient"><span class="sec-num">§11</span>Boundary Optimum with Nonzero Gradient</h2><p>Minimize \(f(w) = \tfrac{1}{2}\|w - c\|_2^2\) on the convex box \(S = [0, 1.8] \times [0, 1.1]\): move target \(c\) inside vs. outside \(S\) to compare interior (\(\nabla f = 0\)) and boundary (\(-\nabla f \in N_S(w^\star)\)) optima!</p>
+<div class="nb-cell" id="cell-l06-nb-fig3"><div class="nb-cell-bar"><span class="nb-in-tag">In [4]: &nbsp;Python</span><button type="button" class="nb-copy-btn" aria-label="Copy Python code">Copy</button></div><pre class="nb-code-pre"><code><span class="tok-com"># Figure 6.3: Boundary optimum on box [0,1.8]x[0,1.1] with nonzero negative gradient in normal cone</span>
+c = np.array([<span class="tok-num">2.5</span>, <span class="tok-num">1.5</span>])
+w_star = np.clip(c, [<span class="tok-num">0.0</span>, <span class="tok-num">0.0</span>], [<span class="tok-num">1.8</span>, <span class="tok-num">1.1</span>])
+neg_grad = c - w_star  <span class="tok-com"># = -grad f(w*)</span>
+
+fig, ax = plt.subplots(figsize=(<span class="tok-num">6.2</span>, <span class="tok-num">3.6</span>), dpi=<span class="tok-num">130</span>)
+ax.add_patch(plt.Rectangle((<span class="tok-num">0</span>, <span class="tok-num">0</span>), <span class="tok-num">1.8</span>, <span class="tok-num">1.1</span>, facecolor=VT_TEAL, alpha=<span class="tok-num">0.16</span>, edgecolor=VT_TEAL, lw=<span class="tok-num">2.2</span>))
+t = np.linspace(<span class="tok-num">0</span>, <span class="tok-num">2</span> * np.pi, <span class="tok-num">200</span>)
+<span class="tok-kw">for</span> r <span class="tok-kw">in</span> [<span class="tok-num">0.4</span>, <span class="tok-num">0.8</span>, np.linalg.norm(neg_grad), <span class="tok-num">1.35</span>]:
+    ax.plot(c[<span class="tok-num">0</span>] + r * np.cos(t), c[<span class="tok-num">1</span>] + r * np.sin(t), color=VT_MAROON, alpha=<span class="tok-num">0.45</span>, lw=<span class="tok-num">1.3</span>, ls=<span class="tok-str">&quot;--&quot;</span>)
+ax.annotate(<span class="tok-str">&quot;&quot;</span>, xy=w_star + neg_grad, xytext=w_star, arrowprops=<span class="tok-bi">dict</span>(arrowstyle=<span class="tok-str">&quot;-&gt;&quot;</span>, color=VT_ORANGE, lw=<span class="tok-num">2.5</span>))
+ax.scatter(*c, color=VT_MAROON, s=<span class="tok-num">55</span>, label=<span class="tok-str">&quot;Unconstrained min c&quot;</span>)
+ax.scatter(*w_star, color=VT_TEAL, s=<span class="tok-num">70</span>, zorder=<span class="tok-num">6</span>, label=<span class="tok-str">r&quot;Constrained $w^\star$ ($\nabla f \neq 0$)&quot;</span>)
+ax.set_aspect(<span class="tok-str">&quot;equal&quot;</span>); ax.set_xlim(-<span class="tok-num">0.3</span>, <span class="tok-num">3.3</span>); ax.set_ylim(-<span class="tok-num">0.3</span>, <span class="tok-num">2.2</span>)
+ax.set_title(<span class="tok-str">r&quot;Boundary Optimum: $-\nabla f(w^\star) \in N_S(w^\star)$&quot;</span>, fontweight=<span class="tok-str">&quot;bold&quot;</span>)
+ax.grid(alpha=<span class="tok-num">0.22</span>); ax.legend(frameon=<span class="tok-kw">False</span>, loc=<span class="tok-str">&quot;lower left&quot;</span>)
+plt.tight_layout(); plt.show()</code></pre><div class="nb-output"><div class="nb-out-label">Out [4]:</div><figure class="nb-figure"><img src="figs/l06-nb-fig3-0.png" loading="lazy" alt="Matplotlib figure generated by Lecture 6 cell l06-nb-fig3"></figure></div></div>
+<div class="nb-sec-tag">Constrained Convex Optimization · Preview of KKT</div><h2 id="nonnegative-orthant-optimality-previewing-kkt"><span class="sec-num">§12</span>Nonnegative Orthant Optimality (Previewing KKT)</h2><p>Specialize \(\nabla f(w^\star)^\top(w - w^\star) \ge 0\;\forall w \in S\) to the <strong>nonnegative orthant</strong> \(S = \mathbb{R}_+^d = \{w \in \mathbb{R}^d : w_j \ge 0\;\forall j\}\):</p>
+<p>For each coordinate \(j = 1, \dots, d\):</p>
+<ul><li>Test \(w = w^\star + e_j \in \mathbb{R}_+^d\) \(\implies \dfrac{\partial f}{\partial w_j}(w^\star) \ge 0\).</li><li>If \(w_j^\star &gt; 0\), also test \(w = w^\star - \delta e_j \in \mathbb{R}_+^d\) (\(\delta \in (0, w_j^\star)\)) \(\implies \dfrac{\partial f}{\partial w_j}(w^\star) \le 0\), so \(\dfrac{\partial f}{\partial w_j}(w^\star) = 0\)!</li></ul>
+<p>Combining all coordinates yields the exact <strong>complementarity conditions</strong>: \[w_j^\star \ge 0, \qquad \frac{\partial f}{\partial w_j}(w^\star) \ge 0, \qquad w_j^\star\,\frac{\partial f}{\partial w_j}(w^\star) = 0 \qquad (j = 1, \dots, d).\]</p>
+<blockquote><p>Remember this pattern! In Unit 4 (Lecture 23), general inequality constraints \(g_i(w) \le 0\) generalize this exact structure into the <strong>KKT complementary slackness</strong> conditions!</p></blockquote>
+<h2 id="quiz-3-nonzero-gradient-at-a-boundary-optimum" class="nb-quiz-heading">Quiz 3: Nonzero Gradient at a Boundary Optimum</h2><div class="nb-quiz-card"><p>Consider minimizing \(f(w) = (w - 3)^2\) over the convex interval \(S = [0, 2]\). At \(w^\star = 2\), we have \(f'(2) = -2 \ne 0\). Is \(w^\star = 2\) a global minimizer on \(S\)?</p><ul class="nb-quiz-choices"><li><strong>A.</strong> No—because \(f'(2) = -2 \ne 0\), it fails first-order optimality.</li><li><strong>B.</strong> Yes—for every \(w \in [0, 2]\), \(w - 2 \le 0\), so \(f'(2)(w - 2) = (-2)(w - 2) \ge 0\), certifying global optimality on \(S\).</li><li><strong>C.</strong> Only a local minimizer—we must check \(f''(2)\) to confirm global optimality.</li></ul><details class="nb-dropdown"><summary>Check answer &amp; explanation</summary><div class="nb-dropdown-body"><p><strong>Answer B.</strong> On a convex constraint set \(S\), optimality requires \(f'(w^\star)(w - w^\star) \ge 0\;\forall w\in S\), NOT \(f'(w^\star) = 0\). Here \(-f'(2) = +2\) points outward to the right of \([0, 2]\).</p><p>\(f'(w^\star) = 0\) is only necessary at <em>interior</em> points; at a boundary optimum, the negative gradient points outward into the normal cone. Because \(f\) is convex and \(S\) is convex, the first-order variational inequality is already both necessary and <strong>globally</strong> sufficient.</p></div></details></div>
+<div class="nb-sec-tag">Lecture 6 · Summary &amp; Next Meeting</div><h2 id="key-takeaways-readings-preview-of-lecture-7">Key Takeaways, Readings &amp; Preview of Lecture 7</h2><div class="ise-grid-2">
+  <div class="ise-card">
+    <h3>Takeaways</h3>
+    <ul>
+      <li>Subgradient \(g \in \partial f(w_0)\) \(\iff f(w) \ge f(w_0) + g^\top(w-w_0)\;\forall w\) (non-vertical supporting hyperplane to \(\operatorname{epi}(f)\)).</li>
+      <li>Unconstrained convex optimum \(\iff 0 \in \partial f(w^\star)\), giving soft-thresholding \(S_\lambda(z)\) for 1D LASSO.</li>
+      <li>Smooth convex \(f\) on convex \(S\): global min \(\iff \nabla f(w^\star)^\top(w - w^\star) \ge 0\;\forall w \in S \iff -\nabla f(w^\star) \in N_S(w^\star)\).</li>
+    </ul>
+  </div>
+  <div class="ise-card tone-teal">
+    <h3>Suggested Readings</h3>
+    <ul>
+      <li><strong>Primary (7 pp):</strong> <a href="https://sites.math.washington.edu/~ddrusv/crs/Math_516_2021/bookwithindex.pdf" target="_blank" rel="noopener">Drusvyatskiy</a>, §3.5.1 (subdifferentials &amp; optimality)</li>
+      <li><em>Optional:</em> <a href="https://arxiv.org/pdf/1405.4980" target="_blank" rel="noopener">Bubeck</a>, §1.2 (3-page subgradient summary)</li>
+      <li><em>Next meeting (Lecture 7):</em> Strong convexity, quadratic growth &amp; unconstrained local tests (FONC, SONC, SOSC).</li>
+    </ul>
+  </div>
+</div>
+<blockquote><p>Self-study check: Find the minimizer of \(f(w) = 2|w - 1| + |w + 2|\) on \(\mathbb{R}\) using \(0 \in \partial f(w^\star)\).</p></blockquote>
+<details class="nb-dropdown"><summary>Show worked derivation / answer</summary><div class="nb-dropdown-body"><p>At \(w^\star = 1\), \(w^\star + 2 = 3 &gt; 0\), so \(\partial|w+2|_{w=1} = \{+1\}\) while \(\partial(2|w-1|)_{w=1} = [-2, 2]\). Therefore \(\partial f(1) = [-2, 2] + 1 = [-1, 3]\), which contains \(0\)! Hence \(w^\star = 1\) is a global minimizer (unique, since \(f'(w) = +3 &gt; 0\) for \(w &gt; 1\) and \(f'(w) = -1 &lt; 0\) on \((-2, 1)\)) with \(\min f = 3\).</p></div></details>
+<div class="nb-sec-tag">Appendix · Rigorous Existence Proof</div><h2 id="appendix-a-proving-f-w-via-supporting-hyperplanes">Appendix A: Proving ∂f(w₀) ≠ ∅ via Supporting Hyperplanes</h2><p><strong>Theorem.</strong> If \(f : \mathbb{R}^d \to \mathbb{R}\) is convex (finite everywhere), then \(\partial f(w_0) \ne \emptyset\) at every \(w_0 \in \mathbb{R}^d\).</p>
+<p><strong>Proof (from Lecture 3 + Lecture 4):</strong></p>
+<ol><li>Since \(f\) is convex, \(\operatorname{epi}(f) \subseteq \mathbb{R}^{d+1}\) is convex and \((w_0, f(w_0)) \in \partial\operatorname{epi}(f)\).</li><li>By the <strong>Supporting Hyperplane Theorem</strong> (Lecture 3), \(\exists\, (p, \gamma) \ne (0, 0)\) in \(\mathbb{R}^d \times \mathbb{R}\) such that \[p^\top w + \gamma t \le p^\top w_0 + \gamma f(w_0) \qquad \forall\, (w, t) \in \operatorname{epi}(f).\]</li><li><strong>Sign of \(\gamma\):</strong> Taking \(w = w_0\) and \(t \to +\infty\) forces \(\gamma \le 0\). Could \(\gamma = 0\) (vertical hyperplane)? If \(\gamma = 0\), then \(p^\top(w - w_0) \le 0\) for <em>every</em> \(w \in \mathbb{R}^d\) (taking \(t = f(w)\)), forcing \(p = 0\)—contradicting \((p, \gamma) \ne (0, 0)\)!</li><li>Hence \(\gamma &lt; 0\). Setting \(g := -p / \gamma \in \mathbb{R}^d\) and \(t = f(w)\) divides out \(-\gamma &gt; 0\) to yield \(f(w) \ge f(w_0) + g^\top(w - w_0)\;\forall w \in \mathbb{R}^d\), so \(g \in \partial f(w_0)\). \(\square\)</li></ol>
+<div class="nb-sec-tag">Appendix · General Nonsmooth Extension</div><h2 id="appendix-b-nonsmooth-optimality-over-a-convex-set-s">Appendix B: Nonsmooth Optimality Over a Convex Set S</h2><p>What if <strong>both</strong> the objective \(f\) is nonsmooth convex AND we minimize over a convex constraint set \(S \subseteq \mathbb{R}^d\)?</p>
+<p><strong>Theorem (Pshenichnyi–Rockafellar).</strong> Let \(f : \mathbb{R}^d \to \mathbb{R}\) be convex (finite everywhere) and \(S \subseteq \mathbb{R}^d\) be nonempty and convex. Then \[w^\star \in \operatorname*{argmin}_{w \in S} f(w) \quad \Longleftrightarrow \quad \exists\, g \in \partial f(w^\star) \;\text{ such that }\; g^\top(w - w^\star) \ge 0 \;\;\forall\, w \in S,\] equivalently <strong>\(0 \in \partial f(w^\star) + N_S(w^\star)\)</strong>.</p>
+<ul><li><strong>Sufficiency (1 line):</strong> If \(g \in \partial f(w^\star)\) satisfies \(g^\top(w - w^\star) \ge 0\;\forall w \in S\), then \(f(w) \ge f(w^\star) + g^\top(w - w^\star) \ge f(w^\star)\) for all \(w \in S\).</li><li><strong>Unification:</strong> Setting \(S = \mathbb{R}^d\) gives \(N_S = \{0\} \implies 0 \in \partial f(w^\star)\); taking smooth \(f\) gives \(\partial f = \{\nabla f\} \implies -\nabla f(w^\star) \in N_S(w^\star)\).</li></ul>
+<div class="nb-cell" id="cell-l06-nb-verify"><div class="nb-cell-bar"><span class="nb-in-tag">In [5]: &nbsp;Python</span><button type="button" class="nb-copy-btn" aria-label="Copy Python code">Copy</button></div><pre class="nb-code-pre"><code><span class="tok-com"># Verify 1D LASSO soft-thresholding and summary weighted-median problem numerically</span>
+<span class="tok-kw">for</span> z, lam <span class="tok-kw">in</span> [(<span class="tok-num">2.5</span>, <span class="tok-num">1.0</span>), (<span class="tok-num">0.7</span>, <span class="tok-num">1.0</span>), (-<span class="tok-num">2.2</span>, <span class="tok-num">1.0</span>), (<span class="tok-num">3.0</span>, <span class="tok-num">3.0</span>)]:
+    grid = np.linspace(-<span class="tok-num">4</span>, <span class="tok-num">4</span>, <span class="tok-num">80001</span>)
+    vals = <span class="tok-num">0.5</span> * (grid - z) ** <span class="tok-num">2</span> + lam * np.<span class="tok-bi">abs</span>(grid)
+    w_num = grid[np.argmin(vals)]
+    w_exact = np.sign(z) * <span class="tok-bi">max</span>(<span class="tok-bi">abs</span>(z) - lam, <span class="tok-num">0.0</span>)
+    <span class="tok-kw">assert</span> <span class="tok-bi">abs</span>(w_num - w_exact) &lt; <span class="tok-num">1e-3</span>
+    <span class="tok-bi">print</span>(<span class="tok-str">f&quot;z={z:+.1f}, lam={lam:.1f}: S_lam(z) = {w_exact:+.2f} (numerical: {w_num:+.3f})&quot;</span>)</code></pre><div class="nb-output"><div class="nb-out-label">Out [5]:</div><pre class="nb-stdout">z=+2.5, lam=1.0: S_lam(z) = +1.50 (numerical: +1.500)
+z=+0.7, lam=1.0: S_lam(z) = +0.00 (numerical: +0.000)
+z=-2.2, lam=1.0: S_lam(z) = -1.20 (numerical: -1.200)
+z=+3.0, lam=3.0: S_lam(z) = +0.00 (numerical: +0.000)</pre></div></div>
+<nav class="book-pager" aria-label="Lecture navigation"><a class="pager-card" href="../lecture-05/notes.html"><span class="pager-dir">← Previous · Lecture 5</span><span class="pager-title">Differentiability, Curvature &amp; Hessian Tests</span></a><a class="pager-card pager-next" href="../lecture-07/notes.html"><span class="pager-dir">Next · Lecture 7 →</span><span class="pager-title">Strong Convexity &amp; Unconstrained Local Tests</span></a></nav>
+    </main>
+  </div>
+  <aside class="book-toc" aria-label="On this page"><div class="toc-heading">On this page</div><ul class="toc-list"><li><a href="#outline-learning-goals">Outline &amp; Learning Goals</a></li>
+<li><a href="#why-nondifferentiable-convex-losses-matter-in-ml">1. Why Nondifferentiable Convex Losses Matter in ML</a></li>
+<li><a href="#subgradients-and-the-subdifferential-f-w">2. Subgradients and the Subdifferential ∂f(w)</a></li>
+<li><a href="#fundamental-properties-of-the-subdifferential">3. Fundamental Properties of the Subdifferential</a></li>
+<li><a href="#supporting-lines-and-the-subdifferential-fan-at-kinks">4. Supporting Lines and the Subdifferential Fan at Kinks</a></li>
+<li><a href="#computing-key-ml-subdifferentials">5. Computing Key ML Subdifferentials</a></li>
+<li><a href="#quiz-1-subdifferential-of-the-svm-hinge-loss">Quiz 1: Subdifferential of the SVM Hinge Loss</a></li>
+<li><a href="#unconstrained-nonsmooth-optimality-0-f-w">6. Unconstrained Nonsmooth Optimality: 0 ∈ ∂f(w*)</a></li>
+<li><a href="#solving-1d-lasso-via-0-f-w">7. Solving 1D LASSO via 0 ∈ ∂f(w*)</a></li>
+<li><a href="#1d-lasso-objective-and-soft-thresholding-map">8. 1D LASSO Objective and Soft-Thresholding Map</a></li>
+<li><a href="#quiz-2-exact-sparsity-threshold-from-0-f-0">Quiz 2: Exact Sparsity Threshold from 0 ∈ ∂f(0)</a></li>
+<li><a href="#first-order-optimality-on-a-convex-set-s">9. First-Order Optimality on a Convex Set S</a></li>
+<li><a href="#proof-normal-cone-interpretation">10. Proof &amp; Normal-Cone Interpretation</a></li>
+<li><a href="#boundary-optimum-with-nonzero-gradient">11. Boundary Optimum with Nonzero Gradient</a></li>
+<li><a href="#nonnegative-orthant-optimality-previewing-kkt">12. Nonnegative Orthant Optimality (Previewing KKT)</a></li>
+<li><a href="#quiz-3-nonzero-gradient-at-a-boundary-optimum">Quiz 3: Nonzero Gradient at a Boundary Optimum</a></li>
+<li><a href="#key-takeaways-readings-preview-of-lecture-7">Key Takeaways, Readings &amp; Preview of Lecture 7</a></li>
+<li><a href="#appendix-a-proving-f-w-via-supporting-hyperplanes">Appendix A: Proving ∂f(w₀) ≠ ∅ via Supporting Hyperplanes</a></li>
+<li><a href="#appendix-b-nonsmooth-optimality-over-a-convex-set-s">Appendix B: Nonsmooth Optimality Over a Convex Set S</a></li></ul></aside>
+</div>
+</body>
+</html>

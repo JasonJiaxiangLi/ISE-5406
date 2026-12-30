@@ -1,0 +1,361 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Lecture 1: Nonlinear Optimization Models &amp; Minimizers (Notes &amp; Code) · ISE 5406</title>
+<link rel="icon" href="../../assets/mark.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../../assets/notebook.css?v=13">
+<script>
+window.MathJax = {
+  tex: { inlineMath: [['\\(', '\\)']], displayMath: [['\\[', '\\]']] },
+  svg: { fontCache: 'none' },
+  options: { enableMenu: false }
+};
+</script>
+<script defer src="../../assets/math/tex-svg.js?v=13"></script>
+<script defer src="../../assets/notebook.js?v=13"></script>
+</head>
+<body>
+<div class="sb-backdrop" aria-hidden="true"></div>
+<div class="book-shell">
+  <nav class="book-sidebar" aria-label="Course book navigation">
+    <a class="sb-brand" href="../../index.html"><img class="sb-mark" src="../../assets/mark.svg" alt=""><div><div class="sb-title">ISE 5406</div><div class="sb-sub">Optimization II · Spring 2027</div></div></a>
+<div class="sb-quick">
+<a class="sb-link" href="../../index.html"><span>← Course Home</span></a>
+<a class="sb-link" href="../../lectures/lecture-00/index.html"><span>Lecture 0 · Syllabus Slides</span></a>
+<a class="sb-link" href="../../syllabus.pdf"><span>Syllabus (PDF)</span></a>
+<a class="sb-link" href="../../setup.html"><span>Python &amp; Env Setup</span></a>
+</div>
+<div class="sb-section-label">Unit 1 · Models &amp; Convex Analysis</div>
+<div class="sb-quick">
+<a class="sb-link active" href="../../lectures/lecture-01/notes.html"><span class="sb-num">L1</span><span>Nonlinear Optimization Models &amp; Minimizers</span></a>
+<a class="sb-link" href="../../lectures/lecture-02/notes.html"><span class="sb-num">L2</span><span>Convex Sets, Compactness &amp; Attainment</span></a>
+<a class="sb-link" href="../../lectures/lecture-03/notes.html"><span class="sb-num">L3</span><span>Projection &amp; Separating Hyperplanes</span></a>
+<a class="sb-link" href="../../lectures/lecture-04/notes.html"><span class="sb-num">L4</span><span>Convex Functions, Minimizer Sets &amp; Nonattainment</span></a>
+<a class="sb-link" href="../../lectures/lecture-05/notes.html"><span class="sb-num">L5</span><span>Differentiability, Curvature &amp; Hessian Tests</span></a>
+<a class="sb-link" href="../../lectures/lecture-06/notes.html"><span class="sb-num">L6</span><span>Subgradients &amp; Convex Optimality</span></a>
+<a class="sb-link" href="../../lectures/lecture-07/notes.html"><span class="sb-num">L7</span><span>Strong Convexity &amp; Unconstrained Local Tests</span></a>
+</div>
+<div class="sb-section-label">Unit 2 · Deterministic Algorithms</div>
+<div class="sb-quick">
+<a class="sb-link" href="../../lectures/lecture-08/notes.html"><span class="sb-num">L8</span><span>Gradient Descent &amp; Line Search</span></a>
+<a class="sb-link" href="../../lectures/lecture-09/notes.html"><span class="sb-num">L9</span><span>Convergence Rates, Conditioning &amp; Acceleration</span></a>
+<a class="sb-link" href="../../lectures/lecture-10/notes.html"><span class="sb-num">L10</span><span>Newton’s Method &amp; Quasi-Newton (BFGS)</span></a>
+<a class="sb-link" href="../../lectures/lecture-11/notes.html"><span class="sb-num">L11</span><span>Conjugate Gradient Method</span></a>
+<a class="sb-link" href="../../lectures/lecture-12/notes.html"><span class="sb-num">L12</span><span>Proximal Gradient &amp; ℓ₁ Regularization (LASSO)</span></a>
+</div>
+  </nav>
+  <div class="book-main">
+    <header class="book-topbar">
+      <div class="tb-left">
+        <button type="button" class="tb-menu-btn" data-sb-toggle aria-expanded="false" aria-label="Toggle lecture menu">☰</button>
+        <div class="tb-crumb"><strong>Lecture 1</strong> · Notes &amp; Code</div>
+      </div>
+      <div class="tb-actions">
+        <a class="tb-btn tb-btn-colab" href="https://colab.research.google.com/github/JasonJiaxiangLi/ISE-5406/blob/gh-pages/lectures/lecture-01/lecture-01.ipynb" target="_blank" rel="noopener" title="Launch an interactive runnable copy in Google Colab"><svg viewBox="0 0 24 24" aria-hidden="true"><polygon points="5 3 19 12 5 21 5 3"/></svg> Open in Colab</a><a class="tb-btn" href="lecture-01.ipynb" download title="Download pre-executed Jupyter notebook"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M4 16v4h16v-4"/></svg> .ipynb</a><a class="tb-btn tb-btn-slides" href="index.html" title="Open interactive 16:9 presentation slides"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2" y="3" width="20" height="14" rx="2"/><path d="M8 21h8m-4-4v4"/></svg> Slides</a>
+      </div>
+    </header>
+    <main class="book-article">
+      <div class="nb-doc-header"><div class="nb-overline">ISE 5406 · Optimization II · Unit 1 · Lecture 1</div><h1>Lecture 1 — Nonlinear Optimization Models &amp; Minimizers</h1><div class="nb-reading-box"><strong>Reading:</strong> <a href="https://arxiv.org/pdf/1405.4980" target="_blank" rel="noopener">Bubeck</a> §1.1, §1.3 (3 pp) &nbsp;·&nbsp; <em>Optional:</em> <a href="https://web.stanford.edu/~boyd/cvxbook/" target="_blank" rel="noopener">Boyd &amp; Vandenberghe</a> §1.1–1.4</div><div class="nb-toolbar-row"><span class="nb-meta-pill">Executed Python outputs &amp; Matplotlib figures embedded below · <a href="../../setup.html">Python &amp; Colab Setup</a></span><button type="button" class="nb-expand-btn" data-expand-all>Expand all proofs &amp; answers</button></div></div>
+<p><strong>Prerequisite:</strong> ISE 5405 (Linear Programming), linear algebra, multivariable calculus, basic Python (no prior ML required).</p>
+<p>This standalone notebook contains every definition, model formulation, proof, concept check, and runnable Python/Matplotlib plot from Lecture 1.</p>
+<hr>
+<h2 id="python-notebook-environment-setup-first-time-quick-start">Python &amp; Notebook Environment Setup (First-Time Quick Start)</h2>
+<p>You can run every ISE 5406 notebook in <strong>two ways</strong>:</p>
+<h3>Option 1 · Zero-Install in Google Colab (Fastest)</h3>
+<p>Click <strong>Open in Colab</strong> at the top of any lecture’s <em>Notes &amp; Code</em> page on the course website. Google Colab comes with <code>numpy</code>, <code>matplotlib</code>, <code>scipy</code>, and <code>torch</code> preinstalled — click <em>File → Save a copy in Drive</em> if you want to keep edits.</p>
+<h3>Option 2 · Local Python Environment (Recommended for Homework &amp; Offline Study)</h3>
+<p><strong>Using <code>venv</code> (macOS / Linux / Windows):</strong></p>
+<div class="nb-fence"><div class="nb-cell-bar"><span class="nb-in-tag">Bash</span><button type="button" class="nb-copy-btn">Copy</button></div><pre class="nb-code-pre"><code>python3 -m venv ise5406-env
+source ise5406-env/bin/activate          <span class="tok-com"># Windows PowerShell: ise5406-env\Scripts\Activate.ps1</span>
+pip install --upgrade pip
+pip install numpy matplotlib scipy jupyterlab
+<span class="tok-com"># Optional (needed starting Unit 3 / HW3 for CPU neural networks):</span>
+pip install torch --index-url https://download.pytorch.org/whl/cpu</code></pre></div>
+<p><strong>Or using Conda / Miniforge:</strong></p>
+<div class="nb-fence"><div class="nb-cell-bar"><span class="nb-in-tag">Bash</span><button type="button" class="nb-copy-btn">Copy</button></div><pre class="nb-code-pre"><code>conda create -n ise5406 python=3.11 numpy matplotlib scipy jupyterlab -y
+conda activate ise5406</code></pre></div>
+<p>Launch with <code>jupyter lab</code> (or open the <code>.ipynb</code> directly in <strong>VS Code</strong> with the <em>Python</em> and <em>Jupyter</em> extensions and select the <code>ise5406-env</code> kernel). See the full <strong>Python &amp; Env Setup</strong> guide in the sidebar for troubleshooting tips.</p>
+<p>Run the verification cell below to confirm your Python environment is ready:</p>
+<div class="nb-cell" id="cell-l01-env-check"><div class="nb-cell-bar"><span class="nb-in-tag">In [1]: &nbsp;Python</span><button type="button" class="nb-copy-btn" aria-label="Copy Python code">Copy</button></div><pre class="nb-code-pre"><code><span class="tok-kw">import</span> sys, numpy <span class="tok-kw">as</span> np, matplotlib
+<span class="tok-bi">print</span>(<span class="tok-str">f&quot;Python {sys.version.split()[0]} | NumPy {np.__version__} | Matplotlib {matplotlib.__version__} — ready for ISE 5406!&quot;</span>)</code></pre><div class="nb-output"><div class="nb-out-label">Out [1]:</div><pre class="nb-stdout">Python 3.10.18 | NumPy 2.2.6 | Matplotlib 3.10.9 — ready for ISE 5406!</pre></div></div>
+<div class="nb-sec-tag">Lecture 1 · Outline</div><h2 id="outline-learning-goals">Outline &amp; Learning Goals</h2><div class="ise-grid-4">
+  <div class="ise-card">
+    <span class="ise-unit-badge">1 · Setup</span>
+    <h3>LP \(\to\) NLP &amp; Standard Form</h3>
+    <p>General problem \(\min_{w\in S} f(w)\), constraints, and course notation.</p>
+  </div>
+  <div class="ise-card tone-teal">
+    <span class="ise-unit-badge">2 · Example 1.1</span>
+    <h3>Linear &amp; Ridge Regression</h3>
+    <p>Convex quadratic MSE, interactive fit, global proof, and \(d\)-feature form.</p>
+  </div>
+  <div class="ise-card tone-orange">
+    <span class="ise-unit-badge">3 · Examples 1.2 &amp; 1.3</span>
+    <h3>SVM, Neural Nets &amp; LLMs</h3>
+    <p>Constrained QP classification (from ISE 5405) and nonconvex deep learning.</p>
+  </div>
+  <div class="ise-card tone-blue">
+    <span class="ise-unit-badge">4 · Optimality</span>
+    <h3>Local vs. Global Minimizers</h3>
+    <p>Formal \(\varepsilon\)-neighborhood definitions, interactive test, and algebraic proofs.</p>
+  </div>
+</div>
+<blockquote><p>Goal: formulate nonlinear &amp; ML models precisely, separate optimal values from minimizers, and prove local vs. global optimality.</p></blockquote>
+<div class="nb-sec-tag">Course Introduction · ISE 5405 to ISE 5406</div><h2 id="from-linear-to-nonlinear-programming"><span class="sec-num">§1</span>From Linear to Nonlinear Programming</h2>
+<div class="split"><div><p><strong>Linear Programming (ISE 5405)</strong></p>
+<p>\[\min_{x \in \mathbb{R}^n}\; c^\top x \quad \text{s.t.}\quad Ax \le b\]</p>
+<ul><li>Affine objective &amp; constraints</li><li>Polyhedral feasible set; optima at vertices</li><li>\(\text{Local min} \implies \text{Global min}\)</li><li>LP duality certifies optimality</li></ul></div>
+<div><p><strong>Nonlinear Programming (ISE 5406)</strong></p>
+<p>\[\min_{w \in S}\; f(w), \quad S = \{w : g_i(w)\le 0,\; h_j(w)=0\}\]</p>
+<ul><li>Nonlinear objective and/or constraints</li><li>Interior or curved-boundary optima</li><li>\(\text{Local min} \not\Rightarrow \text{Global min}\) (nonconvex)</li><li>Iterative solvers; convexity, CQs &amp; KKT certificates</li></ul></div></div>
+<div class="nb-sec-tag">General Theory · Standard Form</div><h2 id="standard-form-course-notation"><span class="sec-num">§2</span>Standard Form &amp; Course Notation</h2><p>\[\min_{w \in S}\; f(w), \qquad S = \bigl\{w \in \mathbb{R}^d : g_i(w) \le 0 \ (i=1,\dots,m),\; h_j(w) = 0 \ (j=1,\dots,p)\bigr\}.\]</p>
+<table><thead><tr><th style="text-align:left">Symbol</th><th style="text-align:left">Meaning</th><th style="text-align:left">Convention</th></tr></thead><tbody><tr><td style="text-align:left">\(w \in \mathbb{R}^d\)</td><td style="text-align:left">Decision / model parameters</td><td style="text-align:left">In ML models, fixed data pairs are written \(\{(x_i, y_i)\}_{i=1}^n\)</td></tr><tr><td style="text-align:left">\(f: \mathbb{R}^d \to \mathbb{R}\)</td><td style="text-align:left">Objective (or training loss)</td><td style="text-align:left">\(\max u(w) \iff -\min(-u(w))\)</td></tr><tr><td style="text-align:left">\(S \subseteq \mathbb{R}^d\)</td><td style="text-align:left">Feasible set</td><td style="text-align:left">Unconstrained if \(S = \mathbb{R}^d\) (\(m = p = 0\)); constrained otherwise</td></tr><tr><td style="text-align:left">\(f^\star,\; \operatorname*{argmin}_{w\in S} f(w)\)</td><td style="text-align:left">Optimal value &amp; solution set</td><td style="text-align:left">\(f^\star = \inf_{w\in S} f(w) \in \mathbb{R}\) (scalar); \(\operatorname*{argmin} \subseteq S\) (set)</td></tr></tbody></table>
+<blockquote><p>A problem is a <strong>nonlinear program (NLP)</strong> whenever \(f\), any \(g_i\), or any \(h_j\) is non-affine in \(w\).</p></blockquote>
+<div class="nb-sec-tag">Example 1.1 · Linear Regression</div><h2 id="fitting-a-line-via-mean-squared-error"><span class="sec-num">§3</span>Fitting a Line via Mean Squared Error</h2><p>Given \(n = 4\) data pairs \((x_i, y_i)\), choose weight \(w \in \mathbb{R}\) for predictor \(\hat{y}(x) = wx\).</p>
+<table><thead><tr><th style="text-align:center">Sample \(i\)</th><th style="text-align:right">Feature \(x_i\)</th><th style="text-align:right">Target \(y_i\)</th><th style="text-align:right">\(\hat{y}_i = 2x_i\)</th><th style="text-align:right">Residual \(e_i = \hat{y}_i - y_i\)</th><th style="text-align:right">\(e_i^2\)</th></tr></thead><tbody><tr><td style="text-align:center">1</td><td style="text-align:right">1</td><td style="text-align:right">1</td><td style="text-align:right">2</td><td style="text-align:right">\(+1\)</td><td style="text-align:right">1</td></tr><tr><td style="text-align:center">2</td><td style="text-align:right">2</td><td style="text-align:right">5</td><td style="text-align:right">4</td><td style="text-align:right">\(-1\)</td><td style="text-align:right">1</td></tr><tr><td style="text-align:center">3</td><td style="text-align:right">3</td><td style="text-align:right">7</td><td style="text-align:right">6</td><td style="text-align:right">\(-1\)</td><td style="text-align:right">1</td></tr><tr><td style="text-align:center">4</td><td style="text-align:right">4</td><td style="text-align:right">7</td><td style="text-align:right">8</td><td style="text-align:right">\(+1\)</td><td style="text-align:right">1</td></tr></tbody></table>
+<p>Signed residuals cancel (\(\sum e_i = 0\)); squaring defines the <strong>mean squared error (MSE)</strong>:</p>
+<p>\[F(w) = \frac{1}{4}\sum_{i=1}^{4}(w x_i - y_i)^2, \qquad F(2) = \frac{1 + 1 + 1 + 1}{4} = 1.\]</p>
+<blockquote><p>Predictor \(\hat{y} = wx\) is linear in \(w\), whereas \(F(w)\) is <strong>quadratic (nonlinear)</strong> in \(w\).</p></blockquote>
+<div class="nb-sec-tag">Example 1.1 · Interactive Exploration</div><h2 id="data-space-meets-parameter-space"><span class="sec-num">§4</span>Data Space Meets Parameter Space</h2><p>Adjust \(w\) (or click a preset) to link \(\hat{y} = wx\) with \(F(w) = \tfrac{15}{2}(w-2)^2 + 1\) and observe \(F'(w) = 0\) at \(w^\star = 2\).</p>
+<div class="nb-cell" id="cell-l01-reg-plot-code"><div class="nb-cell-bar"><span class="nb-in-tag">In [2]: &nbsp;Python</span><button type="button" class="nb-copy-btn" aria-label="Copy Python code">Copy</button></div><pre class="nb-code-pre"><code><span class="tok-kw">import</span> numpy <span class="tok-kw">as</span> np
+<span class="tok-kw">import</span> matplotlib.pyplot <span class="tok-kw">as</span> plt
+
+<span class="tok-com"># Example 1.1: Linked data-space and parameter-space plot (VT palette)</span>
+x = np.array([<span class="tok-num">1.0</span>, <span class="tok-num">2.0</span>, <span class="tok-num">3.0</span>, <span class="tok-num">4.0</span>])
+y = np.array([<span class="tok-num">1.0</span>, <span class="tok-num">5.0</span>, <span class="tok-num">7.0</span>, <span class="tok-num">7.0</span>])
+mse = <span class="tok-kw">lambda</span> w: np.mean((w * x - y) ** <span class="tok-num">2</span>)
+
+w_demo, w_star = <span class="tok-num">1.2</span>, <span class="tok-num">2.0</span>
+w_grid = np.linspace(<span class="tok-num">0.3</span>, <span class="tok-num">3.5</span>, <span class="tok-num">300</span>)
+loss_grid = [mse(w) <span class="tok-kw">for</span> w <span class="tok-kw">in</span> w_grid]
+
+fig, (ax1, ax2) = plt.subplots(<span class="tok-num">1</span>, <span class="tok-num">2</span>, figsize=(<span class="tok-num">10.5</span>, <span class="tok-num">4.0</span>), dpi=<span class="tok-num">130</span>)
+
+<span class="tok-com"># Data space</span>
+x_line = np.linspace(<span class="tok-num">0</span>, <span class="tok-num">4.5</span>, <span class="tok-num">100</span>)
+ax1.plot(x_line, w_star * x_line, color=<span class="tok-str">&quot;#861f41&quot;</span>, lw=<span class="tok-num">2.4</span>, label=<span class="tok-str">r&quot;Optimal $\hat{y} = 2x$&quot;</span>)
+ax1.plot(x_line, w_demo * x_line, color=<span class="tok-str">&quot;#e87722&quot;</span>, lw=<span class="tok-num">2.0</span>, ls=<span class="tok-str">&quot;--&quot;</span>, label=<span class="tok-str">rf&quot;Trial $\hat{{y}} = {w_demo}x$&quot;</span>)
+<span class="tok-kw">for</span> xi, yi <span class="tok-kw">in</span> <span class="tok-bi">zip</span>(x, y):
+    ax1.plot([xi, xi], [yi, w_star * xi], color=<span class="tok-str">&quot;#096c70&quot;</span>, lw=<span class="tok-num">1.6</span>, ls=<span class="tok-str">&quot;:&quot;</span>)
+ax1.scatter(x, y, s=<span class="tok-num">65</span>, color=<span class="tok-str">&quot;#096c70&quot;</span>, zorder=<span class="tok-num">5</span>, label=<span class="tok-str">r&quot;Data $(x_i, y_i)$&quot;</span>)
+ax1.set_title(<span class="tok-str">&quot;Data Space: Predictions &amp; Residuals&quot;</span>, fontweight=<span class="tok-str">&quot;bold&quot;</span>)
+ax1.set_xlabel(<span class="tok-str">r&quot;Feature $x$&quot;</span>); ax1.set_ylabel(<span class="tok-str">r&quot;Target $y$&quot;</span>)
+ax1.grid(alpha=<span class="tok-num">0.25</span>); ax1.legend(frameon=<span class="tok-kw">False</span>, fontsize=<span class="tok-num">9</span>)
+
+<span class="tok-com"># Parameter space</span>
+ax2.plot(w_grid, loss_grid, color=<span class="tok-str">&quot;#861f41&quot;</span>, lw=<span class="tok-num">2.5</span>, label=<span class="tok-str">r&quot;$F(w) = \frac{15}{2}(w-2)^2 + 1$&quot;</span>)
+ax2.fill_between(w_grid, <span class="tok-num">0</span>, loss_grid, color=<span class="tok-str">&quot;#861f41&quot;</span>, alpha=<span class="tok-num">0.08</span>)
+ax2.scatter([w_star], [mse(w_star)], s=<span class="tok-num">70</span>, color=<span class="tok-str">&quot;#096c70&quot;</span>, zorder=<span class="tok-num">5</span>, label=<span class="tok-str">r&quot;Global min $(2, 1)$&quot;</span>)
+ax2.scatter([w_demo], [mse(w_demo)], s=<span class="tok-num">70</span>, color=<span class="tok-str">&quot;#e87722&quot;</span>, zorder=<span class="tok-num">5</span>, label=<span class="tok-str">rf&quot;Trial $({w_demo}, {mse(w_demo):.2f})$&quot;</span>)
+ax2.set_title(<span class="tok-str">&quot;Parameter Space: Convex Quadratic MSE&quot;</span>, fontweight=<span class="tok-str">&quot;bold&quot;</span>)
+ax2.set_xlabel(<span class="tok-str">r&quot;Weight $w$&quot;</span>); ax2.set_ylabel(<span class="tok-str">r&quot;MSE $F(w)$&quot;</span>)
+ax2.set_ylim(<span class="tok-num">0</span>, <span class="tok-num">26</span>); ax2.grid(alpha=<span class="tok-num">0.25</span>); ax2.legend(frameon=<span class="tok-kw">False</span>, fontsize=<span class="tok-num">9</span>)
+
+plt.tight_layout()
+plt.show()</code></pre><div class="nb-output"><div class="nb-out-label">Out [2]:</div><figure class="nb-figure"><img src="figs/l01-reg-plot-code-0.png" loading="lazy" alt="Matplotlib figure generated by Lecture 1 cell l01-reg-plot-code"></figure></div></div>
+<div class="nb-sec-tag">Example 1.1 · Global Optimality Certificate</div><h2 id="proving-w-2-minimizes-f-w-over-all"><span class="sec-num">§5</span>Proving w* = 2 Minimizes F(w) Over All ℝ</h2><p>Expand \(4F(w)\) for \((1,1), (2,5), (3,7), (4,7)\):</p>
+<p>\[\begin{aligned}
+4F(w) &amp;= (w - 1)^2 + (2w - 5)^2 + (3w - 7)^2 + (4w - 7)^2 \\
+      &amp;= (1 + 4 + 9 + 16)w^2 - (2 + 20 + 42 + 56)w + (1 + 25 + 49 + 49) \\
+      &amp;= 30w^2 - 120w + 124 = 30(w - 2)^2 + 4.
+\end{aligned}\]</p>
+<p>Dividing by \(4\) gives \(F(w) = \tfrac{15}{2}(w - 2)^2 + 1\).</p>
+<blockquote><p>What does this identity prove about \(\min F\) and \(\operatorname*{argmin} F\)?</p></blockquote>
+<details class="nb-dropdown"><summary>Show worked derivation / answer</summary><div class="nb-dropdown-body"><p>For all \(w \in \mathbb{R}\), \((w - 2)^2 \ge 0\) with equality iff \(w = 2\), so \(F(w) \ge 1\) everywhere:</p>
+<p>\[\min_{w \in \mathbb{R}} F(w) = 1, \qquad \operatorname*{argmin}_{w \in \mathbb{R}} F(w) = \{2\}.\]</p></div></details>
+<div class="nb-sec-tag">Example 1.1 · General ML Formulation</div><h2 id="scaling-to-d-features-least-squares-ridge"><span class="sec-num">§6</span>Scaling to d Features: Least Squares &amp; Ridge</h2><p>Stack feature rows \(x_i^\top \in \mathbb{R}^{1\times d}\) into \(X \in \mathbb{R}^{n\times d}\) and targets into \(y \in \mathbb{R}^n\):</p>
+<div class="ise-grid-2">
+  <div class="ise-card">
+    <h3>Least Squares</h3>
+    \[\min_{w \in \mathbb{R}^d}\; \frac{1}{2n}\|Xw - y\|_2^2\]
+    <p>Convex quadratic; normal equations \(X^\top X w = X^\top y\).</p>
+  </div>
+  <div class="ise-card tone-teal">
+    <h3>Ridge Regression (\(\lambda &gt; 0\))</h3>
+    \[\min_{w \in \mathbb{R}^d}\; \frac{1}{2n}\|Xw - y\|_2^2 + \frac{\lambda}{2}\|w\|_2^2\]
+    <p>Strictly convex; unique solution \((X^\top X + n\lambda I)w^\star = X^\top y\).</p>
+  </div>
+</div>
+<blockquote><p>Direct matrix inversion costs \(O(d^3)\)—prohibitive for large \(d\) \(\implies\) iterative solvers such as GD, CG, and SGD (Units 2–3).</p></blockquote>
+<p><em>Self-study note:</em> To include an intercept (bias) term \(b\), write \(\hat{y}_i = w^\top x_i + b\) or append a column of \(1\)s to \(X\) (\(\tilde{x}_i = [x_i^\top, 1]^\top\)). When columns of \(X\) are linearly dependent, \(X^\top X\) is singular and least squares has infinitely many minimizers—analyzed via Hessian tests in Lecture 5. Adding \(\frac{\lambda}{2}\|w\|_2^2\) (\(\lambda &gt; 0\)) makes the Hessian positive definite, restoring uniqueness.</p>
+<h2 id="quiz-1-decisions-optimal-values-nonlinearity" class="nb-quiz-heading">Quiz 1: Decisions, Optimal Values &amp; Nonlinearity</h2><div class="nb-quiz-card"><p>For \(F(w) = \tfrac{15}{2}(w-2)^2 + 1\) over \(w \in \mathbb{R}\), which statement is correct?</p><ul class="nb-quiz-choices"><li><strong>A.</strong> Linear program (since \(\hat{y} = wx\) is linear); \(\min F = 2\).</li><li><strong>B.</strong> Convex quadratic NLP; \(w^\star = 2\) (\(\operatorname*{argmin}\)) and \(F(w^\star) = 1\) (\(\min\)).</li><li><strong>C.</strong> The optimizer adjusts \((x_i, y_i)\) until the signed error sum equals \(0\).</li></ul><details class="nb-dropdown"><summary>Check answer &amp; explanation</summary><div class="nb-dropdown-body"><p><strong>Answer B.</strong> Squaring residuals produces a quadratic objective in \(w\). The unique minimizer is \(w^\star = 2\) and the optimal value is \(F(2) = 1\).</p><p>A linear predictor still creates a quadratic (nonlinear) MSE objective, and \(2\) is the minimizer \(w^\star\), not the minimum value. The data pairs \((x_i, y_i)\) are fixed inputs; only \(w\) is optimized, and \(\sum e_i = 0\) does not imply zero MSE.</p></div></details></div>
+<div class="nb-sec-tag">Example 1.2 · Hard-Margin SVM</div><h2 id="linear-constraints-ise-5405-quadratic-objective"><span class="sec-num">§7</span>Linear Constraints (ISE 5405) + Quadratic Objective</h2><p>Given linearly separable data \(\{(x_i, y_i)\}_{i=1}^n\) (\(y_i \in \{-1, +1\}\)), find a maximum-margin separator \(w^\top x + b = 0\).</p>
+<div class="ise-grid-2">
+  <div class="ise-card">
+    <h3>1 · Linear Margin Constraints</h3>
+    <p>Normalize \((w, b)\) so margin boundaries satisfy \(w^\top x + b = \pm 1\):</p>
+    \[y_i(w^\top x_i + b) \ge 1, \qquad i = 1, \dots, n.\]
+  </div>
+  <div class="ise-card tone-teal">
+    <h3>2 · Quadratic Objective</h3>
+    <p>Distance between \(w^\top x + b = \pm 1\) is \(\dfrac{2}{\|w\|_2}\). Maximizing it gives:</p>
+    \[\min_{w \in \mathbb{R}^d,\; b \in \mathbb{R}}\; \tfrac{1}{2}\|w\|_2^2 \quad \text{s.t.}\quad y_i(w^\top x_i + b) \ge 1.\]
+  </div>
+</div>
+<blockquote><p>Polyhedral constraints (ISE 5405) + convex quadratic objective = <strong>convex QP</strong>; closest points (<strong>support vectors</strong>) carry nonzero KKT multipliers (Unit 4).</p></blockquote>
+<p><em>Self-study note (why the &quot;1&quot; in \(y_i(w^\top x_i + b) \ge 1\)):</em> Scaling \((w, b)\) by any \(\alpha &gt; 0\) leaves the hyperplane \(\{x : w^\top x + b = 0\}\) unchanged. Fixing the minimum functional margin \(\min_i y_i(w^\top x_i + b)\) to \(1\) removes this scale ambiguity and makes the geometric distance between the two parallel margin hyperplanes \(w^\top x + b = +1\) and \(w^\top x + b = -1\) equal to \(\frac{2}{\|w\|_2}\).</p>
+<div class="nb-sec-tag">Example 1.2 · Interactive Geometry</div><h2 id="maximizing-the-margin-shrinks-w"><span class="sec-num">§8</span>Maximizing the Margin Shrinks ‖w‖₂</h2><ul><li>\(y = +1\): \((2,3), (3,2), (3,3), (3.6,3.2)\)</li><li>\(y = -1\): \((0,1), (1,0), (0,0), (0.3,0.2)\)</li></ul>
+<p>At \(\theta^\star = 45^\circ\), the unique optimum is</p>
+<p>\[w^\star = (\tfrac{1}{2}, \tfrac{1}{2}), \quad b^\star = -\tfrac{3}{2},\]</p>
+<p>\[\text{margin} = \frac{2}{\|w^\star\|_2} = 2\sqrt{2} \approx 2.83.\]</p>
+<blockquote><p>Which 4 points satisfy \(y_i(w^{\star\top} x_i + b^\star) = 1\)?</p></blockquote>
+<div class="nb-cell" id="cell-l01-svm-plot-code"><div class="nb-cell-bar"><span class="nb-in-tag">In [3]: &nbsp;Python</span><button type="button" class="nb-copy-btn" aria-label="Copy Python code">Copy</button></div><pre class="nb-code-pre"><code><span class="tok-com"># Example 1.2: Hard-Margin SVM geometry and support vector verification</span>
+pos = np.array([[<span class="tok-num">2.0</span>, <span class="tok-num">3.0</span>], [<span class="tok-num">3.0</span>, <span class="tok-num">2.0</span>], [<span class="tok-num">3.0</span>, <span class="tok-num">3.0</span>], [<span class="tok-num">3.6</span>, <span class="tok-num">3.2</span>]])
+neg = np.array([[<span class="tok-num">0.0</span>, <span class="tok-num">1.0</span>], [<span class="tok-num">1.0</span>, <span class="tok-num">0.0</span>], [<span class="tok-num">0.0</span>, <span class="tok-num">0.0</span>], [<span class="tok-num">0.3</span>, <span class="tok-num">0.2</span>]])
+w_svm, b_svm = np.array([<span class="tok-num">0.5</span>, <span class="tok-num">0.5</span>]), -<span class="tok-num">1.5</span>
+
+<span class="tok-bi">print</span>(<span class="tok-str">&quot;Positive margins y*(w^T x + b):&quot;</span>, pos @ w_svm + b_svm)
+<span class="tok-bi">print</span>(<span class="tok-str">&quot;Negative margins y*(w^T x + b):&quot;</span>, -(neg @ w_svm + b_svm))
+<span class="tok-bi">print</span>(<span class="tok-str">f&quot;Optimal 0.5*||w||^2 = {0.5 * np.dot(w_svm, w_svm):.4f}, margin = {2 / np.linalg.norm(w_svm):.4f}&quot;</span>)
+
+fig, ax = plt.subplots(figsize=(<span class="tok-num">5.6</span>, <span class="tok-num">4.6</span>), dpi=<span class="tok-num">130</span>)
+xx = np.linspace(-<span class="tok-num">0.5</span>, <span class="tok-num">4.2</span>, <span class="tok-num">100</span>)
+ax.fill_between(xx, <span class="tok-num">1</span> - xx, <span class="tok-num">5</span> - xx, color=<span class="tok-str">&quot;#096c70&quot;</span>, alpha=<span class="tok-num">0.10</span>, label=<span class="tok-str">&quot;Max-margin slab&quot;</span>)
+ax.plot(xx, <span class="tok-num">3</span> - xx, color=<span class="tok-str">&quot;#861f41&quot;</span>, lw=<span class="tok-num">2.5</span>, label=<span class="tok-str">r&quot;Boundary $x_1 + x_2 = 3$&quot;</span>)
+ax.plot(xx, <span class="tok-num">5</span> - xx, color=<span class="tok-str">&quot;#096c70&quot;</span>, lw=<span class="tok-num">1.5</span>, ls=<span class="tok-str">&quot;--&quot;</span>)
+ax.plot(xx, <span class="tok-num">1</span> - xx, color=<span class="tok-str">&quot;#b8500b&quot;</span>, lw=<span class="tok-num">1.5</span>, ls=<span class="tok-str">&quot;--&quot;</span>)
+ax.scatter(pos[:, <span class="tok-num">0</span>], pos[:, <span class="tok-num">1</span>], s=<span class="tok-num">75</span>, color=<span class="tok-str">&quot;#096c70&quot;</span>, label=<span class="tok-str">r&quot;$y=+1$&quot;</span>, zorder=<span class="tok-num">5</span>)
+ax.scatter(neg[:, <span class="tok-num">0</span>], neg[:, <span class="tok-num">1</span>], s=<span class="tok-num">75</span>, marker=<span class="tok-str">&quot;D&quot;</span>, color=<span class="tok-str">&quot;#e87722&quot;</span>, label=<span class="tok-str">r&quot;$y=-1$&quot;</span>, zorder=<span class="tok-num">5</span>)
+sv = np.array([[<span class="tok-num">2</span>, <span class="tok-num">3</span>], [<span class="tok-num">3</span>, <span class="tok-num">2</span>], [<span class="tok-num">0</span>, <span class="tok-num">1</span>], [<span class="tok-num">1</span>, <span class="tok-num">0</span>]])
+ax.scatter(sv[:, <span class="tok-num">0</span>], sv[:, <span class="tok-num">1</span>], s=<span class="tok-num">210</span>, facecolors=<span class="tok-str">&quot;none&quot;</span>, edgecolors=<span class="tok-str">&quot;#182428&quot;</span>, lw=<span class="tok-num">1.5</span>, ls=<span class="tok-str">&quot;--&quot;</span>, label=<span class="tok-str">&quot;Support vectors&quot;</span>)
+ax.set_xlim(-<span class="tok-num">0.5</span>, <span class="tok-num">4.2</span>); ax.set_ylim(-<span class="tok-num">0.5</span>, <span class="tok-num">3.8</span>); ax.set_aspect(<span class="tok-str">&quot;equal&quot;</span>)
+ax.set_xlabel(<span class="tok-str">r&quot;$x_1$&quot;</span>); ax.set_ylabel(<span class="tok-str">r&quot;$x_2$&quot;</span>)
+ax.set_title(<span class="tok-str">&quot;Hard-Margin SVM Optimal Separator&quot;</span>, fontweight=<span class="tok-str">&quot;bold&quot;</span>)
+ax.grid(alpha=<span class="tok-num">0.25</span>); ax.legend(frameon=<span class="tok-kw">False</span>, fontsize=<span class="tok-num">8.5</span>, loc=<span class="tok-str">&quot;upper left&quot;</span>)
+plt.tight_layout()
+plt.show()</code></pre><div class="nb-output"><div class="nb-out-label">Out [3]:</div><pre class="nb-stdout">Positive margins y*(w^T x + b): [1.  1.  1.5 1.9]
+Negative margins y*(w^T x + b): [1.   1.   1.5  1.25]
+Optimal 0.5*||w||^2 = 0.2500, margin = 2.8284</pre><figure class="nb-figure"><img src="figs/l01-svm-plot-code-0.png" loading="lazy" alt="Matplotlib figure generated by Lecture 1 cell l01-svm-plot-code"></figure></div></div>
+<div class="nb-sec-tag">Example 1.3 · Deep Learning &amp; LLMs</div><h2 id="nonconvex-empirical-risk-minimization-at-scale"><span class="sec-num">§9</span>Nonconvex Empirical Risk Minimization at Scale</h2><p>\[\min_{\theta \in \mathbb{R}^d}\; F(\theta) = \frac{1}{n}\sum_{i=1}^{n} \ell\bigl(g_\theta(x_i),\, y_i\bigr).\]</p>
+<div class="ise-grid-2">
+  <div class="ise-card">
+    <h3>2-Layer Neural Network</h3>
+    \[g_\theta(x) = W_2\,\sigma(W_1 x + b_1) + b_2\]
+    <ul>
+      <li>Parameters \(\theta = (W_1, b_1, W_2, b_2)\)</li>
+      <li>Nonlinear \(\sigma\) (ReLU, \(\tanh\)) \(\implies\) <strong>nonconvex</strong> \(F(\theta)\)</li>
+      <li>Multiple local minima &amp; saddle points</li>
+    </ul>
+  </div>
+  <div class="ise-card tone-orange">
+    <h3>LLM Pretraining (Next-Token CE)</h3>
+    \[\min_{\theta}\; \frac{1}{T}\sum_{t=1}^{T} -\log P_\theta(s_{t+1} \mid s_{\le t})\]
+    <ul>
+      <li>\(P_\theta(\cdot\mid s_{\le t})\): predicted next-token distribution</li>
+      <li>Huge \(d, T \implies\) mini-batch SGD, momentum &amp; AdamW (Unit 3)</li>
+    </ul>
+  </div>
+</div>
+<blockquote><p>Core course questions: Existence? Local vs. global? Convergence speed? Constraints &amp; KKT certificates?</p></blockquote>
+<h2 id="quiz-2-classifying-ml-optimization-models" class="nb-quiz-heading">Quiz 2: Classifying ML Optimization Models</h2><div class="nb-quiz-card"><p>Which classification is mathematically accurate for our three models?</p><ul class="nb-quiz-choices"><li><strong>A.</strong> Linear regression: LP;  Hard-margin SVM: nonconvex NLP;  2-layer NN: convex QP.</li><li><strong>B.</strong> Linear regression: convex quadratic NLP;  Hard-margin SVM: convex QP;  2-layer NN: nonconvex NLP.</li><li><strong>C.</strong> All three are LPs because each multiplies weights by input features.</li></ul><details class="nb-dropdown"><summary>Check answer &amp; explanation</summary><div class="nb-dropdown-body"><p><strong>Answer B.</strong> MSE regression is a convex quadratic NLP; hard-margin SVM minimizes \(\tfrac{1}{2}\|w\|_2^2\) over linear inequalities (convex QP); nonlinear activations make neural network loss nonconvex.</p><p>MSE is quadratic (\(w^2\)), not linear; hard-margin SVM has a convex quadratic objective and linear constraints (a convex QP). Classification depends on how the objective and constraints depend on the decision parameters, not whether inner products appear inside the model.</p></div></details></div>
+<div class="nb-sec-tag">General Theory · Optimality Definitions</div><h2 id="global-local-and-strict-local-minimizers"><span class="sec-num">§10</span>Global, Local, and Strict Local Minimizers</h2><p>Open \(\varepsilon\)-neighborhood (\(\varepsilon &gt; 0\)): \(\;\mathcal{N}_\varepsilon(w^\star) = \{w \in \mathbb{R}^d : \|w - w^\star\|_2 &lt; \varepsilon\}\). Let \(w^\star \in S\).</p>
+<div class="ise-grid-3">
+  <div class="ise-card tone-teal">
+    <h3>Global Minimizer</h3>
+    \[f(w^\star) \le f(w) \quad \forall\, w \in S\]
+    <p><em>Strict:</em> \(f(w^\star) &lt; f(w)\) for all \(w \in S \setminus \{w^\star\}\).</p>
+  </div>
+  <div class="ise-card">
+    <h3>Local Minimizer</h3>
+    \[\exists\, \varepsilon &gt; 0 : f(w^\star) \le f(w)\]
+    <p>\(\forall\, w \in S \cap \mathcal{N}_\varepsilon(w^\star)\).</p>
+  </div>
+  <div class="ise-card tone-orange">
+    <h3>Strict Local Minimizer</h3>
+    \[\exists\, \varepsilon &gt; 0 : f(w^\star) &lt; f(w)\]
+    <p>\(\forall\, w \in S \cap \mathcal{N}_\varepsilon(w^\star),\; w \ne w^\star\).</p>
+  </div>
+</div>
+<blockquote><p>\(\text{Global} \implies \text{Local}\), but the converse fails in general. Also \(\inf \ne \min\): \(\inf_{w\in\mathbb{R}} \log(1 + e^{-w}) = 0\) is never attained at any finite \(w\) (Lecture 2).</p></blockquote>
+<div class="nb-sec-tag">General Theory · Interactive Test</div><h2 id="testing-local-vs-global-optimality"><span class="sec-num">§11</span>Testing Local vs. Global Optimality</h2><p>Explore \(f(w) = \tfrac{1}{4}w^4 - \tfrac{1}{3}w^3 - w^2 + 3\) on \(S = \mathbb{R}\) by varying \(w_0\) and \(\varepsilon\) to compare \(\mathcal{N}_\varepsilon(w_0)\) against all of \(\mathbb{R}\).</p>
+<div class="nb-cell" id="cell-l01-nonconvex-plot-code"><div class="nb-cell-bar"><span class="nb-in-tag">In [4]: &nbsp;Python</span><button type="button" class="nb-copy-btn" aria-label="Copy Python code">Copy</button></div><pre class="nb-code-pre"><code><span class="tok-com"># Smooth nonconvex double-well f(w) = (1/4)w^4 - (1/3)w^3 - w^2 + 3</span>
+f_poly = <span class="tok-kw">lambda</span> w: <span class="tok-num">0.25</span> * w**<span class="tok-num">4</span> - (<span class="tok-num">1.0</span> / <span class="tok-num">3.0</span>) * w**<span class="tok-num">3</span> - w**<span class="tok-num">2</span> + <span class="tok-num">3.0</span>
+w_vals = np.linspace(-<span class="tok-num">2.2</span>, <span class="tok-num">2.9</span>, <span class="tok-num">400</span>)
+
+fig, ax = plt.subplots(figsize=(<span class="tok-num">7.2</span>, <span class="tok-num">4.0</span>), dpi=<span class="tok-num">130</span>)
+ax.axvspan(-<span class="tok-num">2.0</span>, <span class="tok-num">0.0</span>, color=<span class="tok-str">&quot;#096c70&quot;</span>, alpha=<span class="tok-num">0.11</span>, label=<span class="tok-str">r&quot;$\mathcal{N}_1(-1) = (-2, 0)$&quot;</span>)
+ax.plot(w_vals, f_poly(w_vals), color=<span class="tok-str">&quot;#861f41&quot;</span>, lw=<span class="tok-num">2.6</span>, label=<span class="tok-str">r&quot;$f(w) = \frac{1}{4}w^4 - \frac{1}{3}w^3 - w^2 + 3$&quot;</span>)
+ax.scatter([-<span class="tok-num">1.0</span>], [f_poly(-<span class="tok-num">1.0</span>)], s=<span class="tok-num">75</span>, color=<span class="tok-str">&quot;#1f5a8a&quot;</span>, zorder=<span class="tok-num">5</span>, label=<span class="tok-str">r&quot;Strict local min $(-1,\; 31/12)$&quot;</span>)
+ax.scatter([<span class="tok-num">0.0</span>], [f_poly(<span class="tok-num">0.0</span>)], s=<span class="tok-num">65</span>, color=<span class="tok-str">&quot;#e87722&quot;</span>, zorder=<span class="tok-num">5</span>, label=<span class="tok-str">r&quot;Local max $(0,\; 3)$&quot;</span>)
+ax.scatter([<span class="tok-num">2.0</span>], [f_poly(<span class="tok-num">2.0</span>)], s=<span class="tok-num">80</span>, color=<span class="tok-str">&quot;#096c70&quot;</span>, zorder=<span class="tok-num">5</span>, label=<span class="tok-str">r&quot;Global min $(2,\; 1/3)$&quot;</span>)
+ax.set_title(<span class="tok-str">&quot;Local vs. Global Minimizers on a Smooth Nonconvex Curve&quot;</span>, fontweight=<span class="tok-str">&quot;bold&quot;</span>)
+ax.set_xlabel(<span class="tok-str">r&quot;$w$&quot;</span>); ax.set_ylabel(<span class="tok-str">r&quot;$f(w)$&quot;</span>)
+ax.set_ylim(-<span class="tok-num">0.1</span>, <span class="tok-num">5.2</span>); ax.grid(alpha=<span class="tok-num">0.25</span>); ax.legend(frameon=<span class="tok-kw">False</span>, fontsize=<span class="tok-num">9</span>)
+plt.tight_layout()
+plt.show()</code></pre><div class="nb-output"><div class="nb-out-label">Out [4]:</div><figure class="nb-figure"><img src="figs/l01-nonconvex-plot-code-0.png" loading="lazy" alt="Matplotlib figure generated by Lecture 1 cell l01-nonconvex-plot-code"></figure></div></div>
+<div class="nb-sec-tag">General Theory · Worked Proof I</div><h2 id="proving-w-1-is-a-strict-local-minimizer"><span class="sec-num">§12</span>Proving w = −1 Is a Strict Local Minimizer</h2><p>Let \(f(w) = \tfrac{1}{4}w^4 - \tfrac{1}{3}w^3 - w^2 + 3\) on \(S = \mathbb{R}\). Then \(f'(w) = w(w+1)(w-2) = 0\) at \(w \in \{-1, 0, 2\}\).</p>
+<p>At \(w^\star = -1\), \(f(-1) = \tfrac{31}{12}\), and exact factorization gives:</p>
+<p>\[12\bigl(f(w) - f(-1)\bigr) = 3w^4 - 4w^3 - 12w^2 + 5 = (w + 1)^2\,(3w^2 - 10w + 5).\]</p>
+<blockquote><p>Why is \(12(f(w) - f(-1)) &gt; 0\) for every \(w \in \mathcal{N}_1(-1) \setminus \{-1\} = (-2, 0) \setminus \{-1\}\)?</p></blockquote>
+<details class="nb-dropdown"><summary>Show worked derivation / answer</summary><div class="nb-dropdown-body"><p>For \(w \in (-2, 0) \setminus \{-1\}\): \((w+1)^2 &gt; 0\) and \(-10w &gt; 0 \implies 3w^2 - 10w + 5 &gt; 5 &gt; 0\).</p>
+<p>Therefore \(f(w) &gt; f(-1) = \tfrac{31}{12}\) on \((-2, 0) \setminus \{-1\}\) \(\implies\) <strong>\(w = -1\) is a strict local minimizer</strong> (certified by \(\varepsilon = 1\)).</p></div></details>
+<div class="nb-sec-tag">General Theory · Worked Proof II</div><h2 id="proving-w-2-is-the-unique-global-minimizer"><span class="sec-num">§13</span>Proving w = 2 Is the Unique Global Minimizer</h2><p>Since \(f(2) = \tfrac{1}{3} &lt; \tfrac{31}{12} = f(-1)\), the point \(w = -1\) is not globally optimal on \(\mathbb{R}\).</p>
+<p>Factoring around \(w = 2\) gives:</p>
+<p>\[12\bigl(f(w) - f(2)\bigr) = 3w^4 - 4w^3 - 12w^2 + 32 = (w - 2)^2\,(3w^2 + 8w + 8).\]</p>
+<blockquote><p>Why is \(3w^2 + 8w + 8 &gt; 0\) for every \(w \in \mathbb{R}\)?</p></blockquote>
+<details class="nb-dropdown"><summary>Show worked derivation / answer</summary><div class="nb-dropdown-body"><p>Completing the square: \(3w^2 + 8w + 8 = 3\bigl(w + \tfrac{4}{3}\bigr)^2 + \tfrac{8}{3} &gt; 0\;\forall w\in\mathbb{R}\).</p>
+<p>Hence \(f(w) \ge f(2) = \tfrac{1}{3}\) for all \(w\in\mathbb{R}\), with equality iff \(w = 2\) \(\implies\) <strong>\(w = 2\) is the unique global minimizer</strong>. <em>(Constrained domain remark: on \(S = [-2, 0]\), \(w = -1\) becomes the unique global minimizer.)</em></p></div></details>
+<h2 id="quiz-3-existential-radius-in-local-optimality" class="nb-quiz-heading">Quiz 3: Existential Radius in Local Optimality</h2><div class="nb-quiz-card"><p>For \(f(w) = \tfrac{1}{4}w^4 - \tfrac{1}{3}w^3 - w^2 + 3\) on \(\mathbb{R}\), testing \(\varepsilon = 3.2\) around \(w_0 = -1\) reveals \(f(2) &lt; f(-1)\) inside \(\mathcal{N}_{3.2}(-1)\). What does this prove?</p><ul class="nb-quiz-choices"><li><strong>A.</strong> \(w_0 = -1\) is neither a local nor a global minimizer.</li><li><strong>B.</strong> \(w_0 = -1\) is not globally optimal, but remains a strict local minimizer (since \(\exists\,\varepsilon &gt; 0\), e.g. \(\varepsilon = 1\), works).</li><li><strong>C.</strong> \(w_0 = -1\) is a local maximizer.</li></ul><details class="nb-dropdown"><summary>Check answer &amp; explanation</summary><div class="nb-dropdown-body"><p><strong>Answer B.</strong> Local optimality only requires <em>some</em> \(\varepsilon &gt; 0\) (\(\varepsilon = 1\) certifies \(w_0 = -1\)). Finding \(f(2) &lt; f(-1)\) at distance \(3 &lt; 3.2\) only disproves global optimality.</p><p>One large radius (\(\varepsilon = 3.2\)) failing does not violate \(\exists\,\varepsilon &gt; 0\); check smaller positive radii. On \((-2, 0)\), all distinct neighbors have strictly <em>higher</em> objective values than \(f(-1)\).</p></div></details></div>
+<div class="nb-sec-tag">Lecture 1 · Summary &amp; Next Meeting</div><h2 id="key-takeaways-readings-preview-of-lecture-2">Key Takeaways, Readings &amp; Preview of Lecture 2</h2><div class="ise-grid-2">
+  <div class="ise-card">
+    <h3>Takeaways</h3>
+    <ul>
+      <li>Standard NLP \(\min_{w\in S} f(w)\): distinguish data \((x_i,y_i)\) from decision \(w\), and \(\min\) from \(\operatorname*{argmin}\).</li>
+      <li>ML models: Regression (convex quadratic), Hard-Margin SVM (convex QP), NN &amp; LLMs (nonconvex ERM).</li>
+      <li>Nonconvexity separates strict local minima (\(w=-1\)) from global minima (\(w=2\)).</li>
+    </ul>
+  </div>
+  <div class="ise-card tone-teal">
+    <h3>Suggested Readings</h3>
+    <ul>
+      <li><strong>Primary (3 pp):</strong> <a href="https://arxiv.org/pdf/1405.4980" target="_blank" rel="noopener">Bubeck</a>, §1.1 &amp; §1.3 (ML formulations &amp; why convexity)</li>
+      <li><em>Optional:</em> <a href="https://web.stanford.edu/~boyd/cvxbook/" target="_blank" rel="noopener">Boyd &amp; Vandenberghe</a>, §1.1–1.4 (broad optimization overview)</li>
+      <li><em>Next meeting (Lecture 2):</em> Convex sets, compactness &amp; the Weierstrass theorem.</li>
+    </ul>
+  </div>
+</div>
+<blockquote><p>Self-study check (previewing Lecture 2 — Attainment): compare \(\min_{w\in[0,2]}(w-2)^2+1\), \(\min_{w\in[0,2)}(w-2)^2+1\), and \(\min_{w\in\mathbb{R}}\log(1+e^{-w})\). Which ones attain their infimum?</p></blockquote>
+<details class="nb-dropdown"><summary>Show worked derivation / answer</summary><div class="nb-dropdown-body"><p>Only \([0, 2]\) attains its minimum (\(1\) at \(w^\star = 2\)). On \([0, 2)\), the infimum \(1\) is unattained (\(w_k = 2 - 1/k \to 2 \notin [0, 2)\)). For \(\log(1+e^{-w})\), \(\inf = 0\) is unattained for all finite \(w\). Next meeting (Lecture 2): convex sets, compactness &amp; the Weierstrass theorem.</p></div></details>
+<div class="nb-cell" id="cell-l01-nb-practice-code"><div class="nb-cell-bar"><span class="nb-in-tag">In [5]: &nbsp;Python</span><button type="button" class="nb-copy-btn" aria-label="Copy Python code">Copy</button></div><pre class="nb-code-pre"><code><span class="tok-com"># Preview of Lectures 2 &amp; 4: nonattainment on separable logistic loss vs. L2 regularization</span>
+w = np.linspace(-<span class="tok-num">3</span>, <span class="tok-num">8</span>, <span class="tok-num">300</span>)
+L = np.log1p(np.exp(-w))
+L_reg = L + <span class="tok-num">0.05</span> * w**<span class="tok-num">2</span>
+
+fig, ax = plt.subplots(figsize=(<span class="tok-num">6.8</span>, <span class="tok-num">3.6</span>), dpi=<span class="tok-num">130</span>)
+ax.plot(w, L, color=<span class="tok-str">&quot;#861f41&quot;</span>, lw=<span class="tok-num">2.4</span>, label=<span class="tok-str">r&quot;$\log(1+e^{-w})$ (inf = 0, unattained)&quot;</span>)
+ax.plot(w, L_reg, color=<span class="tok-str">&quot;#096c70&quot;</span>, lw=<span class="tok-num">2.4</span>, ls=<span class="tok-str">&quot;--&quot;</span>, label=<span class="tok-str">r&quot;$\log(1+e^{-w}) + 0.05w^2$ (attained!)&quot;</span>)
+idx = np.argmin(L_reg)
+ax.scatter([w[idx]], [L_reg[idx]], color=<span class="tok-str">&quot;#e87722&quot;</span>, s=<span class="tok-num">70</span>, zorder=<span class="tok-num">5</span>, label=<span class="tok-str">rf&quot;$w^\star \approx {w[idx]:.2f}$&quot;</span>)
+ax.axhline(<span class="tok-num">0</span>, color=<span class="tok-str">&quot;#64748b&quot;</span>, lw=<span class="tok-num">1</span>, ls=<span class="tok-str">&quot;:&quot;</span>)
+ax.set_title(<span class="tok-str">&quot;Preview of Lectures 2 &amp; 4: Attainment vs. Nonattainment&quot;</span>, fontweight=<span class="tok-str">&quot;bold&quot;</span>)
+ax.set_xlabel(<span class="tok-str">r&quot;$w$&quot;</span>); ax.set_ylabel(<span class="tok-str">&quot;Loss&quot;</span>)
+ax.grid(alpha=<span class="tok-num">0.25</span>); ax.legend(frameon=<span class="tok-kw">False</span>, fontsize=<span class="tok-num">9</span>)
+plt.tight_layout()
+plt.show()</code></pre><div class="nb-output"><div class="nb-out-label">Out [5]:</div><figure class="nb-figure"><img src="figs/l01-nb-practice-code-0.png" loading="lazy" alt="Matplotlib figure generated by Lecture 1 cell l01-nb-practice-code"></figure></div></div>
+<nav class="book-pager" aria-label="Lecture navigation"><a class="pager-card" href="../../setup.html"><span class="pager-dir">← Previous</span><span class="pager-title">Python &amp; Environment Setup</span></a><a class="pager-card pager-next" href="../lecture-02/notes.html"><span class="pager-dir">Next · Lecture 2 →</span><span class="pager-title">Convex Sets, Compactness &amp; Attainment</span></a></nav>
+    </main>
+  </div>
+  <aside class="book-toc" aria-label="On this page"><div class="toc-heading">On this page</div><ul class="toc-list"><li><a href="#python-notebook-environment-setup-first-time-quick-start">Python &amp; Notebook Environment Setup (First-Time Quick Start)</a></li>
+<li><a href="#outline-learning-goals">Outline &amp; Learning Goals</a></li>
+<li><a href="#from-linear-to-nonlinear-programming">1. From Linear to Nonlinear Programming</a></li>
+<li><a href="#standard-form-course-notation">2. Standard Form &amp; Course Notation</a></li>
+<li><a href="#fitting-a-line-via-mean-squared-error">3. Fitting a Line via Mean Squared Error</a></li>
+<li><a href="#data-space-meets-parameter-space">4. Data Space Meets Parameter Space</a></li>
+<li><a href="#proving-w-2-minimizes-f-w-over-all">5. Proving w* = 2 Minimizes F(w) Over All ℝ</a></li>
+<li><a href="#scaling-to-d-features-least-squares-ridge">6. Scaling to d Features: Least Squares &amp; Ridge</a></li>
+<li><a href="#quiz-1-decisions-optimal-values-nonlinearity">Quiz 1: Decisions, Optimal Values &amp; Nonlinearity</a></li>
+<li><a href="#linear-constraints-ise-5405-quadratic-objective">7. Linear Constraints (ISE 5405) + Quadratic Objective</a></li>
+<li><a href="#maximizing-the-margin-shrinks-w">8. Maximizing the Margin Shrinks ‖w‖₂</a></li>
+<li><a href="#nonconvex-empirical-risk-minimization-at-scale">9. Nonconvex Empirical Risk Minimization at Scale</a></li>
+<li><a href="#quiz-2-classifying-ml-optimization-models">Quiz 2: Classifying ML Optimization Models</a></li>
+<li><a href="#global-local-and-strict-local-minimizers">10. Global, Local, and Strict Local Minimizers</a></li>
+<li><a href="#testing-local-vs-global-optimality">11. Testing Local vs. Global Optimality</a></li>
+<li><a href="#proving-w-1-is-a-strict-local-minimizer">12. Proving w = −1 Is a Strict Local Minimizer</a></li>
+<li><a href="#proving-w-2-is-the-unique-global-minimizer">13. Proving w = 2 Is the Unique Global Minimizer</a></li>
+<li><a href="#quiz-3-existential-radius-in-local-optimality">Quiz 3: Existential Radius in Local Optimality</a></li>
+<li><a href="#key-takeaways-readings-preview-of-lecture-2">Key Takeaways, Readings &amp; Preview of Lecture 2</a></li></ul></aside>
+</div>
+</body>
+</html>

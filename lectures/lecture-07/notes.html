@@ -1,0 +1,292 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Lecture 7: Strong Convexity &amp; Unconstrained Local Tests (Notes &amp; Code) · ISE 5406</title>
+<link rel="icon" href="../../assets/mark.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../../assets/notebook.css?v=13">
+<script>
+window.MathJax = {
+  tex: { inlineMath: [['\\(', '\\)']], displayMath: [['\\[', '\\]']] },
+  svg: { fontCache: 'none' },
+  options: { enableMenu: false }
+};
+</script>
+<script defer src="../../assets/math/tex-svg.js?v=13"></script>
+<script defer src="../../assets/notebook.js?v=13"></script>
+</head>
+<body>
+<div class="sb-backdrop" aria-hidden="true"></div>
+<div class="book-shell">
+  <nav class="book-sidebar" aria-label="Course book navigation">
+    <a class="sb-brand" href="../../index.html"><img class="sb-mark" src="../../assets/mark.svg" alt=""><div><div class="sb-title">ISE 5406</div><div class="sb-sub">Optimization II · Spring 2027</div></div></a>
+<div class="sb-quick">
+<a class="sb-link" href="../../index.html"><span>← Course Home</span></a>
+<a class="sb-link" href="../../lectures/lecture-00/index.html"><span>Lecture 0 · Syllabus Slides</span></a>
+<a class="sb-link" href="../../syllabus.pdf"><span>Syllabus (PDF)</span></a>
+<a class="sb-link" href="../../setup.html"><span>Python &amp; Env Setup</span></a>
+</div>
+<div class="sb-section-label">Unit 1 · Models &amp; Convex Analysis</div>
+<div class="sb-quick">
+<a class="sb-link" href="../../lectures/lecture-01/notes.html"><span class="sb-num">L1</span><span>Nonlinear Optimization Models &amp; Minimizers</span></a>
+<a class="sb-link" href="../../lectures/lecture-02/notes.html"><span class="sb-num">L2</span><span>Convex Sets, Compactness &amp; Attainment</span></a>
+<a class="sb-link" href="../../lectures/lecture-03/notes.html"><span class="sb-num">L3</span><span>Projection &amp; Separating Hyperplanes</span></a>
+<a class="sb-link" href="../../lectures/lecture-04/notes.html"><span class="sb-num">L4</span><span>Convex Functions, Minimizer Sets &amp; Nonattainment</span></a>
+<a class="sb-link" href="../../lectures/lecture-05/notes.html"><span class="sb-num">L5</span><span>Differentiability, Curvature &amp; Hessian Tests</span></a>
+<a class="sb-link" href="../../lectures/lecture-06/notes.html"><span class="sb-num">L6</span><span>Subgradients &amp; Convex Optimality</span></a>
+<a class="sb-link active" href="../../lectures/lecture-07/notes.html"><span class="sb-num">L7</span><span>Strong Convexity &amp; Unconstrained Local Tests</span></a>
+</div>
+<div class="sb-section-label">Unit 2 · Deterministic Algorithms</div>
+<div class="sb-quick">
+<a class="sb-link" href="../../lectures/lecture-08/notes.html"><span class="sb-num">L8</span><span>Gradient Descent &amp; Line Search</span></a>
+<a class="sb-link" href="../../lectures/lecture-09/notes.html"><span class="sb-num">L9</span><span>Convergence Rates, Conditioning &amp; Acceleration</span></a>
+<a class="sb-link" href="../../lectures/lecture-10/notes.html"><span class="sb-num">L10</span><span>Newton’s Method &amp; Quasi-Newton (BFGS)</span></a>
+<a class="sb-link" href="../../lectures/lecture-11/notes.html"><span class="sb-num">L11</span><span>Conjugate Gradient Method</span></a>
+<a class="sb-link" href="../../lectures/lecture-12/notes.html"><span class="sb-num">L12</span><span>Proximal Gradient &amp; ℓ₁ Regularization (LASSO)</span></a>
+</div>
+  </nav>
+  <div class="book-main">
+    <header class="book-topbar">
+      <div class="tb-left">
+        <button type="button" class="tb-menu-btn" data-sb-toggle aria-expanded="false" aria-label="Toggle lecture menu">☰</button>
+        <div class="tb-crumb"><strong>Lecture 7</strong> · Notes &amp; Code</div>
+      </div>
+      <div class="tb-actions">
+        <a class="tb-btn tb-btn-colab" href="https://colab.research.google.com/github/JasonJiaxiangLi/ISE-5406/blob/gh-pages/lectures/lecture-07/lecture-07.ipynb" target="_blank" rel="noopener" title="Launch an interactive runnable copy in Google Colab"><svg viewBox="0 0 24 24" aria-hidden="true"><polygon points="5 3 19 12 5 21 5 3"/></svg> Open in Colab</a><a class="tb-btn" href="lecture-07.ipynb" download title="Download pre-executed Jupyter notebook"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M4 16v4h16v-4"/></svg> .ipynb</a><a class="tb-btn tb-btn-slides" href="index.html" title="Open interactive 16:9 presentation slides"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2" y="3" width="20" height="14" rx="2"/><path d="M8 21h8m-4-4v4"/></svg> Slides</a>
+      </div>
+    </header>
+    <main class="book-article">
+      <div class="nb-doc-header"><div class="nb-overline">ISE 5406 · Optimization II · Unit 1 · Lecture 7</div><h1>Lecture 7 — Strong Convexity &amp; Unconstrained Local Tests</h1><div class="nb-reading-box"><strong>Reading:</strong> <a href="https://link.springer.com/book/10.1007/978-0-387-40065-5" target="_blank" rel="noopener">Nocedal &amp; Wright</a> §2.1 (6 pp) &nbsp;·&nbsp; <em>Optional:</em> <a href="https://arxiv.org/pdf/1405.4980" target="_blank" rel="noopener">Bubeck</a> §3.4</div><div class="nb-toolbar-row"><span class="nb-meta-pill">Executed Python outputs &amp; Matplotlib figures embedded below · <a href="../../setup.html">Python &amp; Colab Setup</a></span><button type="button" class="nb-expand-btn" data-expand-all>Expand all proofs &amp; answers</button></div></div>
+<p><em>(Unit 1 Capstone)</em></p>
+<p>Today we close Unit 1 by sharpening <strong>both</strong> sides of optimality theory:</p>
+<ol><li><strong>Strong convexity (\(\mu &gt; 0\)):</strong> strengthens strict convexity into a uniform quadratic lower bound—automatically guaranteeing existence, uniqueness, quadratic growth, and linear convergence rates for Unit 2&#x27;s algorithms!</li><li><strong>Unconstrained local optimality tests (FONC, SONC, SOSC):</strong> for general <strong>nonconvex</strong> \(C^2\) objectives, we derive exact first- and second-order criteria and dissect strict saddles vs. flat singular-Hessian points.</li></ol>
+<div class="nb-cell" id="cell-l07-nb-setup"><div class="nb-cell-bar"><span class="nb-in-tag">In [1]: &nbsp;Python</span><button type="button" class="nb-copy-btn" aria-label="Copy Python code">Copy</button></div><pre class="nb-code-pre"><code><span class="tok-kw">import</span> numpy <span class="tok-kw">as</span> np
+<span class="tok-kw">import</span> matplotlib.pyplot <span class="tok-kw">as</span> plt
+
+VT_MAROON = <span class="tok-str">&quot;#861f41&quot;</span>
+VT_ORANGE = <span class="tok-str">&quot;#e87722&quot;</span>
+VT_TEAL   = <span class="tok-str">&quot;#096c70&quot;</span>
+VT_SLATE  = <span class="tok-str">&quot;#334155&quot;</span>
+plt.rcParams.update({<span class="tok-str">&quot;axes.spines.top&quot;</span>: <span class="tok-kw">False</span>, <span class="tok-str">&quot;axes.spines.right&quot;</span>: <span class="tok-kw">False</span>, <span class="tok-str">&quot;font.size&quot;</span>: <span class="tok-num">10</span>})</code></pre></div>
+<div class="nb-sec-tag">Lecture 7 · Outline</div><h2 id="outline-learning-goals">Outline &amp; Learning Goals</h2><div class="ise-grid-4">
+  <div class="ise-card">
+    <span class="ise-unit-badge">1 · Strong Convexity</span>
+    <h3>Strict vs. \(\mu\)-Strong</h3>
+    <p>Quadratic lower bounds, \(\nabla^2 f \succeq \mu I\), and why \(w^4\) has \(\mu = 0\).</p>
+  </div>
+  <div class="ise-card tone-teal">
+    <span class="ise-unit-badge">2 · Payoffs</span>
+    <h3>Growth &amp; PL Bound</h3>
+    <p>Guaranteed unique global min, quadratic growth, and \(\ell_2\)-regularized logistic loss.</p>
+  </div>
+  <div class="ise-card tone-orange">
+    <span class="ise-unit-badge">3 · Nonconvex Tests</span>
+    <h3>FONC, SONC &amp; SOSC</h3>
+    <p>Proving first- and second-order local optimality tests for unconstrained \(C^2\) problems.</p>
+  </div>
+  <div class="ise-card tone-blue">
+    <span class="ise-unit-badge">4 · Classification</span>
+    <h3>Saddles &amp; Flat Points</h3>
+    <p>Classifying 2D stationary points, singular Hessians, and synthesizing all of Unit 1.</p>
+  </div>
+</div>
+<blockquote><p>Goal: distinguish strict from strong convexity, prove FONC/SONC/SOSC, and classify stationary points of smooth nonconvex landscapes.</p></blockquote>
+<div class="nb-sec-tag">Strong Convexity · Definition &amp; Hierarchy</div><h2 id="convex-vs-strictly-convex-vs-strongly-convex"><span class="sec-num">§1</span>Convex vs. Strictly Convex vs. μ-Strongly Convex</h2><p>A function \(f : \mathbb{R}^d \to \mathbb{R}\) is <strong>\(\mu\)-strongly convex</strong> (\(\mu &gt; 0\)) if \(w \mapsto f(w) - \tfrac{\mu}{2}\|w\|_2^2\) is convex.</p>
+<table><thead><tr><th style="text-align:left">Class</th><th style="text-align:left">Defining test (\(C^2\))</th><th style="text-align:left">Minimizer existence on \(\mathbb{R}^d\)?</th><th style="text-align:left">Uniqueness?</th><th style="text-align:left">Canonical example</th></tr></thead><tbody><tr><td style="text-align:left"><strong>Convex</strong></td><td style="text-align:left">\(\nabla^2 f(w) \succeq 0\)</td><td style="text-align:left">Not guaranteed</td><td style="text-align:left">Not guaranteed</td><td style="text-align:left">\(\max(0, |w|-1)\), collinear LS</td></tr><tr><td style="text-align:left"><strong>Strictly convex</strong></td><td style="text-align:left">\(f(y) &gt; f(w) + \nabla f(w)^\top(y-w)\)</td><td style="text-align:left">Not guaranteed!</td><td style="text-align:left">At most one</td><td style="text-align:left">\(w^4\), separable \(\log(1+e^{-w})\)</td></tr><tr><td style="text-align:left"><strong>\(\mu\)-Strongly convex</strong></td><td style="text-align:left">\(\nabla^2 f(w) \succeq \mu I\) (\(\mu &gt; 0\))</td><td style="text-align:left"><strong>Always exists!</strong> (coercive)</td><td style="text-align:left"><strong>Always unique!</strong></td><td style="text-align:left">Ridge, \(L(w) + \frac{\lambda}{2}\|w\|_2^2\)</td></tr></tbody></table>
+<blockquote><p><strong>Hierarchy:</strong> \(\mu\)-strongly convex \(\implies\) strictly convex \(\implies\) convex. Neither reverse implication holds (\(w^4\) and \(\log(1+e^{-w})\) are strictly convex with \(\mu = 0\)!).</p></blockquote>
+<div class="nb-sec-tag">Strong Convexity · Characterizations</div><h2 id="equivalent-characterizations-of-strong-convexity"><span class="sec-num">§2</span>Equivalent Characterizations of μ-Strong Convexity</h2><p>Applying Lecture 5&#x27;s first- and second-order tests directly to \(h(w) := f(w) - \tfrac{\mu}{2}\|w\|_2^2\) gives three equivalent characterizations (for \(\mu &gt; 0\)):</p>
+<ol><li><strong>Quadratic lower bound (\(f \in C^1\)):</strong> \[f(y) \ge f(w) + \nabla f(w)^\top(y - w) + \frac{\mu}{2}\|y - w\|_2^2 \qquad \forall\, w, y \in \mathbb{R}^d.\]</li><li><strong>Strong monotonicity (\(f \in C^1\)):</strong> \[\bigl(\nabla f(y) - \nabla f(w)\bigr)^\top(y - w) \ge \mu\|y - w\|_2^2 \qquad \forall\, w, y \in \mathbb{R}^d.\]</li><li><strong>Uniformly positive-definite Hessian (\(f \in C^2\)):</strong> \[\nabla^2 f(w) \succeq \mu I \;\Longleftrightarrow\; \lambda_{\min}\bigl(\nabla^2 f(w)\bigr) \ge \mu \qquad \forall\, w \in \mathbb{R}^d.\]</li></ol>
+<blockquote><p><strong>Instant ML payoff:</strong> For any convex loss \(L(w)\) (including unattained separable logistic loss!), adding \(\tfrac{\lambda}{2}\|w\|_2^2\) (\(\lambda &gt; 0\)) automatically makes \(L_\lambda(w)\) <strong>\(\lambda\)-strongly convex</strong>!</p></blockquote>
+<div class="nb-sec-tag">Strong Convexity · Key Consequences</div><h2 id="existence-quadratic-growth-and-the-pl-inequality"><span class="sec-num">§3</span>Existence, Quadratic Growth, and the PL Inequality</h2><p>If \(f \in C^1(\mathbb{R}^d)\) is <strong>\(\mu\)-strongly convex</strong> (\(\mu &gt; 0\)), three powerful guarantees follow immediately:</p>
+<div class="ise-grid-3">
+  <div class="ise-card">
+    <h3>1 · Coercive &amp; Unique \(w^\star\)</h3>
+    <p>Setting \(w=0\) in the quadratic bound gives \(f(y) \ge f(0) - \|\nabla f(0)\|\|y\| + \frac{\mu}{2}\|y\|^2 \to +\infty\), so a <strong>unique global minimizer</strong> \(w^\star\) always exists on any closed convex \(S\).</p>
+  </div>
+  <div class="ise-card tone-teal">
+    <h3>2 · Quadratic Growth</h3>
+    \[f(w) - f(w^\star) \ge \frac{\mu}{2}\|w - w^\star\|_2^2\]
+    <p>Small objective error automatically guarantees \(w\) is close to \(w^\star\)!</p>
+  </div>
+  <div class="ise-card tone-orange">
+    <h3>3 · PL Inequality</h3>
+    \[\frac{1}{2}\|\nabla f(w)\|_2^2 \ge \mu\bigl(f(w) - f(w^\star)\bigr)\]
+    <p>Small gradient norm forces near-global optimality—driving linear GD convergence (Lecture 9)!</p>
+  </div>
+</div>
+<blockquote><p>Full 4-line derivations of Quadratic Growth and the Polyak–Łojasiewicz (PL) inequality are provided in <strong>Appendix A</strong>.</p></blockquote>
+<div class="nb-sec-tag">Strong Convexity · Interactive Geometry</div><h2 id="quadratic-lower-bound-regularized-logistic-loss-vs-w"><span class="sec-num">§4</span>Quadratic Lower Bound: Regularized Logistic Loss vs. w⁴</h2><p>Compare \(L_\lambda(w) = \log(1 + e^{-w}) + \tfrac{\lambda}{2}w^2\) against \(w^4\): drag anchor \(w_0\) and curvature \(\lambda\) to see the supporting parabola \(f(w_0) + f'(w_0)(w - w_0) + \tfrac{\mu}{2}(w - w_0)^2\).</p>
+<div class="nb-cell" id="cell-l07-nb-fig1"><div class="nb-cell-bar"><span class="nb-in-tag">In [2]: &nbsp;Python</span><button type="button" class="nb-copy-btn" aria-label="Copy Python code">Copy</button></div><pre class="nb-code-pre"><code><span class="tok-com"># Figure 7.1: Tangent line vs. mu-quadratic lower bound for regularized logistic loss vs. w^4</span>
+w = np.linspace(-<span class="tok-num">2.2</span>, <span class="tok-num">2.5</span>, <span class="tok-num">300</span>)
+fig, axes = plt.subplots(<span class="tok-num">1</span>, <span class="tok-num">2</span>, figsize=(<span class="tok-num">9.0</span>, <span class="tok-num">3.2</span>), dpi=<span class="tok-num">130</span>)
+
+<span class="tok-com"># Regularized logistic with lambda = 0.5 at w0 = 0.4</span>
+lam = <span class="tok-num">0.5</span>
+fl = <span class="tok-kw">lambda</span> x: np.log1p(np.exp(-x)) + <span class="tok-num">0.5</span> * lam * x**<span class="tok-num">2</span>
+dfl = <span class="tok-kw">lambda</span> x: -<span class="tok-num">1.0</span> / (<span class="tok-num">1</span> + np.exp(x)) + lam * x
+w0 = <span class="tok-num">0.4</span>
+axes[<span class="tok-num">0</span>].plot(w, fl(w), color=VT_MAROON, lw=<span class="tok-num">2.4</span>, label=<span class="tok-str">r&quot;$L_{0.5}(w)$&quot;</span>)
+axes[<span class="tok-num">0</span>].plot(w, fl(w0) + dfl(w0) * (w - w0), color=VT_SLATE, lw=<span class="tok-num">1.5</span>, ls=<span class="tok-str">&quot;:&quot;</span>, label=<span class="tok-str">&quot;Tangent line&quot;</span>)
+axes[<span class="tok-num">0</span>].plot(w, fl(w0) + dfl(w0) * (w - w0) + <span class="tok-num">0.5</span> * lam * (w - w0)**<span class="tok-num">2</span>, color=VT_TEAL, lw=<span class="tok-num">2.2</span>, ls=<span class="tok-str">&quot;--&quot;</span>, label=<span class="tok-str">r&quot;$\mu$-quadratic bound ($\mu=0.5$)&quot;</span>)
+axes[<span class="tok-num">0</span>].scatter([w0], [fl(w0)], color=VT_ORANGE, s=<span class="tok-num">55</span>, zorder=<span class="tok-num">5</span>)
+axes[<span class="tok-num">0</span>].set_ylim(-<span class="tok-num">0.3</span>, <span class="tok-num">3.5</span>); axes[<span class="tok-num">0</span>].set_title(<span class="tok-str">r&quot;Strongly Convex ($\mu = \lambda = 0.5$)&quot;</span>, fontweight=<span class="tok-str">&quot;bold&quot;</span>)
+
+<span class="tok-com"># w^4 at w0 = 0: any quadratic mu &gt; 0 pokes above w^4 near 0!</span>
+axes[<span class="tok-num">1</span>].plot(w, w**<span class="tok-num">4</span>, color=VT_MAROON, lw=<span class="tok-num">2.4</span>, label=<span class="tok-str">r&quot;$f(w) = w^4$&quot;</span>)
+axes[<span class="tok-num">1</span>].plot(w, <span class="tok-num">0.4</span> * w**<span class="tok-num">2</span>, color=<span class="tok-str">&quot;#b52b3b&quot;</span>, lw=<span class="tok-num">2.0</span>, ls=<span class="tok-str">&quot;--&quot;</span>, label=<span class="tok-str">r&quot;$\frac{0.8}{2}w^2$ (violates near 0!)&quot;</span>)
+axes[<span class="tok-num">1</span>].set_ylim(-<span class="tok-num">0.2</span>, <span class="tok-num">3.5</span>); axes[<span class="tok-num">1</span>].set_xlim(-<span class="tok-num">1.4</span>, <span class="tok-num">1.4</span>)
+axes[<span class="tok-num">1</span>].set_title(<span class="tok-str">r&quot;$w^4$: Strictly Convex, Yet $\mu = 0$&quot;</span>, fontweight=<span class="tok-str">&quot;bold&quot;</span>)
+
+<span class="tok-kw">for</span> ax <span class="tok-kw">in</span> axes:
+    ax.set_xlabel(<span class="tok-str">r&quot;$w$&quot;</span>); ax.grid(alpha=<span class="tok-num">0.22</span>); ax.legend(frameon=<span class="tok-kw">False</span>, fontsize=<span class="tok-num">8</span>)
+plt.tight_layout(); plt.show()</code></pre><div class="nb-output"><div class="nb-out-label">Out [2]:</div><figure class="nb-figure"><img src="figs/l07-nb-fig1-0.png" loading="lazy" alt="Matplotlib figure generated by Lecture 7 cell l07-nb-fig1"></figure></div></div>
+<h2 id="quiz-1-distinguishing-strict-and-strong-convexity" class="nb-quiz-heading">Quiz 1: Distinguishing Strict and Strong Convexity</h2><div class="nb-quiz-card"><p>Which of the following functions on \(\mathbb{R}\) is <strong>\(\mu\)-strongly convex</strong> for some \(\mu &gt; 0\)?</p><ul class="nb-quiz-choices"><li><strong>A.</strong> \(f_1(w) = w^4\).</li><li><strong>B.</strong> \(f_2(w) = \log(1 + e^{-w})\).</li><li><strong>C.</strong> \(f_3(w) = \log(1 + e^{-w}) + \tfrac{1}{10}w^2\).</li></ul><details class="nb-dropdown"><summary>Check answer &amp; explanation</summary><div class="nb-dropdown-body"><p><strong>Answer C.</strong> \(f_3''(w) = \frac{e^w}{(1+e^w)^2} + \frac{1}{5} \ge \frac{1}{5} &gt; 0\) uniformly over all \(w \in \mathbb{R}\), so \(f_3\) is \(\frac{1}{5}\)-strongly convex.</p><p>\(f_1''(w) = 12w^2\) vanishes at \(w = 0\), so \(\inf_{w\in\mathbb{R}} f_1''(w) = 0\) (strictly convex, NOT strongly convex). \(f_2''(w) = \frac{e^w}{(1+e^w)^2} &gt; 0\) approaches \(0\) as \(|w| \to \infty\), so \(\inf_{w\in\mathbb{R}} f_2''(w) = 0\).</p></div></details></div>
+<div class="nb-sec-tag">Unconstrained Local Tests · General Nonconvex Problems</div><h2 id="from-global-convexity-to-local-optimality-tests"><span class="sec-num">§5</span>From Global Convexity to Local Optimality Tests</h2><p>For neural networks and general nonconvex objectives \(\min_{w\in\mathbb{R}^d} f(w)\), convexity fails—so \(\nabla f(w^\star) = 0\) no longer guarantees a global (or even local!) minimum.</p>
+<p>We need local differential tests that distinguish three types of <strong>stationary points</strong> (\(\nabla f(w^\star) = 0\)):</p>
+<ul><li><strong>Local minimizer:</strong> \(f(w^\star) \le f(w)\) on \(\mathcal{N}_\varepsilon(w^\star)\) (strict if \(&lt;\) for \(w \ne w^\star\)).</li><li><strong>Local maximizer:</strong> \(f(w^\star) \ge f(w)\) on \(\mathcal{N}_\varepsilon(w^\star)\).</li><li><strong>Saddle point:</strong> \(\nabla f(w^\star) = 0\), yet every neighborhood \(\mathcal{N}_\varepsilon(w^\star)\) contains points with \(f(w) &lt; f(w^\star)\) AND points with \(f(w) &gt; f(w^\star)\).</li></ul>
+<blockquote><p><strong>Key tool:</strong> Restrict \(f\) along every ray \(g(t) := f(w^\star + td)\) and apply second-order Taylor&#x27;s theorem!</p></blockquote>
+<div class="nb-sec-tag">Unconstrained Local Tests · Necessary Conditions</div><h2 id="first-and-second-order-necessary-conditions-fonc-sonc"><span class="sec-num">§6</span>First- and Second-Order Necessary Conditions (FONC &amp; SONC)</h2><p><strong>Theorem (FONC &amp; SONC).</strong> Suppose \(w^\star \in \mathbb{R}^d\) is an unconstrained <strong>local minimizer</strong> of \(f : \mathbb{R}^d \to \mathbb{R}\).</p>
+<ol><li><strong>FONC:</strong> If \(f \in C^1\) near \(w^\star\), then \(\nabla f(w^\star) = 0\).</li><li><strong>SONC:</strong> If \(f \in C^2\) near \(w^\star\), then \(\nabla^2 f(w^\star) \succeq 0\).</li></ol>
+<p><strong>Proof of FONC:</strong> For any \(d \in \mathbb{R}^d\) and small \(t &gt; 0\), local minimality gives \(f(w^\star + td) - f(w^\star) \ge 0\). Dividing by \(t\) and letting \(t \downarrow 0\) yields \(\nabla f(w^\star)^\top d \ge 0\). Repeating with \(-d\) gives \(\nabla f(w^\star)^\top d \le 0\), so \(\nabla f(w^\star)^\top d = 0\;\forall d \implies \nabla f(w^\star) = 0\).</p>
+<blockquote><p><strong>Complete the proof of SONC</strong> using the second-order Taylor expansion of \(f(w^\star + td)\) as \(t \downarrow 0\).</p></blockquote>
+<details class="nb-dropdown"><summary>Show worked derivation / answer</summary><div class="nb-dropdown-body"><p>Fix any \(d \in \mathbb{R}^d\). Since \(\nabla f(w^\star) = 0\), second-order Taylor gives \(\xi_t \in [w^\star, w^\star + td]\) with \[0 \le f(w^\star + td) - f(w^\star) = \tfrac{1}{2}t^2\, d^\top \nabla^2 f(\xi_t)\, d.\] Divide by \(\tfrac{1}{2}t^2 &gt; 0\) and let \(t \downarrow 0\): by continuity of \(\nabla^2 f\), \(d^\top \nabla^2 f(w^\star)\, d \ge 0\). Because \(d \in \mathbb{R}^d\) was arbitrary, \(\nabla^2 f(w^\star) \succeq 0\). \(\square\)</p></div></details>
+<div class="nb-sec-tag">Unconstrained Local Tests · Sufficient Condition</div><h2 id="second-order-sufficient-condition-sosc"><span class="sec-num">§7</span>Second-Order Sufficient Condition (SOSC)</h2><p><strong>Theorem (SOSC).</strong> Suppose \(f \in C^2\) near \(w^\star \in \mathbb{R}^d\) satisfies \[\nabla f(w^\star) = 0 \qquad \text{and} \qquad \nabla^2 f(w^\star) \succ 0 \quad (\text{all eigenvalues } \lambda_i &gt; 0).\] Then \(w^\star\) is a <strong>strict local minimizer</strong> of \(f\)!</p>
+<p><strong>Proof (via \(\lambda_{\min}\) + continuity of \(\nabla^2 f\)):</strong> Let \(\lambda_{\min} := \lambda_{\min}(\nabla^2 f(w^\star)) &gt; 0\), so \(d^\top \nabla^2 f(w^\star) d \ge \lambda_{\min}\|d\|_2^2\;\forall d\).</p>
+<blockquote><p>Use continuity of \(\nabla^2 f\) at \(w^\star\) to find \(\varepsilon &gt; 0\) such that \(f(w^\star + d) &gt; f(w^\star)\) for all \(0 &lt; \|d\|_2 &lt; \varepsilon\).</p></blockquote>
+<details class="nb-dropdown"><summary>Show worked derivation / answer</summary><div class="nb-dropdown-body"><p>Since \(\nabla^2 f\) is continuous at \(w^\star\), \(\exists\, \varepsilon &gt; 0\) such that \(\|\nabla^2 f(\xi) - \nabla^2 f(w^\star)\|_2 \le \frac{\lambda_{\min}}{2}\) whenever \(\|\xi - w^\star\|_2 &lt; \varepsilon\). For any \(d\) with \(0 &lt; \|d\|_2 &lt; \varepsilon\), Taylor&#x27;s theorem gives \(\xi \in [w^\star, w^\star + d] \subset \mathcal{N}_\varepsilon(w^\star)\) and \[f(w^\star + d) - f(w^\star) = \tfrac{1}{2}d^\top \nabla^2 f(w^\star)d + \tfrac{1}{2}d^\top\!\bigl(\nabla^2 f(\xi) - \nabla^2 f(w^\star)\bigr)d \ge \tfrac{\lambda_{\min}}{4}\|d\|_2^2 &gt; 0.\] Thus \(f(w^\star + d) &gt; f(w^\star)\) on \(\mathcal{N}_\varepsilon(w^\star)\setminus\{w^\star\}\): \(w^\star\) is a strict local minimizer! \(\square\)</p></div></details>
+<div class="nb-sec-tag">Unconstrained Local Tests · Interactive Classification</div><h2 id="classifying-2d-stationary-points-via-directional-slices"><span class="sec-num">§8</span>Classifying 2D Stationary Points via Directional Slices</h2><p>Switch among four surfaces stationary at \((0, 0)\) and drag slice direction \(\phi \in [0^\circ, 180^\circ]\) to inspect 2D contours and the 1D directional profile \(g(t) = f(t\cos\phi, t\sin\phi)\).</p>
+<div class="nb-cell" id="cell-l07-nb-fig2"><div class="nb-cell-bar"><span class="nb-in-tag">In [3]: &nbsp;Python</span><button type="button" class="nb-copy-btn" aria-label="Copy Python code">Copy</button></div><pre class="nb-code-pre"><code><span class="tok-com"># Figure 7.2: Four canonical stationary points at (0,0) via directional slices g(t) = f(t cos phi, t sin phi)</span>
+t = np.linspace(-<span class="tok-num">1.2</span>, <span class="tok-num">1.2</span>, <span class="tok-num">240</span>)
+surfaces = [
+    (<span class="tok-str">&quot;Strict Local Min: w1^2 + 3 w2^2&quot;</span>, <span class="tok-kw">lambda</span> x, y: x**<span class="tok-num">2</span> + <span class="tok-num">3</span> * y**<span class="tok-num">2</span>),
+    (<span class="tok-str">&quot;Strict Saddle: w1^2 - w2^2&quot;</span>, <span class="tok-kw">lambda</span> x, y: x**<span class="tok-num">2</span> - y**<span class="tok-num">2</span>),
+    (<span class="tok-str">&quot;Flat Min: w1^4 + w2^4 (H=0)&quot;</span>, <span class="tok-kw">lambda</span> x, y: x**<span class="tok-num">4</span> + y**<span class="tok-num">4</span>),
+    (<span class="tok-str">&quot;Degenerate Saddle: w1^2 - w2^4 (H&gt;=0!)&quot;</span>, <span class="tok-kw">lambda</span> x, y: x**<span class="tok-num">2</span> - y**<span class="tok-num">4</span>),
+]
+fig, axes = plt.subplots(<span class="tok-num">1</span>, <span class="tok-num">4</span>, figsize=(<span class="tok-num">11.2</span>, <span class="tok-num">2.7</span>), dpi=<span class="tok-num">130</span>)
+<span class="tok-kw">for</span> ax, (title, fn) <span class="tok-kw">in</span> <span class="tok-bi">zip</span>(axes, surfaces):
+    <span class="tok-kw">for</span> deg, col <span class="tok-kw">in</span> [(<span class="tok-num">0</span>, VT_MAROON), (<span class="tok-num">45</span>, VT_ORANGE), (<span class="tok-num">90</span>, VT_TEAL)]:
+        r = np.deg2rad(deg)
+        ax.plot(t, fn(t * np.cos(r), t * np.sin(r)), color=col, lw=<span class="tok-num">2.0</span>, label=<span class="tok-str">f&quot;{deg} deg&quot;</span>)
+    ax.axhline(<span class="tok-num">0</span>, color=VT_SLATE, lw=<span class="tok-num">0.8</span>, ls=<span class="tok-str">&quot;:&quot;</span>)
+    ax.set_ylim(-<span class="tok-num">1.2</span>, <span class="tok-num">1.8</span>); ax.set_title(title, fontsize=<span class="tok-num">9</span>, fontweight=<span class="tok-str">&quot;bold&quot;</span>)
+    ax.set_xlabel(<span class="tok-str">&quot;t&quot;</span>); ax.grid(alpha=<span class="tok-num">0.2</span>)
+axes[<span class="tok-num">0</span>].set_ylabel(<span class="tok-str">&quot;g(t)&quot;</span>); axes[<span class="tok-num">0</span>].legend(frameon=<span class="tok-kw">False</span>, fontsize=<span class="tok-num">7.5</span>)
+plt.tight_layout(); plt.show()</code></pre><div class="nb-output"><div class="nb-out-label">Out [3]:</div><figure class="nb-figure"><img src="figs/l07-nb-fig2-0.png" loading="lazy" alt="Matplotlib figure generated by Lecture 7 cell l07-nb-fig2"></figure></div></div>
+<h2 id="quiz-2-implication-logic-of-second-order-tests" class="nb-quiz-heading">Quiz 2: Implication Logic of Second-Order Tests</h2><div class="nb-quiz-card"><p>For an unconstrained \(C^2\) function \(f : \mathbb{R}^d \to \mathbb{R}\) at a point \(w^\star\), which implication is <strong>always valid</strong>?</p><ul class="nb-quiz-choices"><li><strong>A.</strong> \(\nabla f(w^\star) = 0\) and \(\nabla^2 f(w^\star) \succeq 0 \implies w^\star\) is a local minimizer.</li><li><strong>B.</strong> \(w^\star\) is a strict local minimizer \(\implies \nabla^2 f(w^\star) \succ 0\).</li><li><strong>C.</strong> \(\nabla f(w^\star) = 0\) and \(\nabla^2 f(w^\star) \succ 0 \implies w^\star\) is a strict local minimizer (which in turn implies SONC &amp; FONC).</li></ul><details class="nb-dropdown"><summary>Check answer &amp; explanation</summary><div class="nb-dropdown-body"><p><strong>Answer C.</strong> The exact logical chain is SOSC (\(\nabla f = 0, \nabla^2 f \succ 0\)) \(\implies\) strict local min \(\implies\) local min \(\implies\) SONC (\(\nabla^2 f \succeq 0\)) \(\implies\) FONC (\(\nabla f = 0\)), and none of these arrows reverse in general.</p><p>False: \(f(w) = w^3\) at \(w=0\) and \(f(w_1, w_2) = w_1^2 - w_2^4\) at \((0,0)\) satisfy \(\nabla f = 0\) and \(\nabla^2 f \succeq 0\) yet are saddles! False: \(f(w) = w^4\) has a strict local (and global) minimizer at \(w=0\), yet \(f''(0) = 0\) is NOT positive definite.</p></div></details></div>
+<div class="nb-sec-tag">Worked Example · Full Stationary Classification</div><h2 id="classifying-every-stationary-point-of-a-2d-double-well"><span class="sec-num">§9</span>Classifying Every Stationary Point of a 2D Double-Well</h2><p>Classify all stationary points of \(f(w_1, w_2) = \tfrac{1}{4}w_1^4 - \tfrac{1}{2}w_1^2 + \tfrac{1}{2}w_2^2\) on \(\mathbb{R}^2\).</p>
+<ol><li><strong>FONC (\(\nabla f(w) = 0\)):</strong> \[\nabla f(w) = \begin{bmatrix} w_1^3 - w_1 \\ w_2 \end{bmatrix} = \begin{bmatrix} w_1(w_1 - 1)(w_1 + 1) \\ w_2 \end{bmatrix} = \begin{bmatrix} 0 \\ 0 \end{bmatrix} \;\implies\; w \in \bigl\{(0,0),\; (-1,0),\; (1,0)\bigr\}.\]</li><li><strong>Hessian:</strong> \[\nabla^2 f(w) = \begin{bmatrix} 3w_1^2 - 1 &amp; 0 \\ 0 &amp; 1 \end{bmatrix}.\]</li></ol>
+<blockquote><p>Classify \((0, 0)\) and \((\pm 1, 0)\) via SONC/SOSC, and verify global optimality by completing the square!</p></blockquote>
+<details class="nb-dropdown"><summary>Show worked derivation / answer</summary><div class="nb-dropdown-body"><ul><li><strong>At \((0, 0)\):</strong> \(\nabla^2 f(0, 0) = \operatorname{diag}(-1, 1)\) has a negative eigenvalue \(\lambda_2 = -1 &lt; 0\) \(\implies\) fails SONC \(\implies\) <strong>strict saddle point</strong> (\(f(0,0) = 0\)).</li><li><strong>At \((\pm 1, 0)\):</strong> \(\nabla^2 f(\pm 1, 0) = \operatorname{diag}(2, 1) \succ 0\) \(\implies\) satisfies SOSC \(\implies\) both are <strong>strict local minimizers</strong> (\(f(\pm 1, 0) = -\tfrac{1}{4}\)).</li><li><strong>Global certificate:</strong> \(f(w_1, w_2) = \tfrac{1}{4}(w_1^2 - 1)^2 + \tfrac{1}{2}w_2^2 - \tfrac{1}{4} \ge -\tfrac{1}{4}\) everywhere \(\implies\) <strong>both \((-1, 0)\) and \((1, 0)\) are global minimizers!</strong></li></ul></div></details>
+<div class="nb-sec-tag">Unconstrained Local Tests · Cautionary Edge Cases</div><h2 id="when-sonc-holds-yet-sosc-fails-singular-psd-hessian"><span class="sec-num">§10</span>When SONC Holds Yet SOSC Fails (Singular PSD Hessian)</h2><p>If \(\nabla f(w^\star) = 0\) and \(\nabla^2 f(w^\star) \succeq 0\) with \(\lambda_{\min} = 0\), the <strong>second-order test is inconclusive</strong>—higher-order terms decide along the zero-eigenvector direction!</p>
+<div class="ise-grid-3">
+  <div class="ise-card tone-teal">
+    <h3>\(f(w) = w^4\) at \(0\)</h3>
+    <p>\(f'(0) = 0,\; f''(0) = 0\).</p>
+    <p>\(w^4 &gt; 0\) for \(w \ne 0 \implies\) <strong>strict local (and global) min</strong>.</p>
+  </div>
+  <div class="ise-card tone-orange">
+    <h3>\(f(w) = w^3\) at \(0\)</h3>
+    <p>\(f'(0) = 0,\; f''(0) = 0\).</p>
+    <p>Changes sign across \(0 \implies\) <strong>inflection / saddle</strong>.</p>
+  </div>
+  <div class="ise-card tone-red">
+    <h3>\(f(w) = w_1^2 - w_2^4\) at \((0,0)\)</h3>
+    <p>\(\nabla^2 f(0,0) = \operatorname{diag}(2, 0) \succeq 0\)!</p>
+    <p>Along \((0, t)\), \(f(0, t) = -t^4 &lt; 0 \implies\) <strong>degenerate saddle!</strong></p>
+  </div>
+</div>
+<blockquote><p><strong>Takeaway:</strong> A zero eigenvalue in \(\nabla^2 f(w^\star)\) means curvature vanishes along that direction—always inspect higher-order terms along \(\ker(\nabla^2 f(w^\star))\)!</p></blockquote>
+<div class="nb-sec-tag">Worked Example · Interactive Landscape</div><h2 id="exploring-gradients-eigenvalues-on-the-2d-double-well"><span class="sec-num">§11</span>Exploring Gradients &amp; Eigenvalues on the 2D Double-Well</h2><p>Move probe \(w = (w_1, w_2)\) across \(f(w) = \tfrac{1}{4}w_1^4 - \tfrac{1}{2}w_1^2 + \tfrac{1}{2}w_2^2\) (or jump to stationary points): watch \(-\nabla f(w)\) vanish at \((0,0)\) and \((\pm 1, 0)\) while \(\lambda_{\min}(\nabla^2 f)\) flips sign!</p>
+<div class="nb-cell" id="cell-l07-nb-fig3"><div class="nb-cell-bar"><span class="nb-in-tag">In [4]: &nbsp;Python</span><button type="button" class="nb-copy-btn" aria-label="Copy Python code">Copy</button></div><pre class="nb-code-pre"><code><span class="tok-com"># Figure 7.3: 2D double-well contours, gradient field, saddle (0,0), and global minima (+-1, 0)</span>
+g1, g2 = np.linspace(-<span class="tok-num">1.7</span>, <span class="tok-num">1.7</span>, <span class="tok-num">180</span>), np.linspace(-<span class="tok-num">1.2</span>, <span class="tok-num">1.2</span>, <span class="tok-num">140</span>)
+W1, W2 = np.meshgrid(g1, g2)
+Z = <span class="tok-num">0.25</span> * W1**<span class="tok-num">4</span> - <span class="tok-num">0.5</span> * W1**<span class="tok-num">2</span> + <span class="tok-num">0.5</span> * W2**<span class="tok-num">2</span>
+
+fig, ax = plt.subplots(figsize=(<span class="tok-num">6.8</span>, <span class="tok-num">3.6</span>), dpi=<span class="tok-num">130</span>)
+ax.contour(W1, W2, Z, levels=[-<span class="tok-num">0.22</span>, -<span class="tok-num">0.15</span>, -<span class="tok-num">0.05</span>, <span class="tok-num">0.0</span>, <span class="tok-num">0.15</span>, <span class="tok-num">0.4</span>, <span class="tok-num">0.8</span>, <span class="tok-num">1.3</span>], colors=VT_MAROON, linewidths=<span class="tok-num">1.35</span>)
+ax.scatter([<span class="tok-num">0</span>], [<span class="tok-num">0</span>], color=VT_ORANGE, marker=<span class="tok-str">&quot;x&quot;</span>, s=<span class="tok-num">95</span>, lw=<span class="tok-num">2.6</span>, zorder=<span class="tok-num">6</span>, label=<span class="tok-str">&quot;Saddle (0, 0): eigs (-1, +1)&quot;</span>)
+ax.scatter([-<span class="tok-num">1</span>, <span class="tok-num">1</span>], [<span class="tok-num">0</span>, <span class="tok-num">0</span>], color=VT_TEAL, s=<span class="tok-num">75</span>, zorder=<span class="tok-num">6</span>, label=<span class="tok-str">&quot;Global mins (+-1, 0): eigs (+2, +1)&quot;</span>)
+ax.set_aspect(<span class="tok-str">&quot;equal&quot;</span>); ax.set_xlabel(<span class="tok-str">r&quot;$w_1$&quot;</span>); ax.set_ylabel(<span class="tok-str">r&quot;$w_2$&quot;</span>)
+ax.set_title(<span class="tok-str">r&quot;Double-Well Landscape $f(w) = \frac{1}{4}w_1^4 - \frac{1}{2}w_1^2 + \frac{1}{2}w_2^2$&quot;</span>, fontweight=<span class="tok-str">&quot;bold&quot;</span>)
+ax.grid(alpha=<span class="tok-num">0.22</span>); ax.legend(frameon=<span class="tok-kw">False</span>, loc=<span class="tok-str">&quot;upper right&quot;</span>, fontsize=<span class="tok-num">8.5</span>)
+plt.tight_layout(); plt.show()</code></pre><div class="nb-output"><div class="nb-out-label">Out [4]:</div><figure class="nb-figure"><img src="figs/l07-nb-fig3-0.png" loading="lazy" alt="Matplotlib figure generated by Lecture 7 cell l07-nb-fig3"></figure></div></div>
+<div class="nb-sec-tag">Unit 1 · Big-Picture Synthesis</div><h2 id="unit-1-synthesis-from-structure-to-optimality-guarantees"><span class="sec-num">§12</span>Unit 1 Synthesis: From Structure to Optimality Guarantees</h2><p>Everything built in Unit 1 (Lectures 1–7) locks into one diagnostic ladder:</p>
+<table><thead><tr><th style="text-align:left">Problem structure</th><th style="text-align:left">Existence?</th><th style="text-align:left">Uniqueness?</th><th style="text-align:left">Optimality certificate</th></tr></thead><tbody><tr><td style="text-align:left">Continuous \(f\), nonempty compact \(S\) (L2)</td><td style="text-align:left">Guaranteed (Weierstrass)</td><td style="text-align:left">No</td><td style="text-align:left">Global min exists (may have many)</td></tr><tr><td style="text-align:left">Convex \(f\) (smooth/nonsmooth) on convex \(S\) (L4–L6)</td><td style="text-align:left">If compact or coercive</td><td style="text-align:left">Convex \(\operatorname*{argmin}\)</td><td style="text-align:left">\(0 \in \partial f(w^\star) + N_S(w^\star)\) is <strong>global iff</strong></td></tr><tr><td style="text-align:left">\(\mu\)-Strongly convex \(f\) on closed convex \(S\) (L7)</td><td style="text-align:left"><strong>Always!</strong> (coercive)</td><td style="text-align:left"><strong>Always unique!</strong></td><td style="text-align:left">Quadratic growth + PL bound \(\frac{1}{2}\|\nabla f\|^2 \ge \mu(f-f^\star)\)</td></tr><tr><td style="text-align:left">General nonconvex \(f \in C^2\) on \(\mathbb{R}^d\) (L7)</td><td style="text-align:left">If coercive</td><td style="text-align:left">Multiple local mins</td><td style="text-align:left">FONC \(\nabla f=0\), SONC \(\nabla^2 f \succeq 0\), SOSC \(\nabla^2 f \succ 0\) (local)</td></tr></tbody></table>
+<blockquote><p><strong>Next in Unit 2 (Lectures 8–12):</strong> How do numerical algorithms—GD, Line Search, Newton, BFGS, CG, and Proximal Gradient—actually <em>find</em> these optima, and how fast do they converge?</p></blockquote>
+<h2 id="quiz-3-classifying-a-singular-psd-stationary-point" class="nb-quiz-heading">Quiz 3: Classifying a Singular PSD Stationary Point</h2><div class="nb-quiz-card"><p>Consider \(f(w_1, w_2) = w_1^2 - w_2^4\) at \(w^\star = (0, 0)\). Which description is completely accurate?</p><ul class="nb-quiz-choices"><li><strong>A.</strong> Satisfies FONC and SONC, satisfies SOSC, and is a strict local minimizer.</li><li><strong>B.</strong> Satisfies FONC and SONC (\(\nabla^2 f(0,0) = \operatorname{diag}(2,0) \succeq 0\)), fails SOSC, and is a <strong>saddle point</strong>.</li><li><strong>C.</strong> Fails SONC because \(\nabla^2 f(0,0)\) has a negative eigenvalue.</li></ul><details class="nb-dropdown"><summary>Check answer &amp; explanation</summary><div class="nb-dropdown-body"><p><strong>Answer B.</strong> \(\nabla f(0,0) = (0,0)\) and \(\nabla^2 f(0,0) = \operatorname{diag}(2, 0) \succeq 0\) (so FONC and SONC hold while SOSC fails). Along the \(w_2\)-axis, \(f(0, t) = -t^4 &lt; 0 &lt; t^2 = f(t, 0)\), proving \((0,0)\) is a saddle point.</p><p>\(\operatorname{diag}(2, 0)\) has eigenvalue \(0\), so it is PSD, NOT PD (fails SOSC), and \(f(0, t) = -t^4 &lt; 0\) rules out a local minimum. The eigenvalues of \(\operatorname{diag}(2, 0)\) are \(2\) and \(0\)—neither is negative, so SONC actually holds!</p></div></details></div>
+<div class="nb-sec-tag">Lecture 7 · Unit 1 Wrap-Up &amp; Next Meeting</div><h2 id="key-takeaways-readings-preview-of-unit-2">Key Takeaways, Readings &amp; Preview of Unit 2</h2><div class="ise-grid-2">
+  <div class="ise-card">
+    <h3>Takeaways</h3>
+    <ul>
+      <li>\(\mu\)-strong convexity (\(\nabla^2 f \succeq \mu I\)) guarantees a unique global minimizer, quadratic growth, and the PL inequality.</li>
+      <li>Unconstrained nonconvex \(C^2\): local min \(\implies \nabla f = 0\) &amp; \(\nabla^2 f \succeq 0\); conversely \(\nabla f = 0\) &amp; \(\nabla^2 f \succ 0 \implies\) strict local min.</li>
+      <li>When \(\nabla^2 f(w^\star) \succeq 0\) is singular, higher-order terms along \(\ker(\nabla^2 f)\) decide min vs. saddle.</li>
+    </ul>
+  </div>
+  <div class="ise-card tone-teal">
+    <h3>Readings &amp; Upcoming</h3>
+    <ul>
+      <li><strong>Primary (6 pp):</strong> <a href="https://link.springer.com/book/10.1007/978-0-387-40065-5" target="_blank" rel="noopener">Nocedal &amp; Wright</a>, §2.1 (local minima, FONC, SONC &amp; SOSC)</li>
+      <li><em>Optional:</em> <a href="https://arxiv.org/pdf/1405.4980" target="_blank" rel="noopener">Bubeck</a>, §3.4 (strong convexity &amp; growth)</li>
+      <li><strong>HW1 due Thu Feb 11</strong> (HW2 released Thu Feb 11).</li>
+      <li><em>Next meeting (Lecture 8 — Unit 2 starts!):</em> Gradient descent, \(L\)-smoothness &amp; Armijo line search.</li>
+    </ul>
+  </div>
+</div>
+<blockquote><p>Self-study check: Classify every stationary point of \(f(w_1, w_2) = w_1^3 - 3w_1 + w_2^2\) on \(\mathbb{R}^2\).</p></blockquote>
+<details class="nb-dropdown"><summary>Show worked derivation / answer</summary><div class="nb-dropdown-body"><p>\(\nabla f(w) = (3w_1^2 - 3,\; 2w_2) = (0, 0)\) gives two stationary points: \((1, 0)\) and \((-1, 0)\). The Hessian is \(\nabla^2 f(w) = \operatorname{diag}(6w_1, 2)\). At \((1, 0)\), \(\nabla^2 f = \operatorname{diag}(6, 2) \succ 0 \implies\) <strong>strict local minimizer</strong> (\(f = -2\), NOT global since \(f(w_1, 0) \to -\infty\) as \(w_1 \to -\infty\)). At \((-1, 0)\), \(\nabla^2 f = \operatorname{diag}(-6, 2)\) is indefinite \(\implies\) <strong>strict saddle</strong> (\(f = +2\)).</p></div></details>
+<div class="nb-sec-tag">Appendix · Key Convergence Engine for Unit 2</div><h2 id="appendix-a-proving-quadratic-growth-the-pl-inequality">Appendix A: Proving Quadratic Growth &amp; the PL Inequality</h2><p>Let \(f \in C^1(\mathbb{R}^d)\) be \(\mu\)-strongly convex (\(\mu &gt; 0\)) with unique global minimizer \(w^\star\) (\(\nabla f(w^\star) = 0\)).</p>
+<ol><li><strong>Quadratic Growth (1 line):</strong> Plug \(w = w^\star\) and \(y = w\) into the quadratic lower bound: \[f(w) \ge f(w^\star) + \underbrace{\nabla f(w^\star)^\top}_{=\,0}(w - w^\star) + \frac{\mu}{2}\|w - w^\star\|_2^2 \implies f(w) - f(w^\star) \ge \frac{\mu}{2}\|w - w^\star\|_2^2.\]</li><li><strong>Polyak–Łojasiewicz (PL) Inequality (3 lines):</strong> Fix any \(w \in \mathbb{R}^d\). By strong convexity, for every \(y \in \mathbb{R}^d\), \[f(y) \ge q(y) := f(w) + \nabla f(w)^\top(y - w) + \frac{\mu}{2}\|y - w\|_2^2.\] Minimize the left-hand side over \(y \in \mathbb{R}^d\) (giving \(f(w^\star)\)) and the quadratic right-hand side over \(y \in \mathbb{R}^d\) (minimized at \(y = w - \frac{1}{\mu}\nabla f(w)\)): \[f(w^\star) \ge f(w) - \frac{1}{2\mu}\|\nabla f(w)\|_2^2 \;\Longleftrightarrow\; \frac{1}{2}\|\nabla f(w)\|_2^2 \ge \mu\bigl(f(w) - f(w^\star)\bigr). \qquad \square\]</li></ol>
+<div class="nb-sec-tag">Appendix · Computing Strong Convexity Constants in ML</div><h2 id="appendix-b-strong-convexity-constants-of-ridge-logistic-loss">Appendix B: Strong Convexity Constants of Ridge &amp; Logistic Loss</h2><p>How large is \(\mu\) for our recurring ML objectives on \(\mathbb{R}^d\)?</p>
+<div class="ise-grid-2">
+  <div class="ise-card">
+    <h3>1 · Ridge Regression</h3>
+    \[F_\lambda(w) = \frac{1}{2n}\|Xw - y\|_2^2 + \frac{\lambda}{2}\|w\|_2^2\]
+    <p>\(\nabla^2 F_\lambda(w) = \frac{1}{n}X^\top X + \lambda I\) is constant, so its exact largest strong-convexity parameter is</p>
+    \[\mu = \lambda + \frac{1}{n}\lambda_{\min}(X^\top X) \ge \lambda.\]
+  </div>
+  <div class="ise-card tone-teal">
+    <h3>2 · \(\ell_2\)-Regularized Logistic Loss</h3>
+    \[L_\lambda(w) = \frac{1}{n}\sum_{i=1}^n \log(1 + e^{-y_i w^\top x_i}) + \frac{\lambda}{2}\|w\|_2^2\]
+    <p>Since \(\nabla^2 L(w) = \frac{1}{n}\sum_i p_i(1-p_i)x_i x_i^\top \succeq 0\) and \(p_i(1-p_i) \to 0\) as \(\|w\|\to\infty\), the exact global parameter is</p>
+    \[\mu = \inf_{w\in\mathbb{R}^d} \lambda_{\min}\bigl(\nabla^2 L_\lambda(w)\bigr) = \lambda &gt; 0.\]
+  </div>
+</div>
+<blockquote><p><strong>Unit 2 preview (Lecture 8–9):</strong> Since \(p_i(1-p_i) \le \tfrac{1}{4}\) everywhere, we also get the global smoothness bound \(L \le \lambda + \frac{1}{4n}\lambda_{\max}(X^\top X)\), yielding condition number \(\kappa = L / \mu\)!</p></blockquote>
+<div class="nb-cell" id="cell-l07-nb-verify"><div class="nb-cell-bar"><span class="nb-in-tag">In [5]: &nbsp;Python</span><button type="button" class="nb-copy-btn" aria-label="Copy Python code">Copy</button></div><pre class="nb-code-pre"><code><span class="tok-com"># Verify 2D double-well stationary points &amp; PL inequality on regularized logistic loss</span>
+lam = <span class="tok-num">0.5</span>
+fl = <span class="tok-kw">lambda</span> w: np.log1p(np.exp(-w)) + <span class="tok-num">0.5</span> * lam * w**<span class="tok-num">2</span>
+dfl = <span class="tok-kw">lambda</span> w: -<span class="tok-num">1.0</span> / (<span class="tok-num">1</span> + np.exp(w)) + lam * w
+grid = np.linspace(-<span class="tok-num">3</span>, <span class="tok-num">3</span>, <span class="tok-num">60001</span>)
+f_star = fl(grid).<span class="tok-bi">min</span>()
+pl_lhs = <span class="tok-num">0.5</span> * dfl(grid) ** <span class="tok-num">2</span>
+pl_rhs = lam * (fl(grid) - f_star)
+<span class="tok-kw">assert</span> np.<span class="tok-bi">all</span>(pl_lhs + <span class="tok-num">1e-8</span> &gt;= pl_rhs)
+<span class="tok-bi">print</span>(<span class="tok-str">f&quot;PL bound verified across 60k points! Min margin = {(pl_lhs - pl_rhs).min():.2e}&quot;</span>)</code></pre><div class="nb-output"><div class="nb-out-label">Out [5]:</div><pre class="nb-stdout">PL bound verified across 60k points! Min margin = 2.62e-10</pre></div></div>
+<nav class="book-pager" aria-label="Lecture navigation"><a class="pager-card" href="../lecture-06/notes.html"><span class="pager-dir">← Previous · Lecture 6</span><span class="pager-title">Subgradients &amp; Convex Optimality</span></a><a class="pager-card pager-next" href="../lecture-08/notes.html"><span class="pager-dir">Next · Lecture 8 →</span><span class="pager-title">Gradient Descent &amp; Line Search</span></a></nav>
+    </main>
+  </div>
+  <aside class="book-toc" aria-label="On this page"><div class="toc-heading">On this page</div><ul class="toc-list"><li><a href="#outline-learning-goals">Outline &amp; Learning Goals</a></li>
+<li><a href="#convex-vs-strictly-convex-vs-strongly-convex">1. Convex vs. Strictly Convex vs. μ-Strongly Convex</a></li>
+<li><a href="#equivalent-characterizations-of-strong-convexity">2. Equivalent Characterizations of μ-Strong Convexity</a></li>
+<li><a href="#existence-quadratic-growth-and-the-pl-inequality">3. Existence, Quadratic Growth, and the PL Inequality</a></li>
+<li><a href="#quadratic-lower-bound-regularized-logistic-loss-vs-w">4. Quadratic Lower Bound: Regularized Logistic Loss vs. w⁴</a></li>
+<li><a href="#quiz-1-distinguishing-strict-and-strong-convexity">Quiz 1: Distinguishing Strict and Strong Convexity</a></li>
+<li><a href="#from-global-convexity-to-local-optimality-tests">5. From Global Convexity to Local Optimality Tests</a></li>
+<li><a href="#first-and-second-order-necessary-conditions-fonc-sonc">6. First- and Second-Order Necessary Conditions (FONC &amp; SONC)</a></li>
+<li><a href="#second-order-sufficient-condition-sosc">7. Second-Order Sufficient Condition (SOSC)</a></li>
+<li><a href="#classifying-2d-stationary-points-via-directional-slices">8. Classifying 2D Stationary Points via Directional Slices</a></li>
+<li><a href="#quiz-2-implication-logic-of-second-order-tests">Quiz 2: Implication Logic of Second-Order Tests</a></li>
+<li><a href="#classifying-every-stationary-point-of-a-2d-double-well">9. Classifying Every Stationary Point of a 2D Double-Well</a></li>
+<li><a href="#when-sonc-holds-yet-sosc-fails-singular-psd-hessian">10. When SONC Holds Yet SOSC Fails (Singular PSD Hessian)</a></li>
+<li><a href="#exploring-gradients-eigenvalues-on-the-2d-double-well">11. Exploring Gradients &amp; Eigenvalues on the 2D Double-Well</a></li>
+<li><a href="#unit-1-synthesis-from-structure-to-optimality-guarantees">12. Unit 1 Synthesis: From Structure to Optimality Guarantees</a></li>
+<li><a href="#quiz-3-classifying-a-singular-psd-stationary-point">Quiz 3: Classifying a Singular PSD Stationary Point</a></li>
+<li><a href="#key-takeaways-readings-preview-of-unit-2">Key Takeaways, Readings &amp; Preview of Unit 2</a></li>
+<li><a href="#appendix-a-proving-quadratic-growth-the-pl-inequality">Appendix A: Proving Quadratic Growth &amp; the PL Inequality</a></li>
+<li><a href="#appendix-b-strong-convexity-constants-of-ridge-logistic-loss">Appendix B: Strong Convexity Constants of Ridge &amp; Logistic Loss</a></li></ul></aside>
+</div>
+</body>
+</html>

@@ -1,0 +1,279 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Lecture 12: Proximal Gradient &amp; ℓ₁ Regularization (LASSO) (Notes &amp; Code) · ISE 5406</title>
+<link rel="icon" href="../../assets/mark.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../../assets/notebook.css?v=13">
+<script>
+window.MathJax = {
+  tex: { inlineMath: [['\\(', '\\)']], displayMath: [['\\[', '\\]']] },
+  svg: { fontCache: 'none' },
+  options: { enableMenu: false }
+};
+</script>
+<script defer src="../../assets/math/tex-svg.js?v=13"></script>
+<script defer src="../../assets/notebook.js?v=13"></script>
+</head>
+<body>
+<div class="sb-backdrop" aria-hidden="true"></div>
+<div class="book-shell">
+  <nav class="book-sidebar" aria-label="Course book navigation">
+    <a class="sb-brand" href="../../index.html"><img class="sb-mark" src="../../assets/mark.svg" alt=""><div><div class="sb-title">ISE 5406</div><div class="sb-sub">Optimization II · Spring 2027</div></div></a>
+<div class="sb-quick">
+<a class="sb-link" href="../../index.html"><span>← Course Home</span></a>
+<a class="sb-link" href="../../lectures/lecture-00/index.html"><span>Lecture 0 · Syllabus Slides</span></a>
+<a class="sb-link" href="../../syllabus.pdf"><span>Syllabus (PDF)</span></a>
+<a class="sb-link" href="../../setup.html"><span>Python &amp; Env Setup</span></a>
+</div>
+<div class="sb-section-label">Unit 1 · Models &amp; Convex Analysis</div>
+<div class="sb-quick">
+<a class="sb-link" href="../../lectures/lecture-01/notes.html"><span class="sb-num">L1</span><span>Nonlinear Optimization Models &amp; Minimizers</span></a>
+<a class="sb-link" href="../../lectures/lecture-02/notes.html"><span class="sb-num">L2</span><span>Convex Sets, Compactness &amp; Attainment</span></a>
+<a class="sb-link" href="../../lectures/lecture-03/notes.html"><span class="sb-num">L3</span><span>Projection &amp; Separating Hyperplanes</span></a>
+<a class="sb-link" href="../../lectures/lecture-04/notes.html"><span class="sb-num">L4</span><span>Convex Functions, Minimizer Sets &amp; Nonattainment</span></a>
+<a class="sb-link" href="../../lectures/lecture-05/notes.html"><span class="sb-num">L5</span><span>Differentiability, Curvature &amp; Hessian Tests</span></a>
+<a class="sb-link" href="../../lectures/lecture-06/notes.html"><span class="sb-num">L6</span><span>Subgradients &amp; Convex Optimality</span></a>
+<a class="sb-link" href="../../lectures/lecture-07/notes.html"><span class="sb-num">L7</span><span>Strong Convexity &amp; Unconstrained Local Tests</span></a>
+</div>
+<div class="sb-section-label">Unit 2 · Deterministic Algorithms</div>
+<div class="sb-quick">
+<a class="sb-link" href="../../lectures/lecture-08/notes.html"><span class="sb-num">L8</span><span>Gradient Descent &amp; Line Search</span></a>
+<a class="sb-link" href="../../lectures/lecture-09/notes.html"><span class="sb-num">L9</span><span>Convergence Rates, Conditioning &amp; Acceleration</span></a>
+<a class="sb-link" href="../../lectures/lecture-10/notes.html"><span class="sb-num">L10</span><span>Newton’s Method &amp; Quasi-Newton (BFGS)</span></a>
+<a class="sb-link" href="../../lectures/lecture-11/notes.html"><span class="sb-num">L11</span><span>Conjugate Gradient Method</span></a>
+<a class="sb-link active" href="../../lectures/lecture-12/notes.html"><span class="sb-num">L12</span><span>Proximal Gradient &amp; ℓ₁ Regularization (LASSO)</span></a>
+</div>
+  </nav>
+  <div class="book-main">
+    <header class="book-topbar">
+      <div class="tb-left">
+        <button type="button" class="tb-menu-btn" data-sb-toggle aria-expanded="false" aria-label="Toggle lecture menu">☰</button>
+        <div class="tb-crumb"><strong>Lecture 12</strong> · Notes &amp; Code</div>
+      </div>
+      <div class="tb-actions">
+        <a class="tb-btn tb-btn-colab" href="https://colab.research.google.com/github/JasonJiaxiangLi/ISE-5406/blob/gh-pages/lectures/lecture-12/lecture-12.ipynb" target="_blank" rel="noopener" title="Launch an interactive runnable copy in Google Colab"><svg viewBox="0 0 24 24" aria-hidden="true"><polygon points="5 3 19 12 5 21 5 3"/></svg> Open in Colab</a><a class="tb-btn" href="lecture-12.ipynb" download title="Download pre-executed Jupyter notebook"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M4 16v4h16v-4"/></svg> .ipynb</a><a class="tb-btn tb-btn-slides" href="index.html" title="Open interactive 16:9 presentation slides"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2" y="3" width="20" height="14" rx="2"/><path d="M8 21h8m-4-4v4"/></svg> Slides</a>
+      </div>
+    </header>
+    <main class="book-article">
+      <div class="nb-doc-header"><div class="nb-overline">ISE 5406 · Optimization II · Unit 2 · Lecture 12</div><h1>Lecture 12 — Proximal Gradient &amp; ℓ₁ Regularization (LASSO)</h1><div class="nb-reading-box"><strong>Reading:</strong> <a href="https://arxiv.org/pdf/1405.4980" target="_blank" rel="noopener">Bubeck</a> §5.1 (3 pp) &nbsp;·&nbsp; <em>Optional:</em> <a href="https://sites.math.washington.edu/~ddrusv/crs/Math_516_2021/bookwithindex.pdf" target="_blank" rel="noopener">Drusvyatskiy</a> §6.1 (Proximal gradient)</div><div class="nb-toolbar-row"><span class="nb-meta-pill">Executed Python outputs &amp; Matplotlib figures embedded below · <a href="../../setup.html">Python &amp; Colab Setup</a></span><button type="button" class="nb-expand-btn" data-expand-all>Expand all proofs &amp; answers</button></div></div>
+<p>Lectures 8–11 assumed smooth differentiable objectives. Yet modern ML is filled with <strong>composite objectives</strong> \(\phi(w) = f(w) + r(w)\)—smooth data-fit loss \(f\) plus a simple nonsmooth regularizer or constraint indicator \(r\) (such as LASSO \(\lambda\|w\|_1\) or box/simplex constraints \(I_S(w)\)):</p>
+<ol><li><strong>Proximal operators</strong> unify Gradient Descent, <strong>ISTA</strong> (LASSO soft-thresholding), and <strong>Projected GD</strong> into one algorithm!</li><li><strong>ISTA</strong> achieves <strong>\(O(1/K)\)</strong> (matching smooth GD despite nonsmoothness!) and produces <strong>exact zeros</strong> at every step.</li><li><strong>FISTA</strong> (Beck–Teboulle / Nesterov acceleration on composite problems) achieves <strong>\(O(1/K^2)\)</strong> at the exact same per-step cost!</li></ol>
+<div class="nb-cell" id="cell-l12-nb-setup"><div class="nb-cell-bar"><span class="nb-in-tag">In [1]: &nbsp;Python</span><button type="button" class="nb-copy-btn" aria-label="Copy Python code">Copy</button></div><pre class="nb-code-pre"><code><span class="tok-kw">import</span> numpy <span class="tok-kw">as</span> np
+<span class="tok-kw">import</span> matplotlib.pyplot <span class="tok-kw">as</span> plt
+
+VT_MAROON = <span class="tok-str">&quot;#861f41&quot;</span>
+VT_ORANGE = <span class="tok-str">&quot;#e87722&quot;</span>
+VT_TEAL   = <span class="tok-str">&quot;#096c70&quot;</span>
+VT_SLATE  = <span class="tok-str">&quot;#334155&quot;</span>
+plt.rcParams.update({<span class="tok-str">&quot;axes.spines.top&quot;</span>: <span class="tok-kw">False</span>, <span class="tok-str">&quot;axes.spines.right&quot;</span>: <span class="tok-kw">False</span>, <span class="tok-str">&quot;font.size&quot;</span>: <span class="tok-num">10</span>})</code></pre></div>
+<div class="nb-sec-tag">Roadmap · Lecture 12</div><h2 id="outline-learning-goal">Outline &amp; Learning Goal</h2><div class="ise-grid-4">
+  <div class="ise-card">
+    <span class="ise-unit-badge">1 · Composite Model</span>
+    <h3>Smooth + Nonsmooth</h3>
+    <p>Smooth loss + simple nonsmooth \(r(w)\); why subgradient descent is too slow &amp; non-sparse.</p>
+  </div>
+  <div class="ise-card tone-teal">
+    <span class="ise-unit-badge">2 · Proximal Map</span>
+    <h3>Grand Unification</h3>
+    <p>Definition, strong-convexity uniqueness &amp; closed forms unifying GD, ISTA &amp; PGD.</p>
+  </div>
+  <div class="ise-card tone-orange">
+    <span class="ise-unit-badge">3 · ISTA &amp; FISTA</span>
+    <h3>O(1/K) to O(1/K²)</h3>
+    <p>Fixed-point optimality, ISTA \(O(1/K)\) rate &amp; Beck–Teboulle FISTA \(O(1/K^2)\) speedup.</p>
+  </div>
+  <div class="ise-card tone-blue">
+    <span class="ise-unit-badge">4 · LASSO &amp; PGD</span>
+    <h3>Sparsity &amp; Unit 2 Guide</h3>
+    <p>Exact sparsity thresholds, regularization paths vs. Ridge &amp; Unit 2 solver guide.</p>
+  </div>
+</div>
+<blockquote><p><strong>Learning goal:</strong> Compute closed-form proximal operators (\(\ell_1\), \(\ell_2^2\), convex set indicators), apply ISTA and FISTA to LASSO, prove fixed-point optimality, and explain how composite splitting achieves \(O(1/K)\) and \(O(1/K^2)\) on nonsmooth problems.</p></blockquote>
+<div class="nb-sec-tag">1 · Composite Optimization</div><h2 id="composite-models-smooth-loss-simple-nonsmooth-penalty"><span class="sec-num">§1</span>Composite Models: Smooth Loss + Simple Nonsmooth Penalty</h2><p>Many cornerstone ML and signal-recovery problems share the <strong>composite convex form</strong>: \[\min_{w \in \mathbb{R}^d}\; \phi(w) := f(w) + r(w),\] where <strong>\(f\) is convex and \(L\)-smooth</strong> (differentiable), and <strong>\(r : \mathbb{R}^d \to \mathbb{R}\cup\{+\infty\}\) is convex, closed, and “simple”</strong> (possibly nonsmooth!):</p>
+<table><thead><tr><th style="text-align:left">Application</th><th style="text-align:left">Smooth Data Fit \(f(w)\)</th><th style="text-align:left">Simple Nonsmooth \(r(w)\)</th><th style="text-align:left">Effect on Solution \(w^\star\)</th></tr></thead><tbody><tr><td style="text-align:left"><strong>LASSO</strong></td><td style="text-align:left">\(\frac{1}{2n}\|X w - y\|_2^2\)</td><td style="text-align:left">\(\lambda \|w\|_1\)</td><td style="text-align:left">Exact sparse feature selection (\(w_j^\star = 0\))</td></tr><tr><td style="text-align:left"><strong>\(\ell_1\)-Logistic</strong></td><td style="text-align:left">\(\frac{1}{n}\sum_i \ln(1+e^{-y_i x_i^\top w})\)</td><td style="text-align:left">\(\lambda \|w\|_1\)</td><td style="text-align:left">Sparse linear classifier</td></tr><tr><td style="text-align:left"><strong>Constrained Smooth</strong></td><td style="text-align:left">Any \(L\)-smooth convex \(f(w)\)</td><td style="text-align:left">\(I_S(w) = \begin{cases}0 &amp; w\in S\\ +\infty &amp; w\notin S\end{cases}\)</td><td style="text-align:left">Enforces \(w \in S\) (box, simplex, \(\ell_2\) ball)</td></tr><tr><td style="text-align:left"><strong>Elastic Net</strong></td><td style="text-align:left">\(\frac{1}{2n}\|X w - y\|_2^2\)</td><td style="text-align:left">\(\lambda_1\|w\|_1 + \frac{\lambda_2}{2}\|w\|_2^2\)</td><td style="text-align:left">Sparse + strongly convex stability</td></tr></tbody></table>
+<div class="nb-sec-tag">1 · Composite Optimization</div><h2 id="why-vanilla-subgradient-descent-falls-short"><span class="sec-num">§2</span>Why Vanilla Subgradient Descent Falls Short</h2><p>Treating \(\phi = f + r\) as a generic nonsmooth convex function and running subgradient descent \(w_{k+1} = w_k - \eta_k g_k\) (\(g_k \in \nabla f(w_k) + \partial r(w_k)\)) throws away the smoothness of \(f\):</p>
+<ol><li><strong>Slow \(O(1/\sqrt{K})\) rate:</strong> needs \(\approx 10^6\) iterations for \(\varepsilon = 10^{-3}\) (vs. \(10^3\) for smooth GD)!</li><li><strong>Never produces exact zeros:</strong> subtracting continuous gradients \(\nabla f(w_k)\) plus \(\pm\lambda\) almost never hits \(w_j = 0\) identically — iterates chatter across the axes!</li></ol>
+<p><strong>Key splitting idea:</strong> Linearize <strong>only the smooth part \(f\)</strong> (using the Descent Lemma upper model from Lecture 8) and <strong>keep \(r(w)\) exact</strong>: \[w_{k+1} = \operatorname*{argmin}_{w \in \mathbb{R}^d}\left\{ f(w_k) + \nabla f(w_k)^\top(w - w_k) + \frac{1}{2\eta}\|w - w_k\|_2^2 + r(w) \right\}.\]</p>
+<div class="nb-sec-tag">2 · Proximal Operators</div><h2 id="completing-the-square-the-proximal-operator"><span class="sec-num">§3</span>Completing the Square ⇒ The Proximal Operator</h2><p>Drop constants independent of \(w\) and complete the square in the linearized model: \[\nabla f(w_k)^\top(w - w_k) + \frac{1}{2\eta}\|w - w_k\|_2^2 = \frac{1}{2\eta}\bigl\|w - \bigl(w_k - \eta\nabla f(w_k)\bigr)\bigr\|_2^2 - \frac{\eta}{2}\|\nabla f(w_k)\|_2^2.\] Thus the exact minimizer is a <strong>gradient step followed by a proximal step</strong>: \[w_{k+1} = \operatorname{prox}_{\eta r}\bigl(w_k - \eta\nabla f(w_k)\bigr).\]</p>
+<blockquote><p><strong>Definition (Proximal Operator):</strong> For any closed proper convex \(r : \mathbb{R}^d \to \mathbb{R}\cup\{+\infty\}\) and \(\eta &gt; 0\): \[\operatorname{prox}_{\eta r}(z) := \operatorname*{argmin}_{w \in \mathbb{R}^d}\left\{ r(w) + \frac{1}{2\eta}\|w - z\|_2^2 \right\}.\]</p></blockquote>
+<ul><li><strong>Unique &amp; well-defined:</strong> \(w \mapsto r(w) + \frac{1}{2\eta}\|w - z\|_2^2\) is \(\frac{1}{\eta}\)-strongly convex \(\implies\) a <strong>unique</strong> minimizer always exists!</li><li><strong>Subgradient characterization (Lecture 6):</strong> \[p = \operatorname{prox}_{\eta r}(z) \;\Longleftrightarrow\; 0 \in \partial r(p) + \frac{1}{\eta}(p - z) \;\Longleftrightarrow\; \frac{1}{\eta}(z - p) \in \partial r(p).\]</li></ul>
+<div class="nb-sec-tag">2 · Proximal Operators</div><h2 id="canonical-closed-form-prox-operators-grand-unification"><span class="sec-num">§4</span>Canonical Closed-Form Prox Operators: Grand Unification</h2><p>Whenever \(r(w)\) is separable or geometric, \(\operatorname{prox}_{\eta r}(z)\) evaluates in <strong>\(O(d)\) closed form</strong>—unifying three core algorithms into <strong>one template</strong> \(w_{k+1} = \operatorname{prox}_{\eta r}(w_k - \eta\nabla f(w_k))\)!</p>
+<table><thead><tr><th style="text-align:left">Regularizer \(r(w)\)</th><th style="text-align:left">Closed-Form \(\operatorname{prox}_{\eta r}(z)\)</th><th style="text-align:left">Resulting Algorithm</th></tr></thead><tbody><tr><td style="text-align:left">\(r(w) = 0\) (unconstrained)</td><td style="text-align:left">\(z\) (identity)</td><td style="text-align:left"><strong>Gradient Descent (GD)</strong></td></tr><tr><td style="text-align:left">\(r(w) = I_S(w)\) (convex set \(S\))</td><td style="text-align:left">\(\Pi_S(z) = \operatorname*{argmin}_{w\in S}\|w - z\|_2\)</td><td style="text-align:left"><strong>Projected GD (PGD)</strong> <em>(L3 projection!)</em></td></tr><tr><td style="text-align:left">\(r(w) = \lambda \|w\|_1\) (LASSO)</td><td style="text-align:left">\([\mathcal{S}_{\eta\lambda}(z)]_j = \operatorname{sign}(z_j)\max(|z_j| - \eta\lambda,\, 0)\)</td><td style="text-align:left"><strong>ISTA</strong> <em>(L6 soft-thresholding!)</em></td></tr><tr><td style="text-align:left">\(r(w) = \frac{\lambda}{2}\|w\|_2^2\) (Ridge)</td><td style="text-align:left">\(\dfrac{1}{1 + \eta\lambda}\, z\)</td><td style="text-align:left"><strong>Proximal Ridge</strong> (shrinks, never zeros!)</td></tr></tbody></table>
+<ul><li><strong>Exact derivation of \(\ell_1\) prox (coordinate-wise):</strong> \(0 \in \lambda\partial|p_j| + \frac{1}{\eta}(p_j - z_j) \iff z_j - p_j \in \eta\lambda\,\partial|p_j|\), which is our exact Lecture 6 1D soft-thresholding formula with threshold <strong>\(\tau = \eta\lambda\)</strong>!</li></ul>
+<div class="nb-sec-tag">2 · Interactive Visualization</div><h2 id="soft-thresholding-vs-box-projection-vs-ridge-shrinkage"><span class="sec-num">§5</span>Soft-Thresholding vs. Box Projection vs. Ridge Shrinkage</h2><p>Drag input \(z\) and threshold \(\eta\lambda\): only \(\ell_1\) soft-thresholding has a <strong>dead zone \([-\eta\lambda, +\eta\lambda]\)</strong> producing exact zeros!</p>
+<div class="nb-cell" id="cell-l12-nb-plot1"><div class="nb-cell-bar"><span class="nb-in-tag">In [2]: &nbsp;Python</span><button type="button" class="nb-copy-btn" aria-label="Copy Python code">Copy</button></div><pre class="nb-code-pre"><code><span class="tok-com"># Figure 1 reproduction: 1D proximal operators (soft-thresholding, box projection, ridge)</span>
+zs = np.linspace(-<span class="tok-num">2.4</span>, <span class="tok-num">2.4</span>, <span class="tok-num">300</span>)
+tau = <span class="tok-num">0.65</span>   <span class="tok-com"># eta * lambda</span>
+R = <span class="tok-num">1.0</span>      <span class="tok-com"># box radius [-R, R]</span>
+
+prox_l1    = np.sign(zs) * np.maximum(np.<span class="tok-bi">abs</span>(zs) - tau, <span class="tok-num">0.0</span>)
+prox_box   = np.clip(zs, -R, R)
+prox_ridge = zs / (<span class="tok-num">1.0</span> + tau)
+
+fig, ax = plt.subplots(figsize=(<span class="tok-num">6.4</span>, <span class="tok-num">3.6</span>))
+ax.plot(zs, zs, <span class="tok-str">&quot;:&quot;</span>, color=VT_SLATE, lw=<span class="tok-num">1.4</span>, label=<span class="tok-str">&quot;Identity ($r=0$, GD)&quot;</span>)
+ax.plot(zs, prox_ridge, <span class="tok-str">&quot;--&quot;</span>, color=VT_ORANGE, lw=<span class="tok-num">2.0</span>, label=<span class="tok-str">r&quot;Ridge $z/(1+\eta\lambda)$&quot;</span>)
+ax.plot(zs, prox_box, color=<span class="tok-str">&quot;#1f5a8a&quot;</span>, lw=<span class="tok-num">2.1</span>, label=<span class="tok-str">r&quot;Box projection $\Pi_{[-1,1]}(z)$&quot;</span>)
+ax.plot(zs, prox_l1, color=VT_MAROON, lw=<span class="tok-num">2.6</span>, label=<span class="tok-str">r&quot;Soft-threshold $\mathcal{S}_{\eta\lambda}(z)$&quot;</span>)
+ax.axvspan(-tau, tau, color=VT_MAROON, alpha=<span class="tok-num">0.08</span>, label=<span class="tok-str">f&quot;Dead zone $[-{tau:.2f}, +{tau:.2f}]$&quot;</span>)
+ax.<span class="tok-bi">set</span>(xlim=(-<span class="tok-num">2.4</span>, <span class="tok-num">2.4</span>), ylim=(-<span class="tok-num">2.0</span>, <span class="tok-num">2.0</span>), xlabel=<span class="tok-str">&quot;Input $z$&quot;</span>, ylabel=<span class="tok-str">r&quot;$\operatorname{prox}_{\eta r}(z)$&quot;</span>,
+       title=<span class="tok-str">&quot;Canonical Proximal Operators in 1D&quot;</span>)
+ax.legend(frameon=<span class="tok-kw">False</span>, fontsize=<span class="tok-num">8.5</span>, loc=<span class="tok-str">&quot;upper left&quot;</span>)
+plt.tight_layout(); plt.show()</code></pre><div class="nb-output"><div class="nb-out-label">Out [2]:</div><figure class="nb-figure"><img src="figs/l12-nb-plot1-0.png" loading="lazy" alt="Matplotlib figure generated by Lecture 12 cell l12-nb-plot1"></figure></div></div>
+<h2 id="quiz-1-computing-the-proximal-step" class="nb-quiz-heading">Quiz 1: Computing the ℓ₁ Proximal Step</h2><div class="nb-quiz-card"><p>Let \(r(w) = \lambda\|w\|_1\) with \(\lambda = 1.0\), step size \(\eta = 0.5\), and gradient-step vector \(z = w_k - \eta\nabla f(w_k) = (1.5,\, -0.4,\, 0.2)^\top\). What is \(w_{k+1} = \operatorname{prox}_{\eta r}(z)\)?</p><ul class="nb-quiz-choices"><li><strong>A.</strong> \((0.5,\, 0,\, 0)^\top\) (subtracting \(\lambda = 1.0\) from each magnitude).</li><li><strong>B.</strong> \((1.0,\, 0,\, 0)^\top\) (soft-thresholding with threshold \(\eta\lambda = 0.5\)).</li><li><strong>C.</strong> \((1.0,\, -0.27,\, 0.13)^\top\) (dividing every coordinate by \(1 + \eta\lambda = 1.5\)).</li></ul><details class="nb-dropdown"><summary>Check answer &amp; explanation</summary><div class="nb-dropdown-body"><p><strong>Answer B.</strong> The soft-thresholding radius is the <strong>product \(\eta\lambda = 0.5\times 1.0 = 0.5\)</strong>: \(|1.5| - 0.5 = 1.0\), while \(|-0.4| &lt; 0.5\) and \(|0.2| &lt; 0.5\) both collapse to <strong>exact \(0\)</strong>, giving \((1.0,\, 0,\, 0)^\top\)!</p><p>Careful: you forgot the step size \(\eta = 0.5\) inside \(\operatorname{prox}_{\eta r}\) — the threshold is \(\eta\lambda\), not \(\lambda\)! Dividing by \(1 + \eta\lambda\) is the <strong>Ridge</strong> (\(\frac{\lambda}{2}\|w\|_2^2\)) proximal operator, which never sets coordinates to \(0\).</p></div></details></div>
+<div class="nb-sec-tag">3 · ISTA &amp; Optimality</div><h2 id="ista-proximal-gradient-fixed-point-optimality"><span class="sec-num">§6</span>ISTA (Proximal Gradient) &amp; Fixed-Point Optimality</h2><p><strong>Iterative Shrinkage–Thresholding Algorithm (ISTA / Proximal Gradient):</strong> \[w_{k+1} = \operatorname{prox}_{\eta r}\bigl(w_k - \eta\nabla f(w_k)\bigr), \qquad 0 &lt; \eta \le \frac{1}{L}.\]</p>
+<blockquote><p><strong>Theorem (Fixed-Point Optimality):</strong> For any \(\eta &gt; 0\) and convex \(f, r\): \[w^\star = \operatorname{prox}_{\eta r}\bigl(w^\star - \eta\nabla f(w^\star)\bigr) \;\Longleftrightarrow\; 0 \in \nabla f(w^\star) + \partial r(w^\star) \;\Longleftrightarrow\; w^\star \in \operatorname*{argmin}_{w\in\mathbb{R}^d} \bigl(f(w) + r(w)\bigr).\]</p></blockquote>
+<blockquote><p>Prove the first equivalence in 2 lines using \(p = \operatorname{prox}_{\eta r}(z) \iff \frac{1}{\eta}(z - p) \in \partial r(p)\)!</p></blockquote>
+<details class="nb-dropdown"><summary>Show worked derivation / answer</summary><div class="nb-dropdown-body"><p>Set \(p = w^\star\) and \(z = w^\star - \eta\nabla f(w^\star)\): \[w^\star = \operatorname{prox}_{\eta r}\bigl(w^\star - \eta\nabla f(w^\star)\bigr) \;\Longleftrightarrow\; \frac{1}{\eta}\bigl((w^\star - \eta\nabla f(w^\star)) - w^\star\bigr) \in \partial r(w^\star) \;\Longleftrightarrow\; -\nabla f(w^\star) \in \partial r(w^\star). \quad \square\]</p></div></details>
+<div class="nb-sec-tag">3 · ISTA Convergence Theory</div><h2 id="theorem-ista-achieves-o-1-k-matching-smooth-gd"><span class="sec-num">§7</span>Theorem: ISTA Achieves O(1/K) — Matching Smooth GD!</h2><p>Define the <strong>proximal gradient mapping</strong> \(G_\eta(w) := \dfrac{1}{\eta}\bigl(w - \operatorname{prox}_{\eta r}(w - \eta\nabla f(w))\bigr)\), so ISTA reads \(w_{k+1} = w_k - \eta G_\eta(w_k)\) and \(G_\eta(w^\star) = 0 \iff w^\star\) is optimal!</p>
+<blockquote><p><strong>Theorem (Bubeck §5.1 / Drusvyatskiy §6.1):</strong> Let \(f\) be convex &amp; \(L\)-smooth, \(r\) be closed proper convex, and run ISTA with \(\eta = \frac{1}{L}\). Then for every \(K \ge 1\):</p>
+<ol><li><strong>Monotone descent:</strong> \(\phi(w_{k+1}) \le \phi(w_k) - \dfrac{1}{2L}\|G_{1/L}(w_k)\|_2^2\).</li><li><strong>Convex sublinear rate:</strong> \[\phi(w_K) - \phi(w^\star) \;\le\; \frac{L\|w_0 - w^\star\|_2^2}{2 K} \;=\; O\!\left(\frac{1}{K}\right).\]</li><li><strong>Strongly convex \(f\) (\(\mu &gt; 0\)):</strong> \(\|w_K - w^\star\|_2^2 \le \left(1 - \dfrac{\mu}{L}\right)^{\!K}\|w_0 - w^\star\|_2^2\) (linear convergence!).</li></ol></blockquote>
+<ul><li><strong>Takeaway:</strong> By handling \(r(w)\) implicitly through its prox, ISTA <strong>completely bypasses</strong> the \(O(1/\sqrt{K})\) nonsmooth bottleneck! <em>(Full proof in Appendix A.)</em></li></ul>
+<div class="nb-sec-tag">3 · FISTA Acceleration</div><h2 id="fista-optimal-o-1-k-acceleration-for-composite-problems"><span class="sec-num">§8</span>FISTA: Optimal O(1/K²) Acceleration for Composite Problems</h2><p>Just as Nesterov accelerated smooth GD from \(O(1/K)\) to \(O(1/K^2)\) in Lecture 9, <strong>Beck &amp; Teboulle (2009)</strong> introduced <strong>FISTA</strong> (<em>Fast ISTA</em>, Bubeck §5.1):</p>
+<p>Initialize \(y_0 = w_0\), \(t_0 = 1\). For \(k = 0, 1, \dots\): \[w_{k+1} = \operatorname{prox}_{\frac{1}{L} r}\!\left(y_k - \frac{1}{L}\nabla f(y_k)\right), \qquad t_{k+1} = \frac{1 + \sqrt{1 + 4 t_k^2}}{2}, \qquad y_{k+1} = w_{k+1} + \frac{t_k - 1}{t_{k+1}}(w_{k+1} - w_k).\]</p>
+<blockquote><p><strong>Theorem (Beck–Teboulle 2009 / Bubeck Thm. 5.1):</strong> Under the same convex \(L\)-smooth + convex \(r\) assumptions as ISTA, FISTA achieves: \[\phi(w_K) - \phi(w^\star) \;\le\; \frac{2 L \|w_0 - w^\star\|_2^2}{(K + 1)^2} \;=\; O\!\left(\frac{1}{K^2}\right).\]</p></blockquote>
+<ul><li><strong>Free speedup:</strong> Same cost per step as ISTA (1 gradient + 1 prox), <strong>quadratic iteration reduction</strong> (\(10^3 \to 32\) steps for \(\varepsilon = 10^{-3}\)), and every \(w_k\) is still <strong>strictly sparse</strong> (output of \(\operatorname{prox}\))!</li><li><strong>Note:</strong> Like smooth AGD, FISTA is <strong>non-monotone</strong> (small objective ripples)—optional adaptive restarts smooth them out in practice.</li></ul>
+<div class="nb-sec-tag">3 · Interactive Visualization</div><h2 id="ista-vs-fista-on-2d-lasso-sparsity-o-1-k-speedup"><span class="sec-num">§9</span>ISTA vs. FISTA on 2D LASSO: Sparsity &amp; O(1/K²) Speedup</h2><p>Drag \(\lambda \in [0, 1.8]\) on a rotated 2D LASSO problem: watch iterates snap onto \(w_2 = 0\) and FISTA crush ISTA&#x27;s suboptimality gap!</p>
+<div class="nb-cell" id="cell-l12-nb-plot2"><div class="nb-cell-bar"><span class="nb-in-tag">In [3]: &nbsp;Python</span><button type="button" class="nb-copy-btn" aria-label="Copy Python code">Copy</button></div><pre class="nb-code-pre"><code><span class="tok-com"># Figure 2 reproduction: 2D LASSO — ISTA O(1/K) vs. FISTA O(1/K^2)</span>
+th = np.deg2rad(<span class="tok-num">22.0</span>)
+R = np.array([[np.cos(th), -np.sin(th)], [np.sin(th), np.cos(th)]])
+A = R @ np.diag([<span class="tok-num">1.0</span>, <span class="tok-num">12.0</span>]) @ R.T
+w_ls = np.array([<span class="tok-num">1.9</span>, <span class="tok-num">0.40</span>])
+L = <span class="tok-num">12.0</span>
+eta = <span class="tok-num">1.0</span> / L
+lam = <span class="tok-num">0.8</span>
+
+phi = <span class="tok-kw">lambda</span> w: <span class="tok-num">0.5</span> * <span class="tok-bi">float</span>((w - w_ls) @ A @ (w - w_ls)) + lam * np.<span class="tok-bi">sum</span>(np.<span class="tok-bi">abs</span>(w))
+grad_f = <span class="tok-kw">lambda</span> w: A @ (w - w_ls)
+soft = <span class="tok-kw">lambda</span> z, t: np.sign(z) * np.maximum(np.<span class="tok-bi">abs</span>(z) - t, <span class="tok-num">0.0</span>)
+
+<span class="tok-com"># Reference optimum phi* via 300 FISTA steps</span>
+w_ref, y_ref, t_ref = np.zeros(<span class="tok-num">2</span>), np.zeros(<span class="tok-num">2</span>), <span class="tok-num">1.0</span>
+<span class="tok-kw">for</span> _ <span class="tok-kw">in</span> <span class="tok-bi">range</span>(<span class="tok-num">300</span>):
+    w_new = soft(y_ref - eta * grad_f(y_ref), eta * lam)
+    t_new = <span class="tok-num">0.5</span> * (<span class="tok-num">1.0</span> + np.sqrt(<span class="tok-num">1.0</span> + <span class="tok-num">4.0</span> * t_ref**<span class="tok-num">2</span>))
+    y_ref = w_new + ((t_ref - <span class="tok-num">1.0</span>) / t_new) * (w_new - w_ref)
+    w_ref, t_ref = w_new, t_new
+phi_star = phi(w_ref)
+
+K = <span class="tok-num">40</span>
+w_i, fi = np.array([-<span class="tok-num">0.4</span>, <span class="tok-num">1.0</span>]), [phi(np.array([-<span class="tok-num">0.4</span>, <span class="tok-num">1.0</span>])) - phi_star]
+w_f, y_f, t_f, ff = w_i.copy(), w_i.copy(), <span class="tok-num">1.0</span>, [fi[<span class="tok-num">0</span>]]
+<span class="tok-kw">for</span> _ <span class="tok-kw">in</span> <span class="tok-bi">range</span>(K):
+    w_i = soft(w_i - eta * grad_f(w_i), eta * lam)
+    fi.append(<span class="tok-bi">max</span>(phi(w_i) - phi_star, <span class="tok-num">1e-13</span>))
+    wf_new = soft(y_f - eta * grad_f(y_f), eta * lam)
+    tf_new = <span class="tok-num">0.5</span> * (<span class="tok-num">1.0</span> + np.sqrt(<span class="tok-num">1.0</span> + <span class="tok-num">4.0</span> * t_f**<span class="tok-num">2</span>))
+    y_f = wf_new + ((t_f - <span class="tok-num">1.0</span>) / tf_new) * (wf_new - w_f)
+    w_f, t_f = wf_new, tf_new
+    ff.append(<span class="tok-bi">max</span>(phi(w_f) - phi_star, <span class="tok-num">1e-13</span>))
+
+fig, ax = plt.subplots(figsize=(<span class="tok-num">6.4</span>, <span class="tok-num">3.6</span>))
+ax.semilogy(fi, color=VT_MAROON, lw=<span class="tok-num">2.2</span>, label=<span class="tok-str">&quot;ISTA ($O(1/K)$)&quot;</span>)
+ax.semilogy(ff, color=VT_TEAL, lw=<span class="tok-num">2.4</span>, label=<span class="tok-str">&quot;FISTA ($O(1/K^2)$)&quot;</span>)
+ax.<span class="tok-bi">set</span>(xlabel=<span class="tok-str">&quot;Iteration $k$&quot;</span>, ylabel=<span class="tok-str">r&quot;$\phi(w_k) - \phi^\star$&quot;</span>, ylim=(<span class="tok-num">1e-10</span>, <span class="tok-num">15</span>),
+       title=<span class="tok-str">f&quot;2D LASSO ($\\lambda={lam}$, optimum $w^\\star=({w_ref[0]:.2f}, {w_ref[1]:.2f})$)&quot;</span>)
+ax.legend(frameon=<span class="tok-kw">False</span>)
+plt.tight_layout(); plt.show()</code></pre><div class="nb-output"><div class="nb-out-label">Out [3]:</div><figure class="nb-figure"><img src="figs/l12-nb-plot2-0.png" loading="lazy" alt="Matplotlib figure generated by Lecture 12 cell l12-nb-plot2"></figure></div></div>
+<h2 id="quiz-2-how-ista-fista-beat-the-o-1-k-nonsmooth-barrier" class="nb-quiz-heading">Quiz 2: How ISTA &amp; FISTA Beat the O(1/√K) Nonsmooth Barrier</h2><div class="nb-quiz-card"><p>LASSO \(\phi(w) = \frac{1}{2n}\|Xw - y\|_2^2 + \lambda\|w\|_1\) is <strong>nonsmooth</strong>, yet ISTA achieves \(O(1/K)\) and FISTA achieves \(O(1/K^2)\) instead of \(O(1/\sqrt{K})\). Why does this not violate black-box nonsmooth lower bounds?</p><ul class="nb-quiz-choices"><li><strong>A.</strong> Because \(\lambda\|w\|_1\) is actually differentiable everywhere once \(w_k\) is close to \(w^\star\).</li><li><strong>B.</strong> Because ISTA/FISTA exploit <strong>composite structure</strong>: they linearize only the \(L\)-smooth term \(f\) and solve the nonsmooth \(\lambda\|w\|_1\) term <strong>exactly</strong> via \(\operatorname{prox}\) instead of taking subgradients!</li><li><strong>C.</strong> Because ISTA uses a diminishing step size \(\eta_k = 1/\sqrt{k}\) whereas subgradient descent uses a constant step.</li></ul><details class="nb-dropdown"><summary>Check answer &amp; explanation</summary><div class="nb-dropdown-body"><p><strong>Answer B.</strong> Black-box nonsmooth lower bounds (\(\Omega(1/\sqrt{K})\)) assume access only to arbitrary subgradients of \(\phi\). Proximal gradient uses a <strong>stronger oracle</strong> (\(\nabla f\) + exact \(\operatorname{prox}_{\eta r}\)), keeping \(\eta = 1/L\) constant and inheriting smooth \(O(1/K)\) / \(O(1/K^2)\) rates!</p><p>False — \(\|w\|_1\) is <em>nondifferentiable</em> precisely at the sparse optimum where coordinates equal \(0\)! Reversed: subgradient descent needs diminishing \(\eta_k \propto 1/\sqrt{k}\), whereas ISTA/FISTA use constant step \(\eta = 1/L\)!</p></div></details></div>
+<div class="nb-sec-tag">4 · LASSO Sparsity Geometry</div><h2 id="worked-2d-lasso-path-exact-sparsity-thresholds"><span class="sec-num">§10</span>Worked 2D LASSO Path &amp; Exact Sparsity Thresholds</h2><p>Consider orthogonal-feature LASSO: \(\min_{w\in\mathbb{R}^2}\; \frac{1}{2}(w_1 - 3)^2 + \frac{1}{2}(w_2 - 0.8)^2 + \lambda(|w_1| + |w_2|)\).</p>
+<p>By coordinate-wise soft-thresholding, the exact optimum is \(w^\star(\lambda) = \bigl(\mathcal{S}_\lambda(3),\, \mathcal{S}_\lambda(0.8)\bigr)^\top\):</p>
+<ul><li><strong>\(0 \le \lambda &lt; 0.8\):</strong> both features active — \(w_1^\star = 3 - \lambda\), \(w_2^\star = 0.8 - \lambda\).</li><li><strong>\(0.8 \le \lambda &lt; 3.0\):</strong> <strong>exact feature selection!</strong> \(w_2^\star = \mathbf{0}\) identically while \(w_1^\star = 3 - \lambda &gt; 0\).</li><li><strong>\(\lambda \ge 3.0\):</strong> all weights vanish (\(w^\star = (0, 0)^\top\)).</li></ul>
+<p><strong>General \(\lambda_{\max}\) rule for \(\min_w \frac{1}{2n}\|Xw - y\|_2^2 + \lambda\|w\|_1\):</strong> \[w^\star = 0 \;\Longleftrightarrow\; 0 \in -\frac{1}{n}X^\top y + \lambda[-1, 1]^d \;\Longleftrightarrow\; \lambda \;\ge\; \lambda_{\max} := \frac{1}{n}\|X^\top y\|_\infty.\]</p>
+<p><strong>Contrast with Ridge (\(\frac{\lambda}{2}\|w\|_2^2\)):</strong> \(w_j^{\text{Ridge}}(\lambda) = \frac{c_j}{1+\lambda}\) shrinks smoothly toward \(0\) but <strong>never equals \(0\)</strong> for any finite \(\lambda\)!</p>
+<div class="nb-sec-tag">4 · Interactive Visualization</div><h2 id="3-feature-lasso-regularization-path-vs-smooth-ridge-decay"><span class="sec-num">§11</span>3-Feature LASSO Regularization Path vs. Smooth Ridge Decay</h2><p>Drag \(\lambda\) from \(0\) to \(2.8\): LASSO eliminates features to <strong>exact zero</strong> one by one until \(\lambda_{\max} = 2.6\), while dashed Ridge stays strictly nonzero!</p>
+<div class="nb-cell" id="cell-l12-nb-plot3"><div class="nb-cell-bar"><span class="nb-in-tag">In [4]: &nbsp;Python</span><button type="button" class="nb-copy-btn" aria-label="Copy Python code">Copy</button></div><pre class="nb-code-pre"><code><span class="tok-com"># Figure 3 reproduction: 3-feature correlated LASSO regularization path vs. Ridge</span>
+A = np.array([[<span class="tok-num">1.0</span>, <span class="tok-num">0.25</span>, <span class="tok-num">0.10</span>],
+              [<span class="tok-num">0.25</span>, <span class="tok-num">1.0</span>, <span class="tok-num">0.15</span>],
+              [<span class="tok-num">0.10</span>, <span class="tok-num">0.15</span>, <span class="tok-num">1.0</span>]])
+c = np.array([<span class="tok-num">2.6</span>, <span class="tok-num">1.7</span>, <span class="tok-num">0.95</span>])
+lams = np.linspace(<span class="tok-num">0.0</span>, <span class="tok-num">2.8</span>, <span class="tok-num">70</span>)
+soft = <span class="tok-kw">lambda</span> z, t: np.sign(z) * np.maximum(np.<span class="tok-bi">abs</span>(z) - t, <span class="tok-num">0.0</span>)
+
+W_lasso, W_ridge = [], []
+<span class="tok-kw">for</span> lam <span class="tok-kw">in</span> lams:
+    w = np.zeros(<span class="tok-num">3</span>)
+    <span class="tok-kw">for</span> _ <span class="tok-kw">in</span> <span class="tok-bi">range</span>(<span class="tok-num">300</span>):
+        w = soft(w - <span class="tok-num">0.5</span> * (A @ w - c), <span class="tok-num">0.5</span> * lam)
+    W_lasso.append(w)
+    W_ridge.append(np.linalg.solve(A + lam * np.eye(<span class="tok-num">3</span>), c))
+W_lasso, W_ridge = np.array(W_lasso), np.array(W_ridge)
+
+fig, ax = plt.subplots(figsize=(<span class="tok-num">6.6</span>, <span class="tok-num">3.6</span>))
+cols = [VT_MAROON, VT_TEAL, VT_ORANGE]
+<span class="tok-kw">for</span> j <span class="tok-kw">in</span> <span class="tok-bi">range</span>(<span class="tok-num">3</span>):
+    ax.plot(lams, W_lasso[:, j], color=cols[j], lw=<span class="tok-num">2.4</span>, label=<span class="tok-str">f&quot;LASSO $w_{j+1}^\\star(\\lambda)$&quot;</span>)
+    ax.plot(lams, W_ridge[:, j], <span class="tok-str">&quot;--&quot;</span>, color=cols[j], alpha=<span class="tok-num">0.45</span>, lw=<span class="tok-num">1.6</span>, label=<span class="tok-str">f&quot;Ridge $w_{j+1}$&quot;</span>)
+ax.axvline(np.<span class="tok-bi">max</span>(np.<span class="tok-bi">abs</span>(c)), color=VT_SLATE, ls=<span class="tok-str">&quot;:&quot;</span>, lw=<span class="tok-num">1.3</span>, label=<span class="tok-str">r&quot;$\lambda_{\max}=\|c\|_\infty=2.6$&quot;</span>)
+ax.<span class="tok-bi">set</span>(xlabel=<span class="tok-str">r&quot;Regularization $\lambda$&quot;</span>, ylabel=<span class="tok-str">&quot;Optimal weight $w_j^\\star(\\lambda)$&quot;</span>,
+       title=<span class="tok-str">&quot;LASSO Produces Exact Zeros; Ridge Only Shrinks Asymptotically&quot;</span>)
+ax.legend(frameon=<span class="tok-kw">False</span>, fontsize=<span class="tok-num">8</span>, ncol=<span class="tok-num">2</span>)
+plt.tight_layout(); plt.show()</code></pre><div class="nb-output"><div class="nb-out-label">Out [4]:</div><figure class="nb-figure"><img src="figs/l12-nb-plot3-0.png" loading="lazy" alt="Matplotlib figure generated by Lecture 12 cell l12-nb-plot3"></figure></div></div>
+<div class="nb-sec-tag">4 · Constrained Bridge</div><h2 id="special-case-r-i-s-projected-gradient-descent-pgd"><span class="sec-num">§12</span>Special Case r = I(S): Projected Gradient Descent (PGD)</h2><p>Setting \(r(w) = I_S(w)\) for a closed convex constraint set \(S \subseteq \mathbb{R}^d\) yields <strong>Projected Gradient Descent</strong>: \[w_{k+1} = \Pi_S\bigl(w_k - \eta \nabla f(w_k)\bigr), \qquad \Pi_S(z) := \operatorname*{argmin}_{w \in S} \|w - z\|_2.\]</p>
+<ul><li><strong>Recovers Lecture 6 boundary optimality!</strong> The fixed-point theorem \(w^\star = \Pi_S(w^\star - \eta\nabla f(w^\star))\) becomes: \[-\nabla f(w^\star) \in \partial I_S(w^\star) = N_S(w^\star) \;\Longleftrightarrow\; \nabla f(w^\star)^\top(w - w^\star) \ge 0 \quad \forall w \in S.\]</li><li><strong>Same free guarantees:</strong> PGD inherits ISTA&#x27;s <strong>\(O(1/K)\)</strong> rate (linear when \(f\) is \(\mu\)-strongly convex) and FISTA&#x27;s <strong>\(O(1/K^2)\)</strong> accelerated rate!</li><li><strong>Cheap closed-form projections \(\Pi_S(z)\):</strong></li><li>Nonnegative orthant \(\mathbb{R}_+^d\): \(\max(z, 0)\) · Box \([l, u]\): \(\operatorname{clip}(z, l, u)\) · \(\ell_2\) ball \(\|w\|_2 \le R\): \(\frac{R}{\max(R, \|z\|_2)}z\) · Simplex \(\Delta_d\): \(O(d\log d)\).</li><li><strong>Preview of Unit 4:</strong> What if \(S = \{w : g_i(w) \le 0\}\) is defined by general nonlinear constraints whose projection \(\Pi_S\) has <em>no</em> closed form? That is why we need <strong>KKT conditions &amp; duality</strong> after the Midterm!</li></ul>
+<h2 id="quiz-3-finding-the-exact-zero-solution-threshold" class="nb-quiz-heading">Quiz 3: Finding the Exact Zero-Solution Threshold λₘₐₓ</h2><div class="nb-quiz-card"><p>For LASSO \(\min_{w\in\mathbb{R}^2}\; \frac{1}{2n}\|X w - y\|_2^2 + \lambda\|w\|_1\), suppose \(\frac{1}{n}X^\top y = (2.4,\, -1.5)^\top\). What is the <strong>smallest</strong> \(\lambda\) for which the exact minimizer is \(w^\star = (0, 0)^\top\)?</p><ul class="nb-quiz-choices"><li><strong>A.</strong> \(\lambda_{\max} = 1.5\) (the smaller correlation magnitude).</li><li><strong>B.</strong> \(\lambda_{\max} = 2.4\) (since \(0 \in -\frac{1}{n}X^\top y + \lambda[-1,1]^2 \iff \lambda \ge \|\frac{1}{n}X^\top y\|_\infty = 2.4\)).</li><li><strong>C.</strong> \(\lambda_{\max} = \sqrt{2.4^2 + 1.5^2} \approx 2.83\) (the Euclidean norm of \(\frac{1}{n}X^\top y\)).</li></ul><details class="nb-dropdown"><summary>Check answer &amp; explanation</summary><div class="nb-dropdown-body"><p><strong>Answer B.</strong> At \(w = 0\), \(\nabla f(0) = -\frac{1}{n}X^\top y = (-2.4,\, 1.5)^\top\) and \(\partial(\lambda\|0\|_1) = [-\lambda, \lambda]^2\). Hence \(0 \in \nabla f(0) + [-\lambda, \lambda]^2 \iff \lambda \ge \max(|2.4|, |-1.5|) = 2.4\)!</p><p>At \(\lambda = 1.5\), coordinate \(1\) still has \(|-2.4| &gt; 1.5\), so \(w_1^\star &gt; 0\) remains active. The dual norm of \(\|\cdot\|_1\) is the <strong>\(\ell_\infty\) norm</strong> \(\max_j |c_j|\), not the Euclidean \(\ell_2\) norm!</p></div></details></div>
+<div class="nb-sec-tag">Summary &amp; Unit 2 Wrap-Up</div><h2 id="summary-readings-midterm-preview">Summary, Readings &amp; Midterm Preview</h2><div class="ise-grid-2">
+  <div class="ise-card">
+    <h3>Key Takeaways</h3>
+    <ul>
+      <li><strong>Composite splitting:</strong> linearize smooth \(f\), keep nonsmooth \(r\) exact \(\implies\) \(w_{k+1} = \operatorname{prox}_{\eta r}(w_k - \eta\nabla f(w_k))\).</li>
+      <li><strong>Grand unification:</strong> \(r=0 \to\) GD, \(r=I_S \to\) Projected GD, \(r=\lambda\|w\|_1 \to\) ISTA (soft-thresholding).</li>
+      <li><strong>Optimal rates:</strong> ISTA hits <strong>\(O(1/K)\)</strong> and FISTA hits <strong>\(O(1/K^2)\)</strong> while delivering exact sparsity at every step!</li>
+    </ul>
+  </div>
+  <div class="ise-card tone-teal">
+    <h3>Readings &amp; Upcoming Schedule</h3>
+    <ul>
+      <li><strong>Primary:</strong> <a href="https://arxiv.org/pdf/1405.4980" target="_blank" rel="noopener">Bubeck</a> §5.1 (3 pp, ISTA &amp; FISTA).</li>
+      <li><strong>Optional:</strong> <a href="https://sites.math.washington.edu/~ddrusv/crs/Math_516_2021/bookwithindex.pdf" target="_blank" rel="noopener">Drusvyatskiy</a> §6.1 (Proximal gradient analysis).</li>
+      <li><strong>Next week:</strong> <em>Meeting 13 (Tue Mar 2)</em> Midterm Review · <em>Meeting 14 (Thu Mar 4)</em> <strong>Midterm Exam</strong> (Units 1–2)!</li>
+    </ul>
+  </div>
+</div>
+<blockquote><p><strong>Self-study check:</strong> Starting at \(w_0 = (0, 0)^\top\) on \(f(w) = \frac{1}{2}(w_1 - 3)^2 + \frac{1}{2}(w_2 - 0.8)^2\), \(r(w) = \|w\|_1\) (\(L = 1, \eta = 1\)), compute \(w_1\) in 1 ISTA step!</p></blockquote>
+<details class="nb-dropdown"><summary>Show worked derivation / answer</summary><div class="nb-dropdown-body"><p>\(\nabla f(0) = (-3, -0.8)^\top \implies z_0 = w_0 - \nabla f(0) = (3, 0.8)^\top\). Soft-thresholding with \(\eta\lambda = 1\): <strong>\(w_1 = (\mathcal{S}_1(3),\, \mathcal{S}_1(0.8))^\top = (2,\, 0)^\top = w^\star\)</strong> in 1 exact step!</p></div></details>
+<div class="nb-sec-tag">Appendix · ISTA Convergence Proof (Drusvyatskiy §6.1.1)</div><h2 id="appendix-a-proof-of-ista-s-o-1-k-convergence-rate">Appendix A: Proof of ISTA’s O(1/K) Convergence Rate</h2><p>Let \(\eta = \frac{1}{L}\), \(w^+ := \operatorname{prox}_{\eta r}(w - \eta\nabla f(w))\), and \(G := \frac{1}{\eta}(w - w^+)\), so \(w^+ = w - \eta G\).</p>
+<ol><li><strong>Proximal optimality &amp; convex underestimators:</strong> By definition of \(\operatorname{prox}_{\eta r}\), \(G - \nabla f(w) \in \partial r(w^+)\). For any \(u \in \mathbb{R}^d\), convexity of \(f\) and \(r\) gives: \[f(w) \le f(u) + \nabla f(w)^\top(w - u), \qquad r(w^+) \le r(u) + (G - \nabla f(w))^\top(w^+ - u).\]</li><li><strong>Smooth Descent Lemma on \(f\):</strong> \(f(w^+) \le f(w) - \eta\nabla f(w)^\top G + \frac{L\eta^2}{2}\|G\|_2^2 = f(w) - \eta\nabla f(w)^\top G + \frac{\eta}{2}\|G\|_2^2\).</li><li><strong>Key proximal-gradient inequality:</strong> Adding the three inequalities cancels \(\nabla f(w)\) identically! \[\phi(w^+) \;\le\; \phi(u) + G^\top(w - u) - \frac{\eta}{2}\|G\|_2^2 \qquad \forall u \in \mathbb{R}^d.\] - Plugging \(u = w\) gives monotone descent \(\phi(w_{k+1}) \le \phi(w_k) - \frac{\eta}{2}\|G_k\|_2^2\). - Plugging \(u = w^\star\) and noting \(G_k^\top(w_k - w^\star) - \frac{\eta}{2}\|G_k\|_2^2 = \frac{1}{2\eta}\bigl(\|w_k - w^\star\|_2^2 - \|w_{k+1} - w^\star\|_2^2\bigr)\): \[K\bigl(\phi(w_K) - \phi(w^\star)\bigr) \;\le\; \sum_{k=0}^{K-1}\bigl(\phi(w_{k+1}) - \phi(w^\star)\bigr) \;\le\; \frac{1}{2\eta}\|w_0 - w^\star\|_2^2 = \frac{L}{2}\|w_0 - w^\star\|_2^2. \quad \square\]</li></ol>
+<div class="nb-sec-tag">Appendix · Unit 2 Synthesis &amp; Midterm Prep</div><h2 id="appendix-b-unit-2-solver-guide-midterm-checklist">Appendix B: Unit 2 Solver Guide &amp; Midterm Checklist</h2><table><thead><tr><th style="text-align:left">Problem Structure</th><th style="text-align:left">Recommended Solver</th><th style="text-align:left">Complexity / Rate</th><th style="text-align:left">Lecture</th></tr></thead><tbody><tr><td style="text-align:left">Smooth convex / nonconvex, huge \(d\)</td><td style="text-align:left"><strong>GD + Armijo</strong> / <strong>Nesterov AGD</strong></td><td style="text-align:left">\(O(1/K)\) / \(O(1/K^2)\); \(\kappa \to \sqrt{\kappa}\)</td><td style="text-align:left">L8–L9</td></tr><tr><td style="text-align:left">Smooth, medium \(d\) (\(\lesssim 10^3\)), high accuracy</td><td style="text-align:left"><strong>Damped / LM Newton</strong></td><td style="text-align:left"><strong>Quadratic</strong> (\(e_k^2\)), \(O(d^3)\)/step</td><td style="text-align:left">L10</td></tr><tr><td style="text-align:left">Smooth, \(d \sim 10^3\text{--}10^6\), gradients only</td><td style="text-align:left"><strong>BFGS / L-BFGS</strong> + Wolfe</td><td style="text-align:left"><strong>Superlinear</strong> (\(O(d^2)\) / \(O(md)\))</td><td style="text-align:left">L10</td></tr><tr><td style="text-align:left">Large sparse SPD linear system \(Qw = b\)</td><td style="text-align:left"><strong>Linear CG / PCG</strong></td><td style="text-align:left">\(\min(d, \sqrt{\kappa}\ln\frac{2}{\varepsilon})\), \(O(\text{nnz})\)</td><td style="text-align:left">L11</td></tr><tr><td style="text-align:left">Composite smooth \(f\) + simple nonsmooth \(r\)</td><td style="text-align:left"><strong>ISTA / FISTA / PGD</strong></td><td style="text-align:left"><strong>\(O(1/K)\) / \(O(1/K^2)\)</strong>, exact sparsity</td><td style="text-align:left">L12</td></tr></tbody></table>
+<p><strong>Midterm Exam Checklist (Units 1 &amp; 2 · Thu Mar 4):</strong></p>
+<ul><li><strong>Unit 1 (L1–L7):</strong> Local/global minimizers, convexity &amp; Weierstrass/coercivity, projections &amp; separating hyperplanes, Hessian PSD &amp; strong convexity (\(\mu\), PL bound), subgradients of \(\ell_1\)/hinge, FONC/SONC/SOSC.</li><li><strong>Unit 2 (L8–L12):</strong> \(L\)-smoothness &amp; Descent Lemma, Armijo/Wolfe, GD &amp; AGD rates + \(\Omega(\sqrt{\kappa})\) lower bound, Newton damping &amp; BFGS secant/SPD, \(Q\)-conjugacy &amp; 2D CG hand calculation, prox operators &amp; ISTA/FISTA.</li></ul>
+<div class="nb-cell" id="cell-l12-nb-verify"><div class="nb-cell-bar"><span class="nb-in-tag">In [5]: &nbsp;Python</span><button type="button" class="nb-copy-btn" aria-label="Copy Python code">Copy</button></div><pre class="nb-code-pre"><code><span class="tok-com"># Verify Quiz 1, Quiz 3, and 1-step ISTA optimality numerically</span>
+soft = <span class="tok-kw">lambda</span> z, t: np.sign(z) * np.maximum(np.<span class="tok-bi">abs</span>(z) - t, <span class="tok-num">0.0</span>)
+<span class="tok-kw">assert</span> np.allclose(soft(np.array([<span class="tok-num">1.5</span>, -<span class="tok-num">0.4</span>, <span class="tok-num">0.2</span>]), <span class="tok-num">0.5</span> * <span class="tok-num">1.0</span>), [<span class="tok-num">1.0</span>, <span class="tok-num">0.0</span>, <span class="tok-num">0.0</span>])
+
+<span class="tok-com"># Verify lambda_max = ||c||_inf = 2.4 forces w* = 0 for A = [[2, 0.5],[0.5, 1]], c = [2.4, -1.5]</span>
+A2 = np.array([[<span class="tok-num">2.0</span>, <span class="tok-num">0.5</span>], [<span class="tok-num">0.5</span>, <span class="tok-num">1.0</span>]])
+c2 = np.array([<span class="tok-num">2.4</span>, -<span class="tok-num">1.5</span>])
+<span class="tok-kw">for</span> lam, expect_zero <span class="tok-kw">in</span> [(<span class="tok-num">2.41</span>, <span class="tok-kw">True</span>), (<span class="tok-num">2.0</span>, <span class="tok-kw">False</span>)]:
+    w = np.zeros(<span class="tok-num">2</span>)
+    <span class="tok-kw">for</span> _ <span class="tok-kw">in</span> <span class="tok-bi">range</span>(<span class="tok-num">300</span>):
+        w = soft(w - <span class="tok-num">0.3</span> * (A2 @ w - c2), <span class="tok-num">0.3</span> * lam)
+    <span class="tok-kw">assert</span> (np.linalg.norm(w) &lt; <span class="tok-num">1e-12</span>) == expect_zero
+<span class="tok-bi">print</span>(<span class="tok-str">&quot;Quiz 1 soft-thresholding and Quiz 3 lambda_max = 2.4 verified!&quot;</span>)</code></pre><div class="nb-output"><div class="nb-out-label">Out [5]:</div><pre class="nb-stdout">Quiz 1 soft-thresholding and Quiz 3 lambda_max = 2.4 verified!</pre></div></div>
+<nav class="book-pager" aria-label="Lecture navigation"><a class="pager-card" href="../lecture-11/notes.html"><span class="pager-dir">← Previous · Lecture 11</span><span class="pager-title">Conjugate Gradient Method</span></a><div></div></nav>
+    </main>
+  </div>
+  <aside class="book-toc" aria-label="On this page"><div class="toc-heading">On this page</div><ul class="toc-list"><li><a href="#outline-learning-goal">Outline &amp; Learning Goal</a></li>
+<li><a href="#composite-models-smooth-loss-simple-nonsmooth-penalty">1. Composite Models: Smooth Loss + Simple Nonsmooth Penalty</a></li>
+<li><a href="#why-vanilla-subgradient-descent-falls-short">2. Why Vanilla Subgradient Descent Falls Short</a></li>
+<li><a href="#completing-the-square-the-proximal-operator">3. Completing the Square ⇒ The Proximal Operator</a></li>
+<li><a href="#canonical-closed-form-prox-operators-grand-unification">4. Canonical Closed-Form Prox Operators: Grand Unification</a></li>
+<li><a href="#soft-thresholding-vs-box-projection-vs-ridge-shrinkage">5. Soft-Thresholding vs. Box Projection vs. Ridge Shrinkage</a></li>
+<li><a href="#quiz-1-computing-the-proximal-step">Quiz 1: Computing the ℓ₁ Proximal Step</a></li>
+<li><a href="#ista-proximal-gradient-fixed-point-optimality">6. ISTA (Proximal Gradient) &amp; Fixed-Point Optimality</a></li>
+<li><a href="#theorem-ista-achieves-o-1-k-matching-smooth-gd">7. Theorem: ISTA Achieves O(1/K) — Matching Smooth GD!</a></li>
+<li><a href="#fista-optimal-o-1-k-acceleration-for-composite-problems">8. FISTA: Optimal O(1/K²) Acceleration for Composite Problems</a></li>
+<li><a href="#ista-vs-fista-on-2d-lasso-sparsity-o-1-k-speedup">9. ISTA vs. FISTA on 2D LASSO: Sparsity &amp; O(1/K²) Speedup</a></li>
+<li><a href="#quiz-2-how-ista-fista-beat-the-o-1-k-nonsmooth-barrier">Quiz 2: How ISTA &amp; FISTA Beat the O(1/√K) Nonsmooth Barrier</a></li>
+<li><a href="#worked-2d-lasso-path-exact-sparsity-thresholds">10. Worked 2D LASSO Path &amp; Exact Sparsity Thresholds</a></li>
+<li><a href="#3-feature-lasso-regularization-path-vs-smooth-ridge-decay">11. 3-Feature LASSO Regularization Path vs. Smooth Ridge Decay</a></li>
+<li><a href="#special-case-r-i-s-projected-gradient-descent-pgd">12. Special Case r = I(S): Projected Gradient Descent (PGD)</a></li>
+<li><a href="#quiz-3-finding-the-exact-zero-solution-threshold">Quiz 3: Finding the Exact Zero-Solution Threshold λₘₐₓ</a></li>
+<li><a href="#summary-readings-midterm-preview">Summary, Readings &amp; Midterm Preview</a></li>
+<li><a href="#appendix-a-proof-of-ista-s-o-1-k-convergence-rate">Appendix A: Proof of ISTA’s O(1/K) Convergence Rate</a></li>
+<li><a href="#appendix-b-unit-2-solver-guide-midterm-checklist">Appendix B: Unit 2 Solver Guide &amp; Midterm Checklist</a></li></ul></aside>
+</div>
+</body>
+</html>

@@ -1,0 +1,288 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Lecture 5: Differentiability, Curvature &amp; Hessian Tests (Notes &amp; Code) · ISE 5406</title>
+<link rel="icon" href="../../assets/mark.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../../assets/notebook.css?v=13">
+<script>
+window.MathJax = {
+  tex: { inlineMath: [['\\(', '\\)']], displayMath: [['\\[', '\\]']] },
+  svg: { fontCache: 'none' },
+  options: { enableMenu: false }
+};
+</script>
+<script defer src="../../assets/math/tex-svg.js?v=13"></script>
+<script defer src="../../assets/notebook.js?v=13"></script>
+</head>
+<body>
+<div class="sb-backdrop" aria-hidden="true"></div>
+<div class="book-shell">
+  <nav class="book-sidebar" aria-label="Course book navigation">
+    <a class="sb-brand" href="../../index.html"><img class="sb-mark" src="../../assets/mark.svg" alt=""><div><div class="sb-title">ISE 5406</div><div class="sb-sub">Optimization II · Spring 2027</div></div></a>
+<div class="sb-quick">
+<a class="sb-link" href="../../index.html"><span>← Course Home</span></a>
+<a class="sb-link" href="../../lectures/lecture-00/index.html"><span>Lecture 0 · Syllabus Slides</span></a>
+<a class="sb-link" href="../../syllabus.pdf"><span>Syllabus (PDF)</span></a>
+<a class="sb-link" href="../../setup.html"><span>Python &amp; Env Setup</span></a>
+</div>
+<div class="sb-section-label">Unit 1 · Models &amp; Convex Analysis</div>
+<div class="sb-quick">
+<a class="sb-link" href="../../lectures/lecture-01/notes.html"><span class="sb-num">L1</span><span>Nonlinear Optimization Models &amp; Minimizers</span></a>
+<a class="sb-link" href="../../lectures/lecture-02/notes.html"><span class="sb-num">L2</span><span>Convex Sets, Compactness &amp; Attainment</span></a>
+<a class="sb-link" href="../../lectures/lecture-03/notes.html"><span class="sb-num">L3</span><span>Projection &amp; Separating Hyperplanes</span></a>
+<a class="sb-link" href="../../lectures/lecture-04/notes.html"><span class="sb-num">L4</span><span>Convex Functions, Minimizer Sets &amp; Nonattainment</span></a>
+<a class="sb-link active" href="../../lectures/lecture-05/notes.html"><span class="sb-num">L5</span><span>Differentiability, Curvature &amp; Hessian Tests</span></a>
+<a class="sb-link" href="../../lectures/lecture-06/notes.html"><span class="sb-num">L6</span><span>Subgradients &amp; Convex Optimality</span></a>
+<a class="sb-link" href="../../lectures/lecture-07/notes.html"><span class="sb-num">L7</span><span>Strong Convexity &amp; Unconstrained Local Tests</span></a>
+</div>
+<div class="sb-section-label">Unit 2 · Deterministic Algorithms</div>
+<div class="sb-quick">
+<a class="sb-link" href="../../lectures/lecture-08/notes.html"><span class="sb-num">L8</span><span>Gradient Descent &amp; Line Search</span></a>
+<a class="sb-link" href="../../lectures/lecture-09/notes.html"><span class="sb-num">L9</span><span>Convergence Rates, Conditioning &amp; Acceleration</span></a>
+<a class="sb-link" href="../../lectures/lecture-10/notes.html"><span class="sb-num">L10</span><span>Newton’s Method &amp; Quasi-Newton (BFGS)</span></a>
+<a class="sb-link" href="../../lectures/lecture-11/notes.html"><span class="sb-num">L11</span><span>Conjugate Gradient Method</span></a>
+<a class="sb-link" href="../../lectures/lecture-12/notes.html"><span class="sb-num">L12</span><span>Proximal Gradient &amp; ℓ₁ Regularization (LASSO)</span></a>
+</div>
+  </nav>
+  <div class="book-main">
+    <header class="book-topbar">
+      <div class="tb-left">
+        <button type="button" class="tb-menu-btn" data-sb-toggle aria-expanded="false" aria-label="Toggle lecture menu">☰</button>
+        <div class="tb-crumb"><strong>Lecture 5</strong> · Notes &amp; Code</div>
+      </div>
+      <div class="tb-actions">
+        <a class="tb-btn tb-btn-colab" href="https://colab.research.google.com/github/JasonJiaxiangLi/ISE-5406/blob/gh-pages/lectures/lecture-05/lecture-05.ipynb" target="_blank" rel="noopener" title="Launch an interactive runnable copy in Google Colab"><svg viewBox="0 0 24 24" aria-hidden="true"><polygon points="5 3 19 12 5 21 5 3"/></svg> Open in Colab</a><a class="tb-btn" href="lecture-05.ipynb" download title="Download pre-executed Jupyter notebook"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M4 16v4h16v-4"/></svg> .ipynb</a><a class="tb-btn tb-btn-slides" href="index.html" title="Open interactive 16:9 presentation slides"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2" y="3" width="20" height="14" rx="2"/><path d="M8 21h8m-4-4v4"/></svg> Slides</a>
+      </div>
+    </header>
+    <main class="book-article">
+      <div class="nb-doc-header"><div class="nb-overline">ISE 5406 · Optimization II · Unit 1 · Lecture 5</div><h1>Lecture 5 — Differentiability, Curvature &amp; Hessian Tests</h1><div class="nb-reading-box"><strong>Reading:</strong> <a href="https://web.stanford.edu/~boyd/cvxbook/" target="_blank" rel="noopener">Boyd &amp; Vandenberghe</a> §3.1.3–3.1.4 (3 pp) &nbsp;·&nbsp; <em>Optional:</em> <a href="https://sites.math.washington.edu/~ddrusv/crs/Math_516_2021/bookwithindex.pdf" target="_blank" rel="noopener">Drusvyatskiy</a> §1.6–1.7</div><div class="nb-toolbar-row"><span class="nb-meta-pill">Executed Python outputs &amp; Matplotlib figures embedded below · <a href="../../setup.html">Python &amp; Colab Setup</a></span><button type="button" class="nb-expand-btn" data-expand-all>Expand all proofs &amp; answers</button></div></div>
+<p>In Lecture 4 we tested convexity using the global chord inequality. When \(f\) is differentiable (\(C^1\)) or twice differentiable (\(C^2\)), calculus gives far sharper tests:</p>
+<ol><li><strong>First-order test:</strong> \(f\) is convex \(\iff\) every tangent hyperplane globally underestimates \(f\) \(\iff\) \(\nabla f\) is monotone.</li><li><strong>Second-order test:</strong> \(f\) is convex \(\iff \nabla^2 f(w) \succeq 0\) everywhere (\(\nabla^2 f \succ 0\) is sufficient—not necessary!—for strict convexity).</li><li><strong>ML insight:</strong> Computing \(\nabla^2 F = \frac{1}{n}X^\top X\) reveals why correlated features create flat valleys of nonunique least-squares weights, and how Ridge shifts every eigenvalue by \(+\lambda\).</li></ol>
+<div class="nb-cell" id="cell-l05-nb-setup"><div class="nb-cell-bar"><span class="nb-in-tag">In [1]: &nbsp;Python</span><button type="button" class="nb-copy-btn" aria-label="Copy Python code">Copy</button></div><pre class="nb-code-pre"><code><span class="tok-kw">import</span> numpy <span class="tok-kw">as</span> np
+<span class="tok-kw">import</span> matplotlib.pyplot <span class="tok-kw">as</span> plt
+
+VT_MAROON = <span class="tok-str">&quot;#861f41&quot;</span>
+VT_ORANGE = <span class="tok-str">&quot;#e87722&quot;</span>
+VT_TEAL   = <span class="tok-str">&quot;#096c70&quot;</span>
+VT_SLATE  = <span class="tok-str">&quot;#334155&quot;</span>
+plt.rcParams.update({<span class="tok-str">&quot;axes.spines.top&quot;</span>: <span class="tok-kw">False</span>, <span class="tok-str">&quot;axes.spines.right&quot;</span>: <span class="tok-kw">False</span>, <span class="tok-str">&quot;font.size&quot;</span>: <span class="tok-num">10</span>})</code></pre></div>
+<div class="nb-sec-tag">Lecture 5 · Outline</div><h2 id="outline-learning-goals">Outline &amp; Learning Goals</h2><div class="ise-grid-4">
+  <div class="ise-card">
+    <span class="ise-unit-badge">1 · Calculus</span>
+    <h3>Gradients &amp; Taylor</h3>
+    <p>Directional derivatives, first- and second-order Taylor expansions in \(\mathbb{R}^d\).</p>
+  </div>
+  <div class="ise-card tone-teal">
+    <span class="ise-unit-badge">2 · First Order</span>
+    <h3>Tangent &amp; Monotonicity</h3>
+    <p>Global tangent underestimator \(f(y) \ge f(w) + \nabla f(w)^\top(y-w)\).</p>
+  </div>
+  <div class="ise-card tone-orange">
+    <span class="ise-unit-badge">3 · Second Order</span>
+    <h3>PSD Matrices &amp; Hessians</h3>
+    <p>Eigenvalue tests, \(\nabla^2 f \succeq 0\), and the \(w^4\) strict-convexity pitfall.</p>
+  </div>
+  <div class="ise-card tone-blue">
+    <span class="ise-unit-badge">4 · ML Curvature</span>
+    <h3>Least Squares &amp; Logistic</h3>
+    <p>Correlated features (\(\ker(X)\ne\{0\}\)), Ridge eigenvalue shift, and logistic Hessians.</p>
+  </div>
+</div>
+<blockquote><p>Goal: certify convexity via first- and second-order tests, and interpret Hessian eigenvalues on least-squares and logistic-regression losses.</p></blockquote>
+<div class="nb-sec-tag">Multivariable Calculus · Foundations</div><h2 id="directional-derivatives-and-taylor-expansions"><span class="sec-num">§1</span>Directional Derivatives and Taylor Expansions</h2><p>Let \(f : S \to \mathbb{R}\) on open \(S \subseteq \mathbb{R}^d\), \(w \in S\), and direction \(d \in \mathbb{R}^d\):</p>
+<ul><li><strong>Directional derivative:</strong> \(f'(w; d) := \lim_{t \downarrow 0} \dfrac{f(w + td) - f(w)}{t}\). If \(f \in C^1\), then \(f'(w; d) = \nabla f(w)^\top d\).</li><li><strong>First-order Taylor (\(f \in C^1\)):</strong> For \(w + d \in S\), \(\exists\, \xi\) on the segment \([w, w+d]\) with \[f(w + d) = f(w) + \nabla f(\xi)^\top d = f(w) + \nabla f(w)^\top d + o(\|d\|_2).\]</li><li><strong>Second-order Taylor (\(f \in C^2\), symmetric Hessian \(\nabla^2 f(w) = [\partial^2 f / \partial w_i \partial w_j]\)):</strong> \[f(w + d) = f(w) + \nabla f(w)^\top d + \tfrac{1}{2} d^\top \nabla^2 f(\xi)\, d \qquad (\xi \in [w, w+d]).\]</li></ul>
+<blockquote><p>Along any line \(g(t) = f(w + td)\), the chain rule reduces multivariable curvature to 1D calculus: \(g'(t) = \nabla f(w+td)^\top d\) and \(g''(t) = d^\top \nabla^2 f(w+td)\, d\)!</p></blockquote>
+<div class="nb-sec-tag">Differentiable Convexity · First Order</div><h2 id="first-order-characterizations-of-convexity"><span class="sec-num">§2</span>First-Order Characterizations of Convexity</h2><p><strong>Theorem (First-Order Convexity).</strong> Let \(S \subseteq \mathbb{R}^d\) be open and convex, and let \(f \in C^1(S)\). The following three statements are equivalent:</p>
+<ol><li>\(f\) is <strong>convex</strong> on \(S\).</li><li><strong>Global tangent underestimator:</strong> \[f(y) \ge f(w) + \nabla f(w)^\top(y - w) \qquad \forall\, w, y \in S.\]</li><li><strong>Gradient monotonicity:</strong> \[\bigl(\nabla f(y) - \nabla f(w)\bigr)^\top(y - w) \ge 0 \qquad \forall\, w, y \in S.\]</li></ol>
+<ul><li><strong>Strict convexity:</strong> Replace \(\ge\) with strict \(&gt;\) for all \(y \ne w\) in (2) or (3).</li><li><strong>Immediate optimality payoff:</strong> If \(f\) is convex and \(\nabla f(w^\star) = 0\), then (2) immediately gives \(f(y) \ge f(w^\star)\;\forall y \in S\) (\(w^\star\) is globally optimal in one line!).</li></ul>
+<div class="nb-sec-tag">Differentiable Convexity · Worked Proof</div><h2 id="proof-of-the-global-tangent-underestimator"><span class="sec-num">§3</span>Proof of the Global Tangent Underestimator</h2><ul><li><strong>\((1) \implies (2)\):</strong> Assume \(f\) is convex. For any \(w, y \in S\) and \(\lambda \in (0, 1)\), \[f\bigl(w + \lambda(y - w)\bigr) \le (1-\lambda)f(w) + \lambda f(y) \;\implies\; \frac{f(w + \lambda(y-w)) - f(w)}{\lambda} \le f(y) - f(w).\] Letting \(\lambda \downarrow 0\) yields \(\nabla f(w)^\top(y - w) \le f(y) - f(w)\).</li></ul>
+<blockquote><p><strong>\((2) \implies (1)\):</strong> Let \(w_1, w_2 \in S\), \(\lambda \in [0,1]\), and set \(w_\lambda = (1-\lambda)w_1 + \lambda w_2\). Apply inequality (2) twice—anchored at \(w = w_\lambda\)—to prove \(f(w_\lambda) \le (1-\lambda)f(w_1) + \lambda f(w_2)\).</p></blockquote>
+<details class="nb-dropdown"><summary>Show worked derivation / answer</summary><div class="nb-dropdown-body"><p>Apply (2) at base point \(w_\lambda\) to \(y = w_1\) and \(y = w_2\): \[f(w_1) \ge f(w_\lambda) + \nabla f(w_\lambda)^\top(w_1 - w_\lambda), \qquad f(w_2) \ge f(w_\lambda) + \nabla f(w_\lambda)^\top(w_2 - w_\lambda).\] Multiply the first by \((1-\lambda) \ge 0\), the second by \(\lambda \ge 0\), and add: since \((1-\lambda)(w_1 - w_\lambda) + \lambda(w_2 - w_\lambda) = 0\), the gradient terms cancel, leaving \((1-\lambda)f(w_1) + \lambda f(w_2) \ge f(w_\lambda)\). \(\square\)</p></div></details>
+<div class="nb-sec-tag">Differentiable Convexity · Interactive Test</div><h2 id="testing-the-global-tangent-underestimator"><span class="sec-num">§4</span>Testing the Global Tangent Underestimator</h2><p>Switch between convex and nonconvex functions and drag anchor \(w_0\) and probe \(y\): check whether \(f(y) \ge T_{w_0}(y) = f(w_0) + f'(w_0)(y - w_0)\) everywhere.</p>
+<div class="nb-cell" id="cell-l05-nb-fig1"><div class="nb-cell-bar"><span class="nb-in-tag">In [2]: &nbsp;Python</span><button type="button" class="nb-copy-btn" aria-label="Copy Python code">Copy</button></div><pre class="nb-code-pre"><code><span class="tok-com"># Figure 5.1: Global tangent underestimator for convex vs. nonconvex 1D objectives</span>
+w = np.linspace(-<span class="tok-num">2.0</span>, <span class="tok-num">2.5</span>, <span class="tok-num">300</span>)
+fig, axes = plt.subplots(<span class="tok-num">1</span>, <span class="tok-num">2</span>, figsize=(<span class="tok-num">8.8</span>, <span class="tok-num">3.3</span>), dpi=<span class="tok-num">130</span>)
+
+<span class="tok-com"># Convex: log(1+e^-w) + 0.15 w^2 at w0 = 0.5</span>
+fc = <span class="tok-kw">lambda</span> x: np.log1p(np.exp(-x)) + <span class="tok-num">0.15</span> * x**<span class="tok-num">2</span>
+dfc = <span class="tok-kw">lambda</span> x: -<span class="tok-num">1.0</span> / (<span class="tok-num">1</span> + np.exp(x)) + <span class="tok-num">0.30</span> * x
+w0 = <span class="tok-num">0.5</span>
+axes[<span class="tok-num">0</span>].plot(w, fc(w), color=VT_MAROON, lw=<span class="tok-num">2.4</span>, label=<span class="tok-str">r&quot;$f(w)$&quot;</span>)
+axes[<span class="tok-num">0</span>].plot(w, fc(w0) + dfc(w0) * (w - w0), color=VT_TEAL, lw=<span class="tok-num">2.0</span>, ls=<span class="tok-str">&quot;--&quot;</span>, label=<span class="tok-str">r&quot;$T_{w_0}(w)$ (always below)&quot;</span>)
+axes[<span class="tok-num">0</span>].scatter([w0], [fc(w0)], color=VT_ORANGE, s=<span class="tok-num">55</span>, zorder=<span class="tok-num">5</span>)
+axes[<span class="tok-num">0</span>].set_ylim(-<span class="tok-num">0.2</span>, <span class="tok-num">3.0</span>); axes[<span class="tok-num">0</span>].set_title(<span class="tok-str">&quot;Convex: Tangent Globally Underestimates&quot;</span>, fontweight=<span class="tok-str">&quot;bold&quot;</span>)
+
+<span class="tok-com"># Nonconvex: 0.25 w^4 - (1/3) w^3 - w^2 + 3 at w0 = 0.0</span>
+fn = <span class="tok-kw">lambda</span> x: <span class="tok-num">0.25</span> * x**<span class="tok-num">4</span> - (<span class="tok-num">1</span>/<span class="tok-num">3</span>) * x**<span class="tok-num">3</span> - x**<span class="tok-num">2</span> + <span class="tok-num">3</span>
+dfn = <span class="tok-kw">lambda</span> x: x**<span class="tok-num">3</span> - x**<span class="tok-num">2</span> - <span class="tok-num">2</span> * x
+u0 = -<span class="tok-num">0.3</span>
+axes[<span class="tok-num">1</span>].plot(w, fn(w), color=VT_MAROON, lw=<span class="tok-num">2.4</span>, label=<span class="tok-str">r&quot;$f(w)$&quot;</span>)
+axes[<span class="tok-num">1</span>].plot(w, fn(u0) + dfn(u0) * (w - u0), color=<span class="tok-str">&quot;#b52b3b&quot;</span>, lw=<span class="tok-num">2.0</span>, ls=<span class="tok-str">&quot;--&quot;</span>, label=<span class="tok-str">r&quot;$T_{w_0}(w)$ (crosses graph!)&quot;</span>)
+axes[<span class="tok-num">1</span>].scatter([u0], [fn(u0)], color=VT_ORANGE, s=<span class="tok-num">55</span>, zorder=<span class="tok-num">5</span>)
+axes[<span class="tok-num">1</span>].set_ylim(<span class="tok-num">0</span>, <span class="tok-num">5.0</span>); axes[<span class="tok-num">1</span>].set_title(<span class="tok-str">&quot;Nonconvex: Tangent Cuts Above Curve&quot;</span>, fontweight=<span class="tok-str">&quot;bold&quot;</span>)
+
+<span class="tok-kw">for</span> ax <span class="tok-kw">in</span> axes:
+    ax.set_xlabel(<span class="tok-str">r&quot;$w$&quot;</span>); ax.grid(alpha=<span class="tok-num">0.22</span>); ax.legend(frameon=<span class="tok-kw">False</span>, fontsize=<span class="tok-num">8</span>)
+plt.tight_layout(); plt.show()</code></pre><div class="nb-output"><div class="nb-out-label">Out [2]:</div><figure class="nb-figure"><img src="figs/l05-nb-fig1-0.png" loading="lazy" alt="Matplotlib figure generated by Lecture 5 cell l05-nb-fig1"></figure></div></div>
+<h2 id="quiz-1-tangent-inequality-gradient-monotonicity" class="nb-quiz-heading">Quiz 1: Tangent Inequality &amp; Gradient Monotonicity</h2><div class="nb-quiz-card"><p>Let \(f \in C^1(\mathbb{R}^d)\) be convex. If \(\nabla f(w^\star) = 0\), what does the first-order convexity inequality immediately imply?</p><ul class="nb-quiz-choices"><li><strong>A.</strong> \(w^\star\) is a local minimizer, but we still need the Hessian to check global optimality.</li><li><strong>B.</strong> \(f(y) \ge f(w^\star)\) for every \(y \in \mathbb{R}^d\), so \(w^\star\) is immediately a <strong>global minimizer</strong>.</li><li><strong>C.</strong> \(w^\star\) is necessarily the <strong>unique</strong> global minimizer of \(f\).</li></ul><details class="nb-dropdown"><summary>Check answer &amp; explanation</summary><div class="nb-dropdown-body"><p><strong>Answer B.</strong> Plugging \(\nabla f(w^\star) = 0\) into \(f(y) \ge f(w^\star) + \nabla f(w^\star)^\top(y - w^\star)\) directly gives \(f(y) \ge f(w^\star)\) for all \(y \in \mathbb{R}^d\).</p><p>No Hessian is needed for global optimality of a convex function—first-order stationarity is already globally sufficient! Uniqueness requires <em>strict</em> convexity; e.g., \(f(w_1, w_2) = w_1^2\) has \(\nabla f = 0\) along the entire \(w_2\)-axis.</p></div></details></div>
+<div class="nb-sec-tag">Linear Algebra · Curvature Matrices</div><h2 id="positive-semidefinite-psd-and-positive-definite-pd-matrices"><span class="sec-num">§5</span>Positive Semidefinite (PSD) and Positive Definite (PD) Matrices</h2><p>Let \(H = H^\top \in \mathbb{R}^{d\times d}\) be a symmetric matrix (all eigenvalues \(\lambda_1, \dots, \lambda_d\) are real).</p>
+<div class="ise-grid-2">
+  <div class="ise-card">
+    <h3>PSD (\(H \succeq 0\))</h3>
+    <ul>
+      <li>\(d^\top H d \ge 0\) for all \(d \in \mathbb{R}^d\).</li>
+      <li>\(\iff \lambda_{\min}(H) \ge 0\) (all eigenvalues \(\ge 0\)).</li>
+      <li>\(2\times 2\) test: \(a \ge 0,\; c \ge 0,\; ac - b^2 \ge 0\).</li>
+    </ul>
+  </div>
+  <div class="ise-card tone-teal">
+    <h3>PD (\(H \succ 0\))</h3>
+    <ul>
+      <li>\(d^\top H d &gt; 0\) for all \(d \ne 0\).</li>
+      <li>\(\iff \lambda_{\min}(H) &gt; 0\) (all eigenvalues \(&gt; 0\)).</li>
+      <li>\(2\times 2\) test: \(a &gt; 0\) and \(ac - b^2 &gt; 0\).</li>
+    </ul>
+  </div>
+</div>
+<ul><li><strong>Gram matrices are ALWAYS PSD:</strong> For any matrix \(X \in \mathbb{R}^{n\times d}\), \[d^\top (X^\top X) d = \|Xd\|_2^2 \ge 0 \quad \forall\, d \in \mathbb{R}^d,\] with \(X^\top X \succ 0 \iff \ker(X) = \{0\}\) (columns of \(X\) are linearly independent!).</li></ul>
+<div class="nb-sec-tag">Differentiable Convexity · Second Order</div><h2 id="second-order-hessian-characterization-of-convexity"><span class="sec-num">§6</span>Second-Order (Hessian) Characterization of Convexity</h2><p><strong>Theorem (Second-Order Convexity).</strong> Let \(S \subseteq \mathbb{R}^d\) be open and convex, and let \(f \in C^2(S)\).</p>
+<ol><li><strong>Convexity (iff):</strong> \[f \text{ is convex on } S \quad \Longleftrightarrow \quad \nabla^2 f(w) \succeq 0 \quad \forall\, w \in S.\]</li><li><strong>Strict convexity (sufficient only!):</strong> \[\nabla^2 f(w) \succ 0 \quad \forall\, w \in S \quad \Longrightarrow \quad f \text{ is strictly convex on } S.\]</li></ol>
+<p><strong>Classic converse failure:</strong> Consider \(f(w) = w^4\) on \(\mathbb{R}\).</p>
+<ul><li>\(f\) is <strong>strictly convex</strong> on \(\mathbb{R}\) (\(f''(w) = 12w^2 &gt; 0\) for \(w \ne 0\), so \(f'\) is strictly increasing!).</li><li>Yet at \(w = 0\), \(f''(0) = 0\) (NOT strictly positive definite!).</li></ul>
+<blockquote><p>Summary: \(\nabla^2 f \succ 0 \implies \text{strictly convex} \implies \text{convex} \iff \nabla^2 f \succeq 0\).</p></blockquote>
+<div class="nb-sec-tag">Differentiable Convexity · Worked Proof</div><h2 id="proof-of-the-second-order-hessian-characterization"><span class="sec-num">§7</span>Proof of the Second-Order Hessian Characterization</h2><ul><li><strong>(\(\Longleftarrow\)) \(\nabla^2 f \succeq 0 \implies f\) convex:</strong> For any \(w, y \in S\), second-order Taylor gives \(\xi \in [w, y]\) such that \[f(y) = f(w) + \nabla f(w)^\top(y - w) + \underbrace{\tfrac{1}{2}(y - w)^\top \nabla^2 f(\xi)(y - w)}_{\ge\, 0 \text{ since } \nabla^2 f(\xi) \succeq 0} \ge f(w) + \nabla f(w)^\top(y - w).\] By the First-Order Theorem, \(f\) is convex! (And if \(\nabla^2 f \succ 0\), the remainder is strictly \(&gt; 0\) for \(y \ne w \implies\) strictly convex.)</li></ul>
+<blockquote><p><strong>(\(\implies\)) \(f\) convex \(\implies \nabla^2 f(w) \succeq 0\):</strong> Fix \(w \in S\) and any direction \(d \in \mathbb{R}^d\). Use \(f(w + td) \ge f(w) + t\nabla f(w)^\top d\) and Taylor&#x27;s expansion as \(t \downarrow 0\).</p></blockquote>
+<details class="nb-dropdown"><summary>Show worked derivation / answer</summary><div class="nb-dropdown-body"><p>For small \(t &gt; 0\) with \(w + td \in S\), first-order convexity gives \(f(w + td) - f(w) - t\nabla f(w)^\top d \ge 0\). Dividing the second-order Taylor expansion by \(\frac{t^2}{2} &gt; 0\): \[0 \le \frac{f(w + td) - f(w) - t\nabla f(w)^\top d}{t^2 / 2} = d^\top \nabla^2 f(\xi_t)\, d \xrightarrow{t \downarrow 0} d^\top \nabla^2 f(w)\, d\] by continuity of \(\nabla^2 f\). Since \(d \in \mathbb{R}^d\) was arbitrary, \(\nabla^2 f(w) \succeq 0\). \(\square\)</p></div></details>
+<div class="nb-sec-tag">Curvature · Interactive 2D Quadratics</div><h2 id="hessian-eigenvalues-and-2d-quadratic-geometry"><span class="sec-num">§8</span>Hessian Eigenvalues and 2D Quadratic Geometry</h2><p>Adjust the symmetric Hessian \(H = \begin{bmatrix}a &amp; b \\ b &amp; c\end{bmatrix}\) for \(f(w) = \tfrac{1}{2}w^\top H w\) to connect eigenvalues \((\lambda_1, \lambda_2)\) with bowl, valley, and saddle contours.</p>
+<div class="nb-cell" id="cell-l05-nb-fig2"><div class="nb-cell-bar"><span class="nb-in-tag">In [3]: &nbsp;Python</span><button type="button" class="nb-copy-btn" aria-label="Copy Python code">Copy</button></div><pre class="nb-code-pre"><code><span class="tok-com"># Figure 5.2: Contours of f(w) = 0.5 w^T H w for PD bowl, PSD valley, and indefinite saddle</span>
+g = np.linspace(-<span class="tok-num">2.0</span>, <span class="tok-num">2.0</span>, <span class="tok-num">160</span>)
+W1, W2 = np.meshgrid(g, g)
+cases = [
+    (<span class="tok-str">&quot;PD Bowl (λ = 3, 1)&quot;</span>, np.array([[<span class="tok-num">3.0</span>, <span class="tok-num">0.0</span>], [<span class="tok-num">0.0</span>, <span class="tok-num">1.0</span>]])),
+    (<span class="tok-str">&quot;PSD Valley (λ = 5, 0)&quot;</span>, np.array([[<span class="tok-num">1.0</span>, <span class="tok-num">2.0</span>], [<span class="tok-num">2.0</span>, <span class="tok-num">4.0</span>]])),
+    (<span class="tok-str">&quot;Indefinite Saddle (λ = 2, -1)&quot;</span>, np.array([[<span class="tok-num">2.0</span>, <span class="tok-num">0.0</span>], [<span class="tok-num">0.0</span>, -<span class="tok-num">1.0</span>]])),
+]
+fig, axes = plt.subplots(<span class="tok-num">1</span>, <span class="tok-num">3</span>, figsize=(<span class="tok-num">9.8</span>, <span class="tok-num">3.0</span>), dpi=<span class="tok-num">130</span>)
+<span class="tok-kw">for</span> ax, (title, H) <span class="tok-kw">in</span> <span class="tok-bi">zip</span>(axes, cases):
+    Z = <span class="tok-num">0.5</span> * (H[<span class="tok-num">0</span>, <span class="tok-num">0</span>] * W1**<span class="tok-num">2</span> + <span class="tok-num">2</span> * H[<span class="tok-num">0</span>, <span class="tok-num">1</span>] * W1 * W2 + H[<span class="tok-num">1</span>, <span class="tok-num">1</span>] * W2**<span class="tok-num">2</span>)
+    cs = ax.contour(W1, W2, Z, levels=<span class="tok-num">10</span>, colors=VT_MAROON, linewidths=<span class="tok-num">1.3</span>)
+    ax.set_aspect(<span class="tok-str">&quot;equal&quot;</span>); ax.set_title(title, fontweight=<span class="tok-str">&quot;bold&quot;</span>)
+    ax.set_xlabel(<span class="tok-str">r&quot;$w_1$&quot;</span>); ax.grid(alpha=<span class="tok-num">0.2</span>)
+axes[<span class="tok-num">0</span>].set_ylabel(<span class="tok-str">r&quot;$w_2$&quot;</span>)
+plt.tight_layout(); plt.show()</code></pre><div class="nb-output"><div class="nb-out-label">Out [3]:</div><figure class="nb-figure"><img src="figs/l05-nb-fig2-0.png" loading="lazy" alt="Matplotlib figure generated by Lecture 5 cell l05-nb-fig2"></figure></div></div>
+<h2 id="quiz-2-hessian-positivity-and-the-w-counterexample" class="nb-quiz-heading">Quiz 2: Hessian Positivity and the w⁴ Counterexample</h2><div class="nb-quiz-card"><p>Let \(H(w) = \nabla^2 f(w)\) for \(f \in C^2(\mathbb{R}^d)\). Which statement is <strong>true</strong>?</p><ul class="nb-quiz-choices"><li><strong>A.</strong> \(f\) is strictly convex on \(\mathbb{R}^d\) if and only if \(\nabla^2 f(w) \succ 0\) for every \(w \in \mathbb{R}^d\).</li><li><strong>B.</strong> \(f(w) = w_1^2 + 4w_1 w_2 + w_2^2\) is convex on \(\mathbb{R}^2\) because its diagonal entries are positive.</li><li><strong>C.</strong> \(\nabla^2 f(w) \succeq 0\;\forall w\) is both necessary and sufficient for convexity, while \(\nabla^2 f(w) \succ 0\;\forall w\) is sufficient (not necessary) for strict convexity.</li></ul><details class="nb-dropdown"><summary>Check answer &amp; explanation</summary><div class="nb-dropdown-body"><p><strong>Answer C.</strong> For \(C^2\) functions on \(\mathbb{R}^d\), convexity is equivalent to \(\nabla^2 f \succeq 0\) everywhere; \(\nabla^2 f \succ 0\) guarantees strict convexity, but \(f(w) = w^4\) shows the converse fails at \(w = 0\).</p><p>Counterexample: \(f(w) = w^4\) is strictly convex on \(\mathbb{R}\), yet \(f''(0) = 0\). Its Hessian \(\begin{bmatrix}2 &amp; 4 \\ 4 &amp; 2\end{bmatrix}\) has determinant \(4 - 16 = -12 &lt; 0\) (eigenvalues \(6, -2\)), so it is an indefinite saddle!</p></div></details></div>
+<div class="nb-sec-tag">ML Application · Rank-Deficient Least Squares</div><h2 id="correlated-features-nonunique-least-squares-weights"><span class="sec-num">§9</span>Correlated Features &amp; Nonunique Least-Squares Weights</h2><p>Consider least squares \(F_0(w) = \frac{1}{2n}\|Xw - y\|_2^2\) with <strong>collinear features</strong> \(x_{i,2} = 2x_{i,1}\): \[X = \begin{bmatrix} 1 &amp; 2 \\ -1 &amp; -2 \end{bmatrix}, \quad y = \begin{bmatrix} 3 \\ -3 \end{bmatrix} \;\implies\; F_0(w) = \tfrac{1}{2}(w_1 + 2w_2 - 3)^2.\]</p>
+<ul><li><strong>Gradient &amp; Hessian:</strong> \(\nabla F_0(w) = \frac{1}{n}X^\top(Xw - y)\) and \[\nabla^2 F_0(w) = \frac{1}{n}X^\top X = \begin{bmatrix} 1 &amp; 2 \\ 2 &amp; 4 \end{bmatrix} \succeq 0 \quad (\text{eigenvalues } \lambda_1 = 5,\; \lambda_2 = 0).\]</li><li><strong>Flat valley:</strong> Every point on the line \(w_1 + 2w_2 = 3\) achieves \(F_0(w) = 0\) (infinitely many optimal weights along \(\ker(X) = \operatorname{span}\{(-2, 1)\}\)!).</li><li><strong>Ridge fix (\(F_\lambda(w) = F_0(w) + \frac{\lambda}{2}\|w\|_2^2\), \(\lambda &gt; 0\)):</strong> \[\nabla^2 F_\lambda(w) = \frac{1}{n}X^\top X + \lambda I \;\implies\; \text{eigenvalues } 5 + \lambda,\; \lambda &gt; 0, \qquad w^\star(\lambda) = \frac{3}{5 + \lambda}(1, 2).\]</li></ul>
+<blockquote><p>Ridge shifts the <strong>entire Hessian spectrum</strong> upward by \(+\lambda\), collapsing the flat valley into a strictly convex bowl with a unique minimizer!</p></blockquote>
+<div class="nb-sec-tag">ML Application · Interactive Conditioning</div><h2 id="from-rank-deficient-valley-to-ridge-bowl"><span class="sec-num">§10</span>From Rank-Deficient Valley to Ridge Bowl</h2><p>Drag \(\lambda \in [0, 2]\) on \(F_\lambda(w) = \tfrac{1}{2}(w_1 + 2w_2 - 3)^2 + \tfrac{\lambda}{2}(w_1^2 + w_2^2)\): watch parallel valley contours close into strictly convex ellipses around \(w^\star(\lambda) = \frac{3}{5+\lambda}(1, 2)\).</p>
+<div class="nb-cell" id="cell-l05-nb-fig3"><div class="nb-cell-bar"><span class="nb-in-tag">In [4]: &nbsp;Python</span><button type="button" class="nb-copy-btn" aria-label="Copy Python code">Copy</button></div><pre class="nb-code-pre"><code><span class="tok-com"># Figure 5.3: Rank-deficient least-squares valley (lambda=0) vs. Ridge bowl (lambda=0.5)</span>
+g1, g2 = np.linspace(-<span class="tok-num">1.0</span>, <span class="tok-num">3.0</span>, <span class="tok-num">160</span>), np.linspace(-<span class="tok-num">0.5</span>, <span class="tok-num">2.5</span>, <span class="tok-num">160</span>)
+W1, W2 = np.meshgrid(g1, g2)
+fig, axes = plt.subplots(<span class="tok-num">1</span>, <span class="tok-num">2</span>, figsize=(<span class="tok-num">9.0</span>, <span class="tok-num">3.4</span>), dpi=<span class="tok-num">130</span>)
+
+<span class="tok-kw">for</span> ax, lam, title <span class="tok-kw">in</span> [(axes[<span class="tok-num">0</span>], <span class="tok-num">0.0</span>, <span class="tok-str">r&quot;$\lambda = 0$: Flat Valley ($\lambda_{\min}=0$)&quot;</span>),
+                       (axes[<span class="tok-num">1</span>], <span class="tok-num">0.6</span>, <span class="tok-str">r&quot;$\lambda = 0.6$: Ridge Bowl ($\lambda_{\min}=0.6$)&quot;</span>)]:
+    Z = <span class="tok-num">0.5</span> * (W1 + <span class="tok-num">2</span> * W2 - <span class="tok-num">3</span>) ** <span class="tok-num">2</span> + <span class="tok-num">0.5</span> * lam * (W1**<span class="tok-num">2</span> + W2**<span class="tok-num">2</span>)
+    ax.contour(W1, W2, Z, levels=np.linspace(<span class="tok-num">0.05</span>, <span class="tok-num">4.5</span>, <span class="tok-num">10</span>), colors=VT_MAROON, linewidths=<span class="tok-num">1.35</span>)
+    <span class="tok-kw">if</span> lam == <span class="tok-num">0</span>:
+        ax.plot(g1, (<span class="tok-num">3</span> - g1) / <span class="tok-num">2</span>, color=VT_TEAL, lw=<span class="tok-num">2.8</span>, label=<span class="tok-str">r&quot;$\operatorname{argmin}: w_1+2w_2=3$&quot;</span>)
+    <span class="tok-kw">else</span>:
+        ws = (<span class="tok-num">3</span> / (<span class="tok-num">5</span> + lam)) * np.array([<span class="tok-num">1.0</span>, <span class="tok-num">2.0</span>])
+        ax.scatter(*ws, color=VT_TEAL, s=<span class="tok-num">70</span>, zorder=<span class="tok-num">5</span>, label=<span class="tok-str">rf&quot;$w^\star = ({ws[0]:.2f}, {ws[1]:.2f})$&quot;</span>)
+    ax.set_aspect(<span class="tok-str">&quot;equal&quot;</span>); ax.set_xlim(-<span class="tok-num">0.8</span>, <span class="tok-num">2.8</span>); ax.set_ylim(-<span class="tok-num">0.3</span>, <span class="tok-num">2.3</span>)
+    ax.set_xlabel(<span class="tok-str">r&quot;$w_1$&quot;</span>); ax.set_title(title, fontweight=<span class="tok-str">&quot;bold&quot;</span>); ax.grid(alpha=<span class="tok-num">0.22</span>); ax.legend(frameon=<span class="tok-kw">False</span>, fontsize=<span class="tok-num">8.5</span>)
+axes[<span class="tok-num">0</span>].set_ylabel(<span class="tok-str">r&quot;$w_2$&quot;</span>)
+plt.tight_layout(); plt.show()</code></pre><div class="nb-output"><div class="nb-out-label">Out [4]:</div><figure class="nb-figure"><img src="figs/l05-nb-fig3-0.png" loading="lazy" alt="Matplotlib figure generated by Lecture 5 cell l05-nb-fig3"></figure></div></div>
+<div class="nb-sec-tag">ML Application · Logistic Curvature</div><h2 id="computing-the-hessian-of-binary-logistic-regression"><span class="sec-num">§11</span>Computing the Hessian of Binary Logistic Regression</h2><p>For \(L(w) = \frac{1}{n}\sum_{i=1}^n \log(1 + e^{-y_i w^\top x_i})\), let \(p_i(w) = \sigma(y_i w^\top x_i) = \frac{1}{1 + e^{-y_i w^\top x_i}} \in (0, 1)\).</p>
+<ul><li><strong>Gradient:</strong> \[\nabla L(w) = -\frac{1}{n}\sum_{i=1}^n \bigl(1 - p_i(w)\bigr) y_i x_i.\]</li><li><strong>Hessian:</strong> Using \(\frac{d}{du}\sigma(u) = \sigma(u)(1-\sigma(u))\) and \(y_i^2 = 1\), \[\nabla^2 L(w) = \frac{1}{n}\sum_{i=1}^{n} \underbrace{p_i(w)\bigl(1 - p_i(w)\bigr)}_{&gt;\, 0}\; x_i x_i^\top = \frac{1}{n} X^\top D(w) X,\] where \(D(w) = \operatorname{diag}\bigl(p_i(1 - p_i)\bigr) \succ 0\).</li></ul>
+<blockquote><p><strong>Immediate conclusions:</strong> For every \(d \in \mathbb{R}^d\), \(d^\top \nabla^2 L(w) d = \frac{1}{n}\sum_i p_i(1-p_i)(x_i^\top d)^2 \ge 0\) (always convex!), and \(L\) is <strong>strictly convex</strong> whenever \(\operatorname{rank}(X) = d\)—yet notice \(p_i(1-p_i) \to 0\) as \(|w^\top x_i| \to \infty\), so \(\lambda_{\min}(\nabla^2 L(w)) \to 0\) (NOT strongly convex without \(\ell_2\) penalty; Lecture 7!).</p></blockquote>
+<div class="nb-sec-tag">Synthesis · Verification Toolkit</div><h2 id="practical-4-step-recipe-for-checking-convexity"><span class="sec-num">§12</span>Practical 4-Step Recipe for Checking Convexity</h2><p>When handed a new objective \(f(w)\) in homework, exams, or research, check in order of lowest effort:</p>
+<div class="ise-grid-4">
+  <div class="ise-card">
+    <span class="ise-unit-badge">Step 1</span>
+    <h3>Preservation Rules</h3>
+    <p>Nonnegative sums, affine maps \(f(Xw+b)\), pointwise \(\max\), and monotone compositions (works even for nonsmooth \(f\)!).</p>
+  </div>
+  <div class="ise-card tone-teal">
+    <span class="ise-unit-badge">Step 2</span>
+    <h3>1D Restriction</h3>
+    <p>Check \(g(t) = f(w + td)\) along every line: \(f\) is convex \(\iff g''(t) \ge 0\) for all \(w, d, t\).</p>
+  </div>
+  <div class="ise-card tone-orange">
+    <span class="ise-unit-badge">Step 3</span>
+    <h3>Hessian PSD Test (\(C^2\))</h3>
+    <p>Verify \(d^\top \nabla^2 f(w) d \ge 0\;\forall d\) (factor as \(X^\top D X\), check eigenvalues, or \(2\times 2\) trace/det).</p>
+  </div>
+  <div class="ise-card tone-blue">
+    <span class="ise-unit-badge">Step 4</span>
+    <h3>Disprove Fast</h3>
+    <p>To show <em>nonconvexity</em>, exhibit ONE pair \((w_1, w_2)\) violating the chord inequality OR ONE point/direction with \(d^\top \nabla^2 f(w) d &lt; 0\).</p>
+  </div>
+</div>
+<h2 id="quiz-3-collinear-features-logistic-hessian-eigenvalues" class="nb-quiz-heading">Quiz 3: Collinear Features &amp; Logistic Hessian Eigenvalues</h2><div class="nb-quiz-card"><p>Suppose a feature matrix \(X \in \mathbb{R}^{n\times d}\) has two identical columns (\(x_{i,2} = x_{i,1}\) for all \(i\)). What holds for \(F_0(w) = \frac{1}{2n}\|Xw - y\|_2^2\) and Ridge \(F_\lambda(w) = F_0(w) + \frac{\lambda}{2}\|w\|_2^2\) (\(\lambda &gt; 0\))?</p><ul class="nb-quiz-choices"><li><strong>A.</strong> \(F_0\) is nonconvex because \(X^\top X\) is singular.</li><li><strong>B.</strong> \(F_0\) is convex with \(\lambda_{\min}(\nabla^2 F_0) = 0\) (nonunique minimizers along \(w_1 + w_2 = \text{const}\)), whereas \(\lambda_{\min}(\nabla^2 F_\lambda) = \lambda &gt; 0\) guarantees a unique minimizer.</li><li><strong>C.</strong> Both \(F_0\) and \(F_\lambda\) have \(\lambda_{\min} = 0\) because \(\lambda I\) does not change zero eigenvalues.</li></ul><details class="nb-dropdown"><summary>Check answer &amp; explanation</summary><div class="nb-dropdown-body"><p><strong>Answer B.</strong> \(\frac{1}{n}X^\top X\) is always PSD even when singular, with zero eigenvalue along \((1, -1, 0, \dots)^\top \in \ker(X)\); adding \(\lambda I\) shifts every eigenvalue by \(+\lambda\), making \(\lambda_{\min}(\nabla^2 F_\lambda) = \lambda &gt; 0\).</p><p>A singular Gram matrix \(X^\top X\) is still positive semidefinite (\(\lambda_{\min} = 0 \ge 0\)), so \(F_0\) remains convex—just not strictly convex. If \(H v = 0\), then \((H + \lambda I)v = \lambda v\), so every zero eigenvalue shifts to \(+\lambda &gt; 0\).</p></div></details></div>
+<div class="nb-sec-tag">Lecture 5 · Summary &amp; Next Meeting</div><h2 id="key-takeaways-readings-preview-of-lecture-6">Key Takeaways, Readings &amp; Preview of Lecture 6</h2><div class="ise-grid-2">
+  <div class="ise-card">
+    <h3>Takeaways</h3>
+    <ul>
+      <li>\(f\in C^1\) convex \(\iff f(y) \ge f(w) + \nabla f(w)^\top(y-w) \iff (\nabla f(y)-\nabla f(w))^\top(y-w) \ge 0\).</li>
+      <li>\(f\in C^2\) convex \(\iff \nabla^2 f(w) \succeq 0\;\forall w\); \(\nabla^2 f \succ 0 \implies\) strictly convex (converse fails: \(w^4\)).</li>
+      <li>Correlated features cause \(\lambda_{\min}(X^\top X) = 0\); Ridge shifts all eigenvalues by \(+\lambda &gt; 0\).</li>
+    </ul>
+  </div>
+  <div class="ise-card tone-teal">
+    <h3>Suggested Readings</h3>
+    <ul>
+      <li><strong>Primary (3 pp):</strong> <a href="https://web.stanford.edu/~boyd/cvxbook/" target="_blank" rel="noopener">Boyd &amp; Vandenberghe</a>, §3.1.3–3.1.4 (tangent &amp; Hessian tests)</li>
+      <li><em>Optional:</em> <a href="https://sites.math.washington.edu/~ddrusv/crs/Math_516_2021/bookwithindex.pdf" target="_blank" rel="noopener">Drusvyatskiy</a>, §1.6–1.7 (derivatives &amp; Taylor bounds)</li>
+      <li><em>Next meeting (Lecture 6):</em> Nonsmooth losses (hinge &amp; \(\ell_1\)), subgradients &amp; convex-set optimality.</li>
+    </ul>
+  </div>
+</div>
+<blockquote><p>Self-study check: Determine all values of \(\alpha \in \mathbb{R}\) for which \(f(w_1, w_2) = 2w_1^2 + 2\alpha w_1 w_2 + 8w_2^2\) is convex (and strictly convex) on \(\mathbb{R}^2\).</p></blockquote>
+<details class="nb-dropdown"><summary>Show worked derivation / answer</summary><div class="nb-dropdown-body"><p>The Hessian is \(\nabla^2 f(w) = \begin{bmatrix}4 &amp; 2\alpha \\ 2\alpha &amp; 16\end{bmatrix}\). Diagonal entries are positive, and \(\det(\nabla^2 f) = 64 - 4\alpha^2 = 4(16 - \alpha^2)\). Hence \(f\) is <strong>convex</strong> iff \(|\alpha| \le 4\) and <strong>strictly convex</strong> iff \(|\alpha| &lt; 4\).</p></div></details>
+<div class="nb-sec-tag">Appendix · Complete Equivalence Proof</div><h2 id="appendix-a-proving-gradient-monotonicity-convexity">Appendix A: Proving Gradient Monotonicity ⇔ Convexity</h2><p>Let \(f \in C^1(S)\) on open convex \(S \subseteq \mathbb{R}^d\).</p>
+<ul><li><strong>Tangent inequality \(\implies\) Monotonicity:</strong> Add \(f(y) \ge f(w) + \nabla f(w)^\top(y-w)\) and \(f(w) \ge f(y) + \nabla f(y)^\top(w-y)\). Cancelling \(f(w)+f(y)\) yields \((\nabla f(y) - \nabla f(w))^\top(y - w) \ge 0\).</li><li><strong>Monotonicity \(\implies\) Tangent inequality:</strong> Fix \(w, y \in S\) and let \(g(t) = f(w + t(y-w))\) on \([0, 1]\). By the Fundamental Theorem of Calculus, \[f(y) - f(w) = \int_0^1 g'(t)\,dt = \int_0^1 \nabla f\bigl(w + t(y-w)\bigr)^\top(y - w)\,dt.\] Since monotonicity at \(w_t = w + t(y-w)\) gives \(\bigl(\nabla f(w_t) - \nabla f(w)\bigr)^\top(t(y-w)) \ge 0\) for every \(t \in (0, 1]\), dividing by \(t &gt; 0\) shows \(\nabla f(w_t)^\top(y-w) \ge \nabla f(w)^\top(y-w)\). Integrating over \(t \in [0, 1]\) yields \[f(y) - f(w) \ge \int_0^1 \nabla f(w)^\top(y-w)\,dt = \nabla f(w)^\top(y-w). \qquad \square\]</li></ul>
+<div class="nb-sec-tag">Appendix · Key ML Loss Proof</div><h2 id="appendix-b-convexity-of-log-sum-exp-via-its-hessian">Appendix B: Convexity of Log-Sum-Exp via Its Hessian</h2><p>Softmax cross-entropy (used in multi-class classification and LLM pretraining!) is built from <strong>log-sum-exp</strong>: \[f(w) = \log\!\left(\sum_{j=1}^d e^{w_j}\right), \qquad w \in \mathbb{R}^d.\]</p>
+<ol><li><strong>Gradient = softmax probabilities:</strong> Letting \(p_j = \dfrac{e^{w_j}}{\sum_k e^{w_k}} &gt; 0\) (\(\sum_j p_j = 1\)), we have \(\nabla f(w) = p\).</li><li><strong>Hessian:</strong> Differentiating \(p_i = e^{w_i}/(\sum_k e^{w_k})\) gives \(\nabla^2 f(w) = \operatorname{diag}(p) - p p^\top\).</li><li><strong>PSD check via variance / Cauchy–Schwarz:</strong> For any \(d \in \mathbb{R}^d\), \[d^\top \nabla^2 f(w) d = \sum_{j=1}^d p_j d_j^2 - \left(\sum_{j=1}^d p_j d_j\right)^2 = \operatorname{Var}_{J \sim p}(d_J) \ge 0! \qquad \square\]</li></ol>
+<blockquote><p>Thus log-sum-exp—and hence multi-class cross-entropy for linear models—is <strong>always convex</strong> (with nullspace \(\operatorname{span}\{\mathbf{1}\}\), corresponding to shift invariance \(f(w + c\mathbf{1}) = f(w) + c\))!</p></blockquote>
+<div class="nb-cell" id="cell-l05-nb-verify"><div class="nb-cell-bar"><span class="nb-in-tag">In [5]: &nbsp;Python</span><button type="button" class="nb-copy-btn" aria-label="Copy Python code">Copy</button></div><pre class="nb-code-pre"><code><span class="tok-com"># Verify collinear least-squares Hessian, Ridge eigenvalues, and log-sum-exp Hessian numerically</span>
+X = np.array([[<span class="tok-num">1.0</span>, <span class="tok-num">2.0</span>], [-<span class="tok-num">1.0</span>, -<span class="tok-num">2.0</span>]])
+y = np.array([<span class="tok-num">3.0</span>, -<span class="tok-num">3.0</span>])
+H0 = (X.T @ X) / <span class="tok-bi">len</span>(y)
+<span class="tok-bi">print</span>(<span class="tok-str">&quot;H0 eigenvalues:&quot;</span>, np.linalg.eigvalsh(H0))
+<span class="tok-kw">for</span> lam <span class="tok-kw">in</span> [<span class="tok-num">0.2</span>, <span class="tok-num">0.6</span>, <span class="tok-num">1.5</span>]:
+    H_lam = H0 + lam * np.eye(<span class="tok-num">2</span>)
+    w_star = np.linalg.solve(H_lam, (X.T @ y) / <span class="tok-bi">len</span>(y))
+    w_formula = (<span class="tok-num">3.0</span> / (<span class="tok-num">5.0</span> + lam)) * np.array([<span class="tok-num">1.0</span>, <span class="tok-num">2.0</span>])
+    <span class="tok-kw">assert</span> np.allclose(w_star, w_formula)
+    <span class="tok-bi">print</span>(<span class="tok-str">f&quot;lam={lam:.1f}: eigs={np.linalg.eigvalsh(H_lam).round(3)}, w*={w_star.round(4)}&quot;</span>)</code></pre><div class="nb-output"><div class="nb-out-label">Out [5]:</div><pre class="nb-stdout">H0 eigenvalues: [0. 5.]
+lam=0.2: eigs=[0.2 5.2], w*=[0.5769 1.1538]
+lam=0.6: eigs=[0.6 5.6], w*=[0.5357 1.0714]
+lam=1.5: eigs=[1.5 6.5], w*=[0.4615 0.9231]</pre></div></div>
+<nav class="book-pager" aria-label="Lecture navigation"><a class="pager-card" href="../lecture-04/notes.html"><span class="pager-dir">← Previous · Lecture 4</span><span class="pager-title">Convex Functions, Minimizer Sets &amp; Nonattainment</span></a><a class="pager-card pager-next" href="../lecture-06/notes.html"><span class="pager-dir">Next · Lecture 6 →</span><span class="pager-title">Subgradients &amp; Convex Optimality</span></a></nav>
+    </main>
+  </div>
+  <aside class="book-toc" aria-label="On this page"><div class="toc-heading">On this page</div><ul class="toc-list"><li><a href="#outline-learning-goals">Outline &amp; Learning Goals</a></li>
+<li><a href="#directional-derivatives-and-taylor-expansions">1. Directional Derivatives and Taylor Expansions</a></li>
+<li><a href="#first-order-characterizations-of-convexity">2. First-Order Characterizations of Convexity</a></li>
+<li><a href="#proof-of-the-global-tangent-underestimator">3. Proof of the Global Tangent Underestimator</a></li>
+<li><a href="#testing-the-global-tangent-underestimator">4. Testing the Global Tangent Underestimator</a></li>
+<li><a href="#quiz-1-tangent-inequality-gradient-monotonicity">Quiz 1: Tangent Inequality &amp; Gradient Monotonicity</a></li>
+<li><a href="#positive-semidefinite-psd-and-positive-definite-pd-matrices">5. Positive Semidefinite (PSD) and Positive Definite (PD) Matrices</a></li>
+<li><a href="#second-order-hessian-characterization-of-convexity">6. Second-Order (Hessian) Characterization of Convexity</a></li>
+<li><a href="#proof-of-the-second-order-hessian-characterization">7. Proof of the Second-Order Hessian Characterization</a></li>
+<li><a href="#hessian-eigenvalues-and-2d-quadratic-geometry">8. Hessian Eigenvalues and 2D Quadratic Geometry</a></li>
+<li><a href="#quiz-2-hessian-positivity-and-the-w-counterexample">Quiz 2: Hessian Positivity and the w⁴ Counterexample</a></li>
+<li><a href="#correlated-features-nonunique-least-squares-weights">9. Correlated Features &amp; Nonunique Least-Squares Weights</a></li>
+<li><a href="#from-rank-deficient-valley-to-ridge-bowl">10. From Rank-Deficient Valley to Ridge Bowl</a></li>
+<li><a href="#computing-the-hessian-of-binary-logistic-regression">11. Computing the Hessian of Binary Logistic Regression</a></li>
+<li><a href="#practical-4-step-recipe-for-checking-convexity">12. Practical 4-Step Recipe for Checking Convexity</a></li>
+<li><a href="#quiz-3-collinear-features-logistic-hessian-eigenvalues">Quiz 3: Collinear Features &amp; Logistic Hessian Eigenvalues</a></li>
+<li><a href="#key-takeaways-readings-preview-of-lecture-6">Key Takeaways, Readings &amp; Preview of Lecture 6</a></li>
+<li><a href="#appendix-a-proving-gradient-monotonicity-convexity">Appendix A: Proving Gradient Monotonicity ⇔ Convexity</a></li>
+<li><a href="#appendix-b-convexity-of-log-sum-exp-via-its-hessian">Appendix B: Convexity of Log-Sum-Exp via Its Hessian</a></li></ul></aside>
+</div>
+</body>
+</html>

@@ -1,0 +1,161 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Python &amp; Jupyter Setup · ISE 5406</title>
+<link rel="icon" href="assets/mark.svg" type="image/svg+xml">
+<link rel="stylesheet" href="assets/notebook.css?v=13">
+
+<script defer src="assets/notebook.js?v=13"></script>
+</head>
+<body>
+<div class="sb-backdrop" aria-hidden="true"></div>
+<div class="book-shell">
+  <nav class="book-sidebar" aria-label="Course book navigation">
+    <a class="sb-brand" href="index.html"><img class="sb-mark" src="assets/mark.svg" alt=""><div><div class="sb-title">ISE 5406</div><div class="sb-sub">Optimization II · Spring 2027</div></div></a>
+<div class="sb-quick">
+<a class="sb-link" href="index.html"><span>← Course Home</span></a>
+<a class="sb-link" href="lectures/lecture-00/index.html"><span>Lecture 0 · Syllabus Slides</span></a>
+<a class="sb-link" href="syllabus.pdf"><span>Syllabus (PDF)</span></a>
+<a class="sb-link active" href="setup.html"><span>Python &amp; Env Setup</span></a>
+</div>
+<div class="sb-section-label">Unit 1 · Models &amp; Convex Analysis</div>
+<div class="sb-quick">
+<a class="sb-link" href="lectures/lecture-01/notes.html"><span class="sb-num">L1</span><span>Nonlinear Optimization Models &amp; Minimizers</span></a>
+<a class="sb-link" href="lectures/lecture-02/notes.html"><span class="sb-num">L2</span><span>Convex Sets, Compactness &amp; Attainment</span></a>
+<a class="sb-link" href="lectures/lecture-03/notes.html"><span class="sb-num">L3</span><span>Projection &amp; Separating Hyperplanes</span></a>
+<a class="sb-link" href="lectures/lecture-04/notes.html"><span class="sb-num">L4</span><span>Convex Functions, Minimizer Sets &amp; Nonattainment</span></a>
+<a class="sb-link" href="lectures/lecture-05/notes.html"><span class="sb-num">L5</span><span>Differentiability, Curvature &amp; Hessian Tests</span></a>
+<a class="sb-link" href="lectures/lecture-06/notes.html"><span class="sb-num">L6</span><span>Subgradients &amp; Convex Optimality</span></a>
+<a class="sb-link" href="lectures/lecture-07/notes.html"><span class="sb-num">L7</span><span>Strong Convexity &amp; Unconstrained Local Tests</span></a>
+</div>
+<div class="sb-section-label">Unit 2 · Deterministic Algorithms</div>
+<div class="sb-quick">
+<a class="sb-link" href="lectures/lecture-08/notes.html"><span class="sb-num">L8</span><span>Gradient Descent &amp; Line Search</span></a>
+<a class="sb-link" href="lectures/lecture-09/notes.html"><span class="sb-num">L9</span><span>Convergence Rates, Conditioning &amp; Acceleration</span></a>
+<a class="sb-link" href="lectures/lecture-10/notes.html"><span class="sb-num">L10</span><span>Newton’s Method &amp; Quasi-Newton (BFGS)</span></a>
+<a class="sb-link" href="lectures/lecture-11/notes.html"><span class="sb-num">L11</span><span>Conjugate Gradient Method</span></a>
+<a class="sb-link" href="lectures/lecture-12/notes.html"><span class="sb-num">L12</span><span>Proximal Gradient &amp; ℓ₁ Regularization (LASSO)</span></a>
+</div>
+  </nav>
+  <div class="book-main">
+    <header class="book-topbar">
+      <div class="tb-left">
+        <button type="button" class="tb-menu-btn" data-sb-toggle aria-expanded="false" aria-label="Toggle lecture menu">☰</button>
+        <div class="tb-crumb"><strong>Getting Started</strong> · Python &amp; Env Setup</div>
+      </div>
+      <div class="tb-actions">
+        <a class="tb-btn" href="requirements.txt" download><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M4 16v4h16v-4"/></svg> requirements.txt</a><a class="tb-btn tb-btn-colab" href="https://colab.research.google.com/github/JasonJiaxiangLi/ISE-5406/blob/gh-pages/lectures/lecture-01/lecture-01.ipynb" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" aria-hidden="true"><polygon points="5 3 19 12 5 21 5 3"/></svg> Try L1 in Colab</a><a class="tb-btn tb-btn-slides" href="index.html">Course Home</a>
+      </div>
+    </header>
+    <main class="book-article">
+      
+<div class="nb-doc-header">
+  <div class="nb-overline">ISE 5406 · Optimization II · Spring 2027 · Getting Started</div>
+  <h1>Python &amp; Jupyter Environment Setup</h1>
+  <p>Every technical lecture in ISE 5406 pairs interactive slides with a self-contained Jupyter notebook (<code>.ipynb</code>) containing complete derivations, self-check quizzes, and runnable Python/Matplotlib experiments. All assignments run comfortably on a standard laptop CPU—no GPU is required.</p>
+  <div class="nb-reading-box"><strong>Quickest start:</strong> Click <strong>Open in Colab</strong> at the top of any lecture’s <em>Notes &amp; Code</em> page to run code immediately in your browser with zero installation. Set up a local environment below when you are ready for homework and offline study.</div>
+</div>
+
+<h2 id="cloud-colab"><span class="sec-num">§1</span>Option 1 — Google Colab (Zero Install, 1 Click)</h2>
+<p>If you want to experiment with a lecture notebook right away without installing anything locally:</p>
+<ol>
+  <li>Open any lecture’s <strong>Notes &amp; Code</strong> page from the left sidebar (for example, <a href="lectures/lecture-01/notes.html">Lecture 1</a>).</li>
+  <li>Click the orange <strong>Open in Colab</strong> button in the top bar (or try <a href="https://colab.research.google.com/github/JasonJiaxiangLi/ISE-5406/blob/gh-pages/lectures/lecture-01/lecture-01.ipynb" target="_blank" rel="noopener">launching Lecture 1 in Colab directly</a>).</li>
+  <li>Sign in with a Google account and click <strong>Runtime → Run all</strong>. Colab already includes <code>numpy</code>, <code>matplotlib</code>, <code>scipy</code>, and <code>torch</code>.</li>
+  <li>To keep your edits or work on homework, choose <strong>File → Save a copy in Drive</strong> (and download as <code>.ipynb</code> for Canvas submission).</li>
+</ol>
+
+<h2 id="local-venv"><span class="sec-num">§2</span>Option 2A — Local Setup with <code>venv</code> (Recommended)</h2>
+<p>Requires <strong>Python 3.10–3.12</strong> (check with <code>python3 --version</code>). Download <a href="requirements.txt" download><code>requirements.txt</code></a> or run these commands in Terminal (macOS/Linux) or PowerShell (Windows):</p>
+
+<h3>macOS &amp; Linux</h3>
+<div class="nb-fence"><div class="nb-cell-bar"><span class="nb-in-tag">Bash</span><button type="button" class="nb-copy-btn">Copy</button></div><pre class="nb-code-pre"><code>python3 -m venv ise5406-env
+source ise5406-env/bin/activate
+python -m pip install --upgrade pip
+pip install numpy matplotlib scipy jupyterlab ipykernel</code></pre></div>
+
+<h3>Windows (PowerShell)</h3>
+<div class="nb-fence"><div class="nb-cell-bar"><span class="nb-in-tag">PowerShell</span><button type="button" class="nb-copy-btn">Copy</button></div><pre class="nb-code-pre"><code>python -m venv ise5406-env
+ise5406-env\Scripts\Activate.ps1
+python -m pip install --upgrade pip
+pip install numpy matplotlib scipy jupyterlab ipykernel</code></pre></div>
+
+<p>Optionally register the environment as a named Jupyter kernel so it always appears in JupyterLab and VS Code:</p>
+<div class="nb-fence"><div class="nb-cell-bar"><span class="nb-in-tag">Bash</span><button type="button" class="nb-copy-btn">Copy</button></div><pre class="nb-code-pre"><code>python -m ipykernel install --user --name ise5406 --display-name &quot;Python (ISE 5406)&quot;</code></pre></div>
+
+<h2 id="local-conda"><span class="sec-num">§3</span>Option 2B — Local Setup with Conda / Miniforge</h2>
+<p>If you already use Anaconda, Miniconda, or <a href="https://conda-forge.org/download/" target="_blank" rel="noopener">Miniforge</a>:</p>
+<div class="nb-fence"><div class="nb-cell-bar"><span class="nb-in-tag">Bash</span><button type="button" class="nb-copy-btn">Copy</button></div><pre class="nb-code-pre"><code>conda create -n ise5406 python=3.11 numpy matplotlib scipy jupyterlab ipykernel -y
+conda activate ise5406
+python -m ipykernel install --user --name ise5406 --display-name &quot;Python (ISE 5406)&quot;</code></pre></div>
+
+<h2 id="unit3-pytorch"><span class="sec-num">§4</span>Adding CPU PyTorch (for Unit 3 &amp; Homework 3)</h2>
+<p>Units 1 and 2 require only <code>numpy</code>, <code>matplotlib</code>, and <code>scipy</code>. For Unit 3 (automatic differentiation, mini-batch SGD, Adam/AdamW, and small neural networks), install the lightweight CPU build of PyTorch inside your activated <code>ise5406</code> environment:</p>
+<div class="nb-fence"><div class="nb-cell-bar"><span class="nb-in-tag">Bash</span><button type="button" class="nb-copy-btn">Copy</button></div><pre class="nb-code-pre"><code>pip install torch --index-url https://download.pytorch.org/whl/cpu</code></pre></div>
+<blockquote><p><strong>Apple Silicon (M1–M4 Mac):</strong> Standard <code>pip install torch</code> works natively on macOS arm64 and takes under a minute.</p></blockquote>
+
+<h2 id="running-notebooks"><span class="sec-num">§5</span>Running Notebooks: VS Code vs. JupyterLab</h2>
+<div class="ise-grid-2">
+  <div class="ise-card">
+    <h3>VS Code (Most Convenient)</h3>
+    <ol>
+      <li>Install the official <strong>Python</strong> and <strong>Jupyter</strong> extensions.</li>
+      <li>Open any downloaded <code>lecture-XX.ipynb</code> file.</li>
+      <li>Click <strong>Select Kernel</strong> (top right) → pick <code>ise5406-env</code> / <code>Python (ISE 5406)</code>.</li>
+      <li>Click <strong>Run All</strong> to reproduce every plot and numerical check.</li>
+    </ol>
+  </div>
+  <div class="ise-card tone-teal">
+    <h3>JupyterLab (Browser)</h3>
+    <ol>
+      <li>Activate your environment (<code>source ise5406-env/bin/activate</code> or <code>conda activate ise5406</code>).</li>
+      <li>Run <code>jupyter lab</code> from the folder containing your downloaded notebooks.</li>
+      <li>Before submitting homework on Canvas, always click <strong>Kernel → Restart Kernel and Run All Cells</strong> to ensure clean reproducibility.</li>
+    </ol>
+  </div>
+</div>
+
+<h2 id="verify-env"><span class="sec-num">§6</span>Verify Your Environment</h2>
+<p>Paste and run this short check cell inside JupyterLab or VS Code (also built right into the top of <a href="lectures/lecture-01/notes.html">Lecture 1’s notebook</a>):</p>
+<div class="nb-fence"><div class="nb-cell-bar"><span class="nb-in-tag">Python</span><button type="button" class="nb-copy-btn">Copy</button></div><pre class="nb-code-pre"><code><span class="tok-kw">import</span> sys, numpy <span class="tok-kw">as</span> np, matplotlib, scipy
+<span class="tok-bi">print</span>(<span class="tok-str">f&quot;Python {sys.version.split()[0]}&quot;</span>)
+<span class="tok-bi">print</span>(<span class="tok-str">f&quot;NumPy {np.__version__} | Matplotlib {matplotlib.__version__} | SciPy {scipy.__version__}&quot;</span>)
+<span class="tok-kw">try</span>:
+    <span class="tok-kw">import</span> torch
+    <span class="tok-bi">print</span>(<span class="tok-str">f&quot;PyTorch {torch.__version__} (Unit 3 ready!)&quot;</span>)
+<span class="tok-kw">except</span> ImportError:
+    <span class="tok-bi">print</span>(<span class="tok-str">&quot;PyTorch not installed yet (needed starting Unit 3)&quot;</span>)</code></pre></div>
+
+<h2 id="troubleshooting"><span class="sec-num">§7</span>Common Troubleshooting</h2>
+<ul>
+  <li><strong><code>python3</code> not found on Windows:</strong> Install Python 3.11+ from <a href="https://www.python.org/downloads/" target="_blank" rel="noopener">python.org</a> and check <em>“Add python.exe to PATH”</em>, or use Miniforge.</li>
+  <li><strong>Windows PowerShell blocks <code>Activate.ps1</code>:</strong> Run <code>Set-ExecutionPolicy -Scope CurrentUser RemoteSigned</code> once, or activate from Command Prompt using <code>ise5406-env\Scripts\activate.bat</code>.</li>
+  <li><strong><code>ModuleNotFoundError: No module named 'numpy'</code> inside Jupyter:</strong> Jupyter is using a different kernel than your environment. Run the <code>ipykernel install</code> command above, refresh Jupyter, and switch to <strong>Python (ISE 5406)</strong>.</li>
+  <li><strong>Plots don’t appear in a script:</strong> Notebooks display plots automatically; in plain <code>.py</code> scripts, ensure <code>plt.show()</code> is called at the end.</li>
+</ul>
+
+<nav class="book-pager" aria-label="Setup navigation">
+  <a class="pager-card" href="index.html">
+    <span class="pager-dir">← Back</span>
+    <span class="pager-title">ISE 5406 Course Homepage</span>
+  </a>
+  <a class="pager-card pager-next" href="lectures/lecture-01/notes.html">
+    <span class="pager-dir">Start Reading · Lecture 1 →</span>
+    <span class="pager-title">Nonlinear Optimization Models &amp; Minimizers</span>
+  </a>
+</nav>
+
+    </main>
+  </div>
+  <aside class="book-toc" aria-label="On this page"><div class="toc-heading">On this page</div><ul class="toc-list"><li><a href="#cloud-colab">1. Google Colab (Zero Install)</a></li>
+<li><a href="#local-venv">2. Local Setup via venv</a></li>
+<li><a href="#local-conda">3. Local Setup via Conda</a></li>
+<li><a href="#unit3-pytorch">4. CPU PyTorch (Unit 3 / HW3)</a></li>
+<li><a href="#running-notebooks">5. VS Code &amp; JupyterLab</a></li>
+<li><a href="#verify-env">6. Verify Your Setup</a></li>
+<li><a href="#troubleshooting">7. Troubleshooting</a></li></ul></aside>
+</div>
+</body>
+</html>

@@ -1,0 +1,337 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Lecture 11: Conjugate Gradient Method (Notes &amp; Code) · ISE 5406</title>
+<link rel="icon" href="../../assets/mark.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../../assets/notebook.css?v=13">
+<script>
+window.MathJax = {
+  tex: { inlineMath: [['\\(', '\\)']], displayMath: [['\\[', '\\]']] },
+  svg: { fontCache: 'none' },
+  options: { enableMenu: false }
+};
+</script>
+<script defer src="../../assets/math/tex-svg.js?v=13"></script>
+<script defer src="../../assets/notebook.js?v=13"></script>
+</head>
+<body>
+<div class="sb-backdrop" aria-hidden="true"></div>
+<div class="book-shell">
+  <nav class="book-sidebar" aria-label="Course book navigation">
+    <a class="sb-brand" href="../../index.html"><img class="sb-mark" src="../../assets/mark.svg" alt=""><div><div class="sb-title">ISE 5406</div><div class="sb-sub">Optimization II · Spring 2027</div></div></a>
+<div class="sb-quick">
+<a class="sb-link" href="../../index.html"><span>← Course Home</span></a>
+<a class="sb-link" href="../../lectures/lecture-00/index.html"><span>Lecture 0 · Syllabus Slides</span></a>
+<a class="sb-link" href="../../syllabus.pdf"><span>Syllabus (PDF)</span></a>
+<a class="sb-link" href="../../setup.html"><span>Python &amp; Env Setup</span></a>
+</div>
+<div class="sb-section-label">Unit 1 · Models &amp; Convex Analysis</div>
+<div class="sb-quick">
+<a class="sb-link" href="../../lectures/lecture-01/notes.html"><span class="sb-num">L1</span><span>Nonlinear Optimization Models &amp; Minimizers</span></a>
+<a class="sb-link" href="../../lectures/lecture-02/notes.html"><span class="sb-num">L2</span><span>Convex Sets, Compactness &amp; Attainment</span></a>
+<a class="sb-link" href="../../lectures/lecture-03/notes.html"><span class="sb-num">L3</span><span>Projection &amp; Separating Hyperplanes</span></a>
+<a class="sb-link" href="../../lectures/lecture-04/notes.html"><span class="sb-num">L4</span><span>Convex Functions, Minimizer Sets &amp; Nonattainment</span></a>
+<a class="sb-link" href="../../lectures/lecture-05/notes.html"><span class="sb-num">L5</span><span>Differentiability, Curvature &amp; Hessian Tests</span></a>
+<a class="sb-link" href="../../lectures/lecture-06/notes.html"><span class="sb-num">L6</span><span>Subgradients &amp; Convex Optimality</span></a>
+<a class="sb-link" href="../../lectures/lecture-07/notes.html"><span class="sb-num">L7</span><span>Strong Convexity &amp; Unconstrained Local Tests</span></a>
+</div>
+<div class="sb-section-label">Unit 2 · Deterministic Algorithms</div>
+<div class="sb-quick">
+<a class="sb-link" href="../../lectures/lecture-08/notes.html"><span class="sb-num">L8</span><span>Gradient Descent &amp; Line Search</span></a>
+<a class="sb-link" href="../../lectures/lecture-09/notes.html"><span class="sb-num">L9</span><span>Convergence Rates, Conditioning &amp; Acceleration</span></a>
+<a class="sb-link" href="../../lectures/lecture-10/notes.html"><span class="sb-num">L10</span><span>Newton’s Method &amp; Quasi-Newton (BFGS)</span></a>
+<a class="sb-link active" href="../../lectures/lecture-11/notes.html"><span class="sb-num">L11</span><span>Conjugate Gradient Method</span></a>
+<a class="sb-link" href="../../lectures/lecture-12/notes.html"><span class="sb-num">L12</span><span>Proximal Gradient &amp; ℓ₁ Regularization (LASSO)</span></a>
+</div>
+  </nav>
+  <div class="book-main">
+    <header class="book-topbar">
+      <div class="tb-left">
+        <button type="button" class="tb-menu-btn" data-sb-toggle aria-expanded="false" aria-label="Toggle lecture menu">☰</button>
+        <div class="tb-crumb"><strong>Lecture 11</strong> · Notes &amp; Code</div>
+      </div>
+      <div class="tb-actions">
+        <a class="tb-btn tb-btn-colab" href="https://colab.research.google.com/github/JasonJiaxiangLi/ISE-5406/blob/gh-pages/lectures/lecture-11/lecture-11.ipynb" target="_blank" rel="noopener" title="Launch an interactive runnable copy in Google Colab"><svg viewBox="0 0 24 24" aria-hidden="true"><polygon points="5 3 19 12 5 21 5 3"/></svg> Open in Colab</a><a class="tb-btn" href="lecture-11.ipynb" download title="Download pre-executed Jupyter notebook"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M4 16v4h16v-4"/></svg> .ipynb</a><a class="tb-btn tb-btn-slides" href="index.html" title="Open interactive 16:9 presentation slides"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2" y="3" width="20" height="14" rx="2"/><path d="M8 21h8m-4-4v4"/></svg> Slides</a>
+      </div>
+    </header>
+    <main class="book-article">
+      <div class="nb-doc-header"><div class="nb-overline">ISE 5406 · Optimization II · Unit 2 · Lecture 11</div><h1>Lecture 11 — Conjugate Gradient Method</h1><div class="nb-reading-box"><strong>Reading:</strong> <a href="https://arxiv.org/pdf/1405.4980" target="_blank" rel="noopener">Bubeck</a> §2.4 (4 pp) &nbsp;·&nbsp; <em>Optional:</em> <a href="https://link.springer.com/book/10.1007/978-0-387-40065-5" target="_blank" rel="noopener">Nocedal &amp; Wright</a> §5.1 (Linear CG)</div><div class="nb-toolbar-row"><span class="nb-meta-pill">Executed Python outputs &amp; Matplotlib figures embedded below · <a href="../../setup.html">Python &amp; Colab Setup</a></span><button type="button" class="nb-expand-btn" data-expand-all>Expand all proofs &amp; answers</button></div></div>
+<p>Direct Newton / Cholesky requires \(O(d^3)\) flops and \(O(d^2)\) memory; Gradient Descent needs only \(O(\text{nnz})\) matrix-vector products but crawls at \(O(\kappa)\). Today we study <strong>Conjugate Gradient (CG)</strong>—one of the top ten algorithms of the 20th century:</p>
+<ol><li><strong>\(Q\)-conjugate directions</strong> decouple any \(d\)-dimensional SPD quadratic into \(d\) independent 1D line searches, terminating in <strong>at most \(d\) exact steps</strong>.</li><li><strong>Linear CG</strong> generates \(Q\)-conjugate directions <em>on the fly</em> using <strong>1 matvec and \(O(d)\) memory</strong>.</li><li><strong>Krylov &amp; Chebyshev theory</strong> proves CG achieves the optimal <strong>\(\Theta(\sqrt{\kappa}\log(1/\varepsilon))\)</strong> rate <em>without knowing \(\mu\) or \(L\)</em>—and converges even faster when eigenvalues cluster!</li></ol>
+<div class="nb-cell" id="cell-l11-nb-setup"><div class="nb-cell-bar"><span class="nb-in-tag">In [1]: &nbsp;Python</span><button type="button" class="nb-copy-btn" aria-label="Copy Python code">Copy</button></div><pre class="nb-code-pre"><code><span class="tok-kw">import</span> numpy <span class="tok-kw">as</span> np
+<span class="tok-kw">import</span> matplotlib.pyplot <span class="tok-kw">as</span> plt
+
+VT_MAROON = <span class="tok-str">&quot;#861f41&quot;</span>
+VT_ORANGE = <span class="tok-str">&quot;#e87722&quot;</span>
+VT_TEAL   = <span class="tok-str">&quot;#096c70&quot;</span>
+VT_SLATE  = <span class="tok-str">&quot;#334155&quot;</span>
+plt.rcParams.update({<span class="tok-str">&quot;axes.spines.top&quot;</span>: <span class="tok-kw">False</span>, <span class="tok-str">&quot;axes.spines.right&quot;</span>: <span class="tok-kw">False</span>, <span class="tok-str">&quot;font.size&quot;</span>: <span class="tok-num">10</span>})</code></pre></div>
+<div class="nb-sec-tag">Roadmap · Lecture 11</div><h2 id="outline-learning-goal">Outline &amp; Learning Goal</h2><div class="ise-grid-4">
+  <div class="ise-card">
+    <span class="ise-unit-badge">1 · Q-Conjugacy</span>
+    <h3>Decoupling &amp; Finite Steps</h3>
+    <p>Curvature-orthogonal directions, 1D decoupling &amp; finite \(d\)-step termination theorem.</p>
+  </div>
+  <div class="ise-card tone-teal">
+    <span class="ise-unit-badge">2 · Linear CG</span>
+    <h3>O(d) Recurrence &amp; Example</h3>
+    <p>Generating conjugate directions on the fly (\(O(d)\) memory) &amp; exact 2D hand example.</p>
+  </div>
+  <div class="ise-card tone-orange">
+    <span class="ise-unit-badge">3 · Krylov Theory</span>
+    <h3>Polynomials &amp; √κ Rate</h3>
+    <p>Polynomial optimality, eigenvalue clustering &amp; Chebyshev \(\sqrt{\kappa}\) convergence bound.</p>
+  </div>
+  <div class="ise-card tone-blue">
+    <span class="ise-unit-badge">4 · Large Scale</span>
+    <h3>PCG, Newton–CG &amp; Flops</h3>
+    <p>Preconditioning, Newton–CG Hessian-vector products, nonlinear CG &amp; flop scaling.</p>
+  </div>
+</div>
+<blockquote><p><strong>Learning goal:</strong> Derive the Linear CG update from \(Q\)-conjugacy, execute CG by hand on a 2D SPD quadratic, explain its Krylov/Chebyshev \(\sqrt{\kappa}\) optimality, and recognize when CG beats Cholesky, BFGS, and GD.</p></blockquote>
+<div class="nb-sec-tag">1 · Matrix-Free SPD Solvers</div><h2 id="solving-large-spd-systems-without-factoring-q"><span class="sec-num">§1</span>Solving Large SPD Systems Without Factoring Q</h2><p>Many core ML and scientific problems reduce to minimizing a large <strong>SPD quadratic</strong> (\(Q \in \mathbb{R}^{d\times d}\), \(Q = Q^\top \succ 0\)): \[\min_{w \in \mathbb{R}^d}\; f(w) := \frac{1}{2}w^\top Q w - b^\top w \quad\Longleftrightarrow\quad Q w^\star = b.\]</p>
+<ul><li><strong>Ridge regression:</strong> \(Q = \frac{1}{n}X^\top X + \lambda I\), \(b = \frac{1}{n}X^\top y\) (computing \(Q p = \frac{1}{n}X^\top(X p) + \lambda p\) never even forms \(X^\top X\)!).</li><li><strong>Newton linear system:</strong> \(\nabla^2 f(w_k)\, d = -\nabla f(w_k)\) in large-scale logistic / neural optimization.</li><li><strong>Graph Laplacians &amp; PDE discretizations:</strong> sparse \(Q\) with \(d \sim 10^5\text{--}10^7\) and \(\text{nnz}(Q) = O(d)\).</li></ul>
+<table><thead><tr><th style="text-align:left">Approach</th><th style="text-align:right">Memory</th><th style="text-align:right">Work / Step</th><th style="text-align:right">Steps to \(\varepsilon\)</th><th style="text-align:left">Bottleneck</th></tr></thead><tbody><tr><td style="text-align:left"><strong>Cholesky</strong> (Direct)</td><td style="text-align:right">\(O(d^2)\)</td><td style="text-align:right">—</td><td style="text-align:right">\(1\) (\(O(d^3)\) total)</td><td style="text-align:left">Explodes for \(d \gtrsim 10^4\)</td></tr><tr><td style="text-align:left"><strong>Gradient Descent</strong></td><td style="text-align:right">\(O(d)\)</td><td style="text-align:right">\(O(\text{nnz})\)</td><td style="text-align:right">\(O(\kappa \ln(1/\varepsilon))\)</td><td style="text-align:left">Zigzags when \(\kappa \gg 1\)</td></tr><tr><td style="text-align:left"><strong>Conjugate Gradient</strong></td><td style="text-align:right"><strong>\(O(d)\)</strong></td><td style="text-align:right"><strong>\(O(\text{nnz})\)</strong></td><td style="text-align:right"><strong>\(\min\bigl(d,\; O(\sqrt{\kappa}\ln\tfrac{1}{\varepsilon})\bigr)\)</strong></td><td style="text-align:left">None — <strong>parameter-free!</strong></td></tr></tbody></table>
+<div class="nb-sec-tag">1 · Q-Conjugate Directions</div><h2 id="q-conjugate-directions-orthogonality-in-curvature-geometry"><span class="sec-num">§2</span>Q-Conjugate Directions: Orthogonality in Curvature Geometry</h2><blockquote><p><strong>Definition:</strong> Nonzero vectors \(p_0, p_1, \dots, p_{d-1} \in \mathbb{R}^d\) are <strong>\(Q\)-conjugate</strong> (or \(Q\)-orthogonal) if \[p_i^\top Q p_j = 0 \qquad \forall\, i \neq j.\]</p></blockquote>
+<ul><li><strong>Geometric intuition:</strong> Change coordinates to \(z = Q^{1/2} w\), turning the ellipsoid \(f(w)\) into a <strong>perfect sphere</strong> \(\frac{1}{2}\|z - z^\star\|_2^2 + c\). Then \(p_i^\top Q p_j = (Q^{1/2}p_i)^\top(Q^{1/2}p_j) = 0\) is ordinary <strong>Euclidean orthogonality</strong>!</li><li><strong>Linear independence:</strong> If \(\sum_{j=0}^{d-1} c_j p_j = 0\), multiplying on the left by \(p_i^\top Q\) gives \(c_i (p_i^\top Q p_i) = 0 \implies c_i = 0\) (since \(Q \succ 0\)). Hence \(\{p_0, \dots, p_{d-1}\}\) is a <strong>basis of \(\mathbb{R}^d\)</strong>!</li><li><strong>Exact coordinate decoupling:</strong> Write \(w = w_0 + \sum_{i=0}^{d-1}\alpha_i p_i\) and residual \(r_0 := \nabla f(w_0) = Q w_0 - b\): \[f\!\left(w_0 + \sum_{i=0}^{d-1}\alpha_i p_i\right) = f(w_0) + \sum_{i=0}^{d-1}\!\left(\alpha_i\, r_0^\top p_i + \frac{1}{2}\alpha_i^2\, p_i^\top Q p_i\right).\] <strong>All cross terms \(\alpha_i \alpha_j\, p_i^\top Q p_j\) vanish!</strong> Minimizing \(f\) splits into \(d\) <strong>independent 1D parabolas</strong>!</li></ul>
+<div class="nb-sec-tag">1 · Q-Conjugate Directions</div><h2 id="theorem-exact-d-step-termination-subspace-optimality"><span class="sec-num">§3</span>Theorem: Exact d-Step Termination &amp; Subspace Optimality</h2><blockquote><p><strong>Theorem (Conjugate Directions):</strong> Let \(p_0, \dots, p_{d-1}\) be \(Q\)-conjugate. Starting at any \(w_0 \in \mathbb{R}^d\), define \(r_k := Q w_k - b\) and take exact 1D line searches: \[\alpha_k = -\frac{r_k^\top p_k}{p_k^\top Q p_k}, \qquad w_{k+1} = w_k + \alpha_k p_k \quad (k = 0, \dots, d-1).\] Then for every \(k = 1, \dots, d\):</p>
+<ol><li><strong>Residual orthogonality:</strong> \(r_k^\top p_i = 0\) for all \(i &lt; k\).</li><li><strong>Expanding subspace optimality:</strong> \(w_k = \operatorname*{argmin}_{w \in w_0 + \operatorname{span}\{p_0,\dots,p_{k-1}\}} f(w)\).</li><li><strong>Exact finite termination:</strong> \(w_d = w^\star\) (in at most <strong>\(d\) steps</strong>!).</li></ol></blockquote>
+<blockquote><p>Prove (1) and (3) directly from \(r_k = r_0 + \sum_{j=0}^{k-1}\alpha_j Q p_j\) (full inductive proof of (2) in Appendix A).</p></blockquote>
+<details class="nb-dropdown"><summary>Show worked derivation / answer</summary><div class="nb-dropdown-body"><p>Since \(w_k = w_0 + \sum_{j=0}^{k-1}\alpha_j p_j\), we have \(r_k = Q w_k - b = r_0 + \sum_{j=0}^{k-1}\alpha_j Q p_j\). For any \(i &lt; k\), conjugacy collapses the sum to a single term: \[r_k^\top p_i = r_0^\top p_i + \alpha_i (p_i^\top Q p_i) = r_i^\top p_i + \alpha_i(p_i^\top Q p_i) = 0\] (using \(r_i^\top p_i = r_0^\top p_i\) by conjugacy for \(j &lt; i\)). At \(k = d\), \(r_d \perp \{p_0, \dots, p_{d-1}\}\) (a basis of \(\mathbb{R}^d\)), so \(r_d = 0 \implies Q w_d = b \implies w_d = w^\star\)! \(\square\)</p></div></details>
+<div class="nb-sec-tag">1 · Interactive Visualization</div><h2 id="exact-ls-gd-zigzag-vs-exact-2-step-conjugate-gradient"><span class="sec-num">§4</span>Exact-LS GD Zigzag vs. Exact 2-Step Conjugate Gradient</h2><p>Drag \(\kappa \in [1.5, 25]\) on \(f(w) = \frac{1}{2}(w_1^2 + \kappa w_2^2)\): exact-LS GD zigzags orthogonally while CG lands on \(w^\star = 0\) in <strong>2 steps</strong> (\(p_0^\top Q p_1 = 0\))!</p>
+<div class="nb-cell" id="cell-l11-nb-plot1"><div class="nb-cell-bar"><span class="nb-in-tag">In [2]: &nbsp;Python</span><button type="button" class="nb-copy-btn" aria-label="Copy Python code">Copy</button></div><pre class="nb-code-pre"><code><span class="tok-com"># Figure 1 reproduction: Exact-LS GD zigzag vs. 2-step CG on f(w) = 0.5*(w1^2 + kappa*w2^2)</span>
+kappa = <span class="tok-num">10.0</span>
+Q = np.diag([<span class="tok-num">1.0</span>, kappa])
+w0 = np.array([<span class="tok-num">2.2</span>, <span class="tok-num">0.55</span>])
+
+<span class="tok-com"># Exact-LS GD</span>
+wg, gd_path = w0.copy(), [w0.copy()]
+<span class="tok-kw">for</span> _ <span class="tok-kw">in</span> <span class="tok-bi">range</span>(<span class="tok-num">16</span>):
+    g = Q @ wg
+    alpha = (g @ g) / (g @ (Q @ g))
+    wg = wg - alpha * g
+    gd_path.append(wg.copy())
+gd_path = np.array(gd_path)
+
+<span class="tok-com"># Linear CG (hits origin in exactly 2 steps!)</span>
+wc, cg_path = w0.copy(), [w0.copy()]
+r = Q @ wc
+p = -r.copy()
+<span class="tok-kw">for</span> _ <span class="tok-kw">in</span> <span class="tok-bi">range</span>(<span class="tok-num">2</span>):
+    Qp = Q @ p
+    alpha = (r @ r) / (p @ Qp)
+    wc = wc + alpha * p
+    r_new = r + alpha * Qp
+    beta = (r_new @ r_new) / (r @ r)
+    p = -r_new + beta * p
+    r = r_new
+    cg_path.append(wc.copy())
+cg_path = np.array(cg_path)
+
+fig, ax = plt.subplots(figsize=(<span class="tok-num">6.4</span>, <span class="tok-num">3.6</span>))
+t = np.linspace(<span class="tok-num">0</span>, <span class="tok-num">2</span> * np.pi, <span class="tok-num">160</span>)
+<span class="tok-kw">for</span> lv <span class="tok-kw">in</span> [<span class="tok-num">0.15</span>, <span class="tok-num">0.6</span>, <span class="tok-num">1.5</span>, <span class="tok-num">3.2</span>]:
+    ax.plot(np.sqrt(<span class="tok-num">2</span> * lv) * np.cos(t), np.sqrt(<span class="tok-num">2</span> * lv / kappa) * np.sin(t),
+            color=VT_MAROON, alpha=<span class="tok-num">0.28</span>, lw=<span class="tok-num">1.1</span>)
+ax.plot(gd_path[:, <span class="tok-num">0</span>], gd_path[:, <span class="tok-num">1</span>], <span class="tok-str">&quot;o-&quot;</span>, color=VT_MAROON, lw=<span class="tok-num">1.8</span>, ms=<span class="tok-num">3.5</span>, label=<span class="tok-str">&quot;Exact-LS GD (16 steps)&quot;</span>)
+ax.plot(cg_path[:, <span class="tok-num">0</span>], cg_path[:, <span class="tok-num">1</span>], <span class="tok-str">&quot;s-&quot;</span>, color=VT_TEAL, lw=<span class="tok-num">2.5</span>, ms=<span class="tok-num">5.5</span>, label=<span class="tok-str">&quot;Conjugate Gradient (2 steps!)&quot;</span>)
+ax.scatter([<span class="tok-num">0</span>], [<span class="tok-num">0</span>], c=VT_ORANGE, s=<span class="tok-num">60</span>, zorder=<span class="tok-num">6</span>)
+ax.<span class="tok-bi">set</span>(aspect=<span class="tok-str">&quot;equal&quot;</span>, xlim=(-<span class="tok-num">0.4</span>, <span class="tok-num">2.5</span>), ylim=(-<span class="tok-num">0.7</span>, <span class="tok-num">0.7</span>), xlabel=<span class="tok-str">&quot;$w_1$&quot;</span>, ylabel=<span class="tok-str">&quot;$w_2$&quot;</span>,
+       title=<span class="tok-str">f&quot;Q-Conjugacy Eliminates Zigzagging ($\\kappa={kappa:.0f}$)&quot;</span>)
+ax.legend(frameon=<span class="tok-kw">False</span>, fontsize=<span class="tok-num">8.5</span>)
+plt.tight_layout(); plt.show()</code></pre><div class="nb-output"><div class="nb-out-label">Out [2]:</div><figure class="nb-figure"><img src="figs/l11-nb-plot1-0.png" loading="lazy" alt="Matplotlib figure generated by Lecture 11 cell l11-nb-plot1"></figure></div></div>
+<h2 id="quiz-1-why-exact-ls-gd-zigzags-while-cg-finishes-in-d-steps" class="nb-quiz-heading">Quiz 1: Why Exact-LS GD Zigzags While CG Finishes in d Steps</h2><div class="nb-quiz-card"><p>On a 2D SPD quadratic \(f(w) = \frac{1}{2}w^\top Q w - b^\top w\), exact line-search GD takes steps with \(d_{k+1}^\top d_k = 0\) (Euclidean orthogonal), whereas CG chooses \(p_1^\top Q p_0 = 0\) (\(Q\)-conjugate). Why does CG finish at Step 2 while GD zigzags?</p><ul class="nb-quiz-choices"><li><strong>A.</strong> CG takes a larger step size \(\alpha_0\) at Step 0 than exact line-search GD.</li><li><strong>B.</strong> Because \(p_1^\top Q p_0 = 0\), moving along \(p_1\) leaves the directional derivative along \(p_0\) equal to <strong>zero</strong> (\(r_2^\top p_0 = 0\)), so Step 2 never undoes Step 1&#x27;s minimization!</li><li><strong>C.</strong> Euclidean orthogonality \(d_1^\top d_0 = 0\) is impossible on ellipses when \(\kappa &gt; 1\).</li></ul><details class="nb-dropdown"><summary>Check answer &amp; explanation</summary><div class="nb-dropdown-body"><p><strong>Answer B.</strong> Exact-LS GD and CG take the <strong>exact same first step</strong> \(p_0 = -r_0\). Afterward, moving along a \(Q\)-conjugate \(p_1\) satisfies \(r_2^\top p_0 = r_1^\top p_0 + \alpha_1 (p_1^\top Q p_0) = 0 + 0 = 0\), preserving optimality along \(p_0\) while also achieving \(r_2^\top p_1 = 0\).</p><p>Step 0 is identical for both methods (\(p_0 = -r_0\) with exact line search \(\alpha_0 = \frac{r_0^\top r_0}{p_0^\top Q p_0}\)). Exact-LS GD always satisfies \(r_{k+1}^\top d_k = 0\) (so \(d_{k+1}^\top d_k = 0\) in Euclidean inner product)—that is precisely why it makes \(90^\circ\) zigzags!</p></div></details></div>
+<div class="nb-sec-tag">2 · Linear CG Algorithm</div><h2 id="linear-cg-generating-conjugate-directions-in-o-d-memory"><span class="sec-num">§5</span>Linear CG: Generating Conjugate Directions in O(d) Memory</h2><p>Computing a full \(Q\)-conjugate basis upfront (via Gram–Schmidt) would cost \(O(d^3)\). <strong>Hestenes &amp; Stiefel (1952)</strong> showed you only need a <strong>1-term recurrence</strong>!</p>
+<p>Start with \(r_0 = Q w_0 - b\) and \(p_0 = -r_0\). At step \(k = 0, 1, \dots\) (while \(\|r_k\|_2 &gt; \varepsilon\)):</p>
+<p>\[\alpha_k = \frac{r_k^\top r_k}{p_k^\top Q p_k}, \qquad w_{k+1} = w_k + \alpha_k p_k, \qquad r_{k+1} = r_k + \alpha_k Q p_k,\] \[\beta_k = \frac{r_{k+1}^\top r_{k+1}}{r_k^\top r_k}, \qquad p_{k+1} = -r_{k+1} + \beta_k p_k.\]</p>
+<p><strong>Why is this miraculous?</strong></p>
+<ol><li><strong>Local conjugacy \(\implies\) global conjugacy:</strong> Choosing \(\beta_k\) so \(p_{k+1}^\top Q p_k = 0\) automatically makes \(p_{k+1}\) <strong>\(Q\)-conjugate to ALL previous directions</strong> \(p_0, \dots, p_{k-1}\) AND makes residuals mutually orthogonal (\(r_i^\top r_j = 0\), \(i \neq j\))! <em>(Proof in Appendix A.)</em></li><li><strong>Tiny cost:</strong> Only <strong>1 matrix-vector product</strong> \(q_k = Q p_k\) per step and <strong>4 vectors</strong> (\(w_k, r_k, p_k, q_k\)) in memory!</li></ol>
+<div class="nb-sec-tag">2 · Worked Example</div><h2 id="worked-hand-calculation-of-linear-cg-in"><span class="sec-num">§6</span>Worked Hand Calculation of Linear CG in ℝ²</h2><p>Solve \(Q w = b\) from \(w_0 = (0, 0)^\top\) with \(Q = \begin{pmatrix}4 &amp; 1\\ 1 &amp; 3\end{pmatrix} \succ 0\), \(b = \begin{pmatrix}1\\ 2\end{pmatrix}\) (exact solution \(w^\star = \bigl(\frac{1}{11},\, \frac{7}{11}\bigr)^\top\)):</p>
+<ul><li><strong>Init:</strong> \(r_0 = Q w_0 - b = \begin{pmatrix}-1\\ -2\end{pmatrix}\), \(\;p_0 = -r_0 = \begin{pmatrix}1\\ 2\end{pmatrix}\), \(\;r_0^\top r_0 = 5\).</li></ul>
+<ul><li><strong>Step \(k = 0\):</strong> \(Q p_0 = \begin{pmatrix}6\\ 7\end{pmatrix}\), \(\;p_0^\top Q p_0 = 20 \;\implies\; \alpha_0 = \frac{5}{20} = \frac{1}{4}\). \[w_1 = \begin{pmatrix}1/4\\ 1/2\end{pmatrix}, \qquad r_1 = r_0 + \frac{1}{4}\begin{pmatrix}6\\ 7\end{pmatrix} = \begin{pmatrix}1/2\\ -1/4\end{pmatrix} \quad (\text{note } r_1^\top r_0 = 0!).\] \(\beta_0 = \dfrac{r_1^\top r_1}{r_0^\top r_0} = \dfrac{5/16}{5} = \dfrac{1}{16} \;\implies\; p_1 = -r_1 + \dfrac{1}{16}p_0 = \dfrac{1}{16}\begin{pmatrix}-7\\ 6\end{pmatrix}\).</li></ul>
+<ul><li><strong>Step \(k = 1\):</strong> \(Q p_1 = \dfrac{11}{16}\begin{pmatrix}-2\\ 1\end{pmatrix}\) (check \(p_0^\top Q p_1 = 0\)!), \(\;p_1^\top Q p_1 = \dfrac{55}{64} \;\implies\; \alpha_1 = \dfrac{5/16}{55/64} = \dfrac{4}{11}\). \[w_2 = \begin{pmatrix}1/4\\ 1/2\end{pmatrix} + \frac{4}{11}\cdot\frac{1}{16}\begin{pmatrix}-7\\ 6\end{pmatrix} = \begin{pmatrix}\mathbf{1/11}\\ \mathbf{7/11}\end{pmatrix} = w^\star, \qquad r_2 = \begin{pmatrix}0\\ 0\end{pmatrix}!\]</li></ul>
+<div class="nb-sec-tag">3 · Krylov Theory</div><h2 id="krylov-subspaces-best-polynomial-optimality"><span class="sec-num">§7</span>Krylov Subspaces &amp; Best-Polynomial Optimality</h2><p>By induction on the CG recurrence, the \(k\)-th search subspace equals the <strong>\(k\)-th Krylov subspace</strong>: \[\operatorname{span}\{p_0, \dots, p_{k-1}\} = \mathcal{K}_k(Q, r_0) := \operatorname{span}\{r_0,\, Q r_0,\, \dots,\, Q^{k-1} r_0\}.\]</p>
+<p>Every vector \(w \in w_0 + \mathcal{K}_k(Q, r_0)\) has error \(w - w^\star = P_k(Q)(w_0 - w^\star)\) for some degree-\(k\) polynomial \(P_k \in \mathcal{P}_k\) with <strong>\(P_k(0) = 1\)</strong>! Since minimizing \(f(w) = \frac{1}{2}\|w - w^\star\|_Q^2 + f^\star\) over \(w_0 + \mathcal{K}_k\) is exact:</p>
+<p>\[\|w_k - w^\star\|_Q \;=\; \min_{\substack{P_k \in \mathcal{P}_k \\ P_k(0) = 1}} \|P_k(Q)(w_0 - w^\star)\|_Q \;\le\; \left(\min_{\substack{P_k \in \mathcal{P}_k \\ P_k(0) = 1}} \max_{\lambda \in \Lambda(Q)} |P_k(\lambda)|\right)\|w_0 - w^\star\|_Q.\]</p>
+<p><strong>Two extraordinary consequences of polynomial optimality:</strong></p>
+<ol><li><strong>Clustered eigenvalues:</strong> If \(Q\) has only <strong>\(m \ll d\) distinct eigenvalues</strong> \(\lambda_1, \dots, \lambda_m\), then \(P_m(\lambda) = \prod_{j=1}^m (1 - \lambda/\lambda_j)\) vanishes on all of \(\Lambda(Q)\) \(\implies\) CG terminates in <strong>at most \(m\) steps</strong>!</li><li><strong>Automatically optimal:</strong> CG secretly chooses the best degree-\(k\) polynomial adapted to \(\Lambda(Q)\) — <strong>no step size \(\eta\) or momentum \(\beta\) to tune</strong>!</li></ol>
+<div class="nb-sec-tag">3 · Convergence Theory</div><h2 id="theorem-chebyshev-convergence-rate-of-linear-cg"><span class="sec-num">§8</span>Theorem: Chebyshev √κ Convergence Rate of Linear CG</h2><p>Even when \(d\) is huge (\(10^6\)) and eigenvalues spread across \([\mu, L]\) (\(\kappa = L/\mu\)), substituting the shifted, scaled <strong>Chebyshev polynomial</strong> \(T_k\) into the polynomial bound proves:</p>
+<blockquote><p><strong>Theorem (Bubeck §2.4 / Nocedal &amp; Wright Thm. 5.5):</strong> For any \(Q \succ 0\) with eigenvalues in \([\mu, L]\) and \(\kappa = L/\mu\), Linear CG satisfies for every \(k \ge 0\): \[\|w_k - w^\star\|_Q \;\le\; 2\left(\frac{\sqrt{\kappa} - 1}{\sqrt{\kappa} + 1}\right)^{\!k} \|w_0 - w^\star\|_Q \;\le\; 2\exp\!\left(-\frac{2k}{\sqrt{\kappa}}\right)\|w_0 - w^\star\|_Q.\]</p></blockquote>
+<ul><li><strong>Matches Lecture 9&#x27;s lower bound:</strong> Reaching \(\|w_k - w^\star\|_Q \le \varepsilon \|w_0 - w^\star\|_Q\) requires at most \[K \;\le\; \left\lceil \frac{\sqrt{\kappa}}{2}\ln\!\left(\frac{2}{\varepsilon}\right) \right\rceil \quad\text{matvecs (vs. } O(\kappa\ln\tfrac{1}{\varepsilon}) \text{ for GD!)}.\]</li><li><strong>Strictly better than AGD on quadratics:</strong> AGD requires knowing \(\mu\) and \(L\) to set \(\beta = \frac{\sqrt{\kappa}-1}{\sqrt{\kappa}+1}\); <strong>CG attains the exact same \(\sqrt{\kappa}\) worst-case rate with zero hyperparameters</strong> AND exploits clustered spectra automatically!</li></ul>
+<div class="nb-sec-tag">3 · Interactive Visualization</div><h2 id="gd-vs-nesterov-agd-vs-cg-spread-vs-clustered-spectra"><span class="sec-num">§9</span>GD vs. Nesterov AGD vs. CG: Spread vs. Clustered Spectra</h2><p>Compare GD, AGD, and CG on a 12D quadratic: click <strong>3 Clusters</strong> to watch CG drop to \(10^{-11}\) in ~5 steps — crushing the Chebyshev bound!</p>
+<div class="nb-cell" id="cell-l11-nb-plot2"><div class="nb-cell-bar"><span class="nb-in-tag">In [3]: &nbsp;Python</span><button type="button" class="nb-copy-btn" aria-label="Copy Python code">Copy</button></div><pre class="nb-code-pre"><code><span class="tok-com"># Figure 2 reproduction: 12D quadratic — GD vs. AGD vs. CG (spread vs. 3 clusters)</span>
+d, kappa = <span class="tok-num">12</span>, <span class="tok-num">80.0</span>
+eig_spread  = np.linspace(<span class="tok-num">1.0</span>, kappa, d)
+eig_cluster = np.array([<span class="tok-num">1.0</span>, <span class="tok-num">1.04</span>, <span class="tok-num">1.08</span>, <span class="tok-num">1.12</span>, <span class="tok-num">8.8</span>, <span class="tok-num">9.0</span>, <span class="tok-num">9.2</span>, <span class="tok-num">9.4</span>, <span class="tok-num">78.5</span>, <span class="tok-num">79.2</span>, <span class="tok-num">79.6</span>, <span class="tok-num">80.0</span>])
+
+<span class="tok-kw">def</span> run_solvers(eigs, K=<span class="tok-num">20</span>):
+    w0 = np.ones(<span class="tok-bi">len</span>(eigs))
+    n0 = np.sqrt(np.<span class="tok-bi">sum</span>(eigs * w0**<span class="tok-num">2</span>))
+    <span class="tok-com"># GD (eta = 1/L)</span>
+    L, mu = eigs.<span class="tok-bi">max</span>(), eigs.<span class="tok-bi">min</span>()
+    wg, eg = w0.copy(), [<span class="tok-num">1.0</span>]
+    <span class="tok-kw">for</span> _ <span class="tok-kw">in</span> <span class="tok-bi">range</span>(K):
+        wg = wg - (<span class="tok-num">1.0</span> / L) * (eigs * wg)
+        eg.append(np.sqrt(np.<span class="tok-bi">sum</span>(eigs * wg**<span class="tok-num">2</span>)) / n0)
+    <span class="tok-com"># Nesterov AGD</span>
+    beta = (np.sqrt(L / mu) - <span class="tok-num">1</span>) / (np.sqrt(L / mu) + <span class="tok-num">1</span>)
+    wa, ya, ea = w0.copy(), w0.copy(), [<span class="tok-num">1.0</span>]
+    <span class="tok-kw">for</span> _ <span class="tok-kw">in</span> <span class="tok-bi">range</span>(K):
+        ya_new = wa - (<span class="tok-num">1.0</span> / L) * (eigs * wa)
+        wa = ya_new + beta * (ya_new - ya)
+        ya = ya_new
+        ea.append(np.sqrt(np.<span class="tok-bi">sum</span>(eigs * ya**<span class="tok-num">2</span>)) / n0)
+    <span class="tok-com"># CG</span>
+    wc, r, p, ec = w0.copy(), eigs * w0, -eigs * w0, [<span class="tok-num">1.0</span>]
+    <span class="tok-kw">for</span> _ <span class="tok-kw">in</span> <span class="tok-bi">range</span>(K):
+        rr = <span class="tok-bi">float</span>(r @ r)
+        <span class="tok-kw">if</span> rr &lt; <span class="tok-num">1e-26</span>:
+            ec.append(<span class="tok-num">1e-13</span>); <span class="tok-kw">continue</span>
+        Qp = eigs * p
+        alpha = rr / <span class="tok-bi">float</span>(p @ Qp)
+        wc = wc + alpha * p
+        r = r + alpha * Qp
+        p = -r + (<span class="tok-bi">float</span>(r @ r) / rr) * p
+        ec.append(<span class="tok-bi">max</span>(np.sqrt(np.<span class="tok-bi">sum</span>(eigs * wc**<span class="tok-num">2</span>)) / n0, <span class="tok-num">1e-13</span>))
+    <span class="tok-kw">return</span> eg, ea, ec
+
+fig, axes = plt.subplots(<span class="tok-num">1</span>, <span class="tok-num">2</span>, figsize=(<span class="tok-num">9.6</span>, <span class="tok-num">3.6</span>), sharey=<span class="tok-kw">True</span>)
+<span class="tok-kw">for</span> ax, eigs, title <span class="tok-kw">in</span> <span class="tok-bi">zip</span>(axes, [eig_spread, eig_cluster],
+                           [<span class="tok-str">&quot;Spread Spectrum ($d=12, \\kappa=80$)&quot;</span>, <span class="tok-str">&quot;3 Tight Clusters ($d=12, \\kappa=80$)&quot;</span>]):
+    eg, ea, ec = run_solvers(eigs)
+    ax.semilogy(eg, color=VT_MAROON, lw=<span class="tok-num">2.0</span>, label=<span class="tok-str">&quot;GD ($1/L$)&quot;</span>)
+    ax.semilogy(ea, <span class="tok-str">&quot;--&quot;</span>, color=VT_ORANGE, lw=<span class="tok-num">2.0</span>, label=<span class="tok-str">&quot;Nesterov AGD&quot;</span>)
+    ax.semilogy(ec, <span class="tok-str">&quot;o-&quot;</span>, color=VT_TEAL, lw=<span class="tok-num">2.3</span>, ms=<span class="tok-num">3.5</span>, label=<span class="tok-str">&quot;Linear CG&quot;</span>)
+    ax.<span class="tok-bi">set</span>(xlabel=<span class="tok-str">&quot;Iteration $k$&quot;</span>, ylim=(<span class="tok-num">1e-13</span>, <span class="tok-num">3</span>), title=title)
+    ax.legend(frameon=<span class="tok-kw">False</span>, fontsize=<span class="tok-num">8.5</span>)
+axes[<span class="tok-num">0</span>].set_ylabel(<span class="tok-str">r&quot;Relative energy error $\|w_k-w^\star\|_Q / \|w_0-w^\star\|_Q$&quot;</span>)
+plt.tight_layout(); plt.show()</code></pre><div class="nb-output"><div class="nb-out-label">Out [3]:</div><figure class="nb-figure"><img src="figs/l11-nb-plot2-0.png" loading="lazy" alt="Matplotlib figure generated by Lecture 11 cell l11-nb-plot2"></figure></div></div>
+<h2 id="quiz-2-eigenvalue-clustering-exact-cg-termination" class="nb-quiz-heading">Quiz 2: Eigenvalue Clustering &amp; Exact CG Termination</h2><div class="nb-quiz-card"><p>Suppose \(Q \in \mathbb{R}^{1000\times 1000}\) is SPD with condition number \(\kappa(Q) = 10^4\), but \(Q = I + U U^\top\) where \(U \in \mathbb{R}^{1000\times 4}\) (rank 4), so \(Q\) has at most <strong>\(5\) distinct eigenvalues</strong>. In exact arithmetic, at most how many Linear CG steps are needed to solve \(Q w = b\) <strong>exactly</strong>?</p><ul class="nb-quiz-choices"><li><strong>A.</strong> At most \(1000\) steps, and never fewer because \(d = 1000\).</li><li><strong>B.</strong> At most <strong>\(5\) steps</strong>, because a degree-\(5\) polynomial with \(P_5(0) = 1\) vanishes at all \(5\) distinct eigenvalues of \(Q\).</li><li><strong>C.</strong> About \(\sqrt{10^4} = 100\) steps, because CG cannot beat the Chebyshev \(\sqrt{\kappa}\) bound.</li></ul><details class="nb-dropdown"><summary>Check answer &amp; explanation</summary><div class="nb-dropdown-body"><p><strong>Answer B.</strong> By Krylov optimality, \(\|w_k - w^\star\|_Q \le \min_{P_k(0)=1}\max_{\lambda\in\Lambda(Q)}|P_k(\lambda)|\|w_0-w^\star\|_Q\). With \(m = 5\) distinct eigenvalues, \(P_5(\lambda) = \prod_{j=1}^5 (1 - \lambda/\lambda_j)\) is identically \(0\) on \(\Lambda(Q)\), so \(w_5 = w^\star\)!</p><p>\(d = 1000\) is only the worst-case bound when all eigenvalues are distinct. Chebyshev is a worst-case <em>upper bound</em> over the entire interval \([\mu, L]\); CG beats it dramatically when eigenvalues cluster or repeat!</p></div></details></div>
+<div class="nb-sec-tag">4 · Practice &amp; Large-Scale ML</div><h2 id="preconditioning-pcg-hessian-free-newton-cg"><span class="sec-num">§10</span>Preconditioning (PCG) &amp; Hessian-Free Newton–CG</h2><p>In floating-point arithmetic, rounding slowly erodes exact conjugacy—so in practice CG is an <strong>iterative solver</strong> whose speed depends on \(\kappa(Q)\) and eigenvalue clustering.</p>
+<div class="ise-grid-2">
+  <div class="ise-card">
+    <h3>1 · Preconditioned CG (PCG)</h3>
+    <p>Choose an easy-to-invert SPD matrix \(M \approx Q\) (e.g., diagonal Jacobi \(M = \operatorname{diag}(Q)\) or incomplete Cholesky) and implicitly solve:</p>
+    <p>\[(M^{-1/2} Q M^{-1/2})\, z = M^{-1/2} b.\]</p>
+    <p>Convergence depends on \(\kappa(M^{-1}Q) \ll \kappa(Q)\) and clustering of \(\Lambda(M^{-1}Q)\)! <em>(Algorithm in Appendix B.)</em></p>
+  </div>
+  <div class="ise-card tone-teal">
+    <h3>2 · Truncated Newton–CG (Hessian-Free)</h3>
+    <p>On huge nonconvex/ML objectives (\(d \sim 10^6\)), solve the Newton system \(\nabla^2 f(w_k)\, d = -\nabla f(w_k)\) <strong>inexactly</strong> via CG!</p>
+    <ul>
+      <li>Never form \(\nabla^2 f(w_k)\)! Reverse-mode autodiff computes Hessian-vector products \(\nabla^2 f(w_k)\, p\) in <strong>\(O(1)\times\) gradient cost</strong>.</li>
+      <li>Stop CG early if \(p_k^\top \nabla^2 f(w_k) p_k \le 0\) (negative curvature!) — automatically escapes saddles!</li>
+    </ul>
+  </div>
+</div>
+<div class="nb-sec-tag">4 · Beyond Quadratics</div><h2 id="nonlinear-conjugate-gradient-general-smooth-f"><span class="sec-num">§11</span>Nonlinear Conjugate Gradient (General Smooth f)</h2><p>To apply CG directly to a general smooth objective \(f(w)\) (without quadratics or Hessians):</p>
+<ol><li>Replace residual \(r_k = Q w_k - b\) by the gradient <strong>\(g_k := \nabla f(w_k)\)</strong>.</li><li>Choose \(\alpha_k\) via a <strong>strong Wolfe line search</strong> (guaranteeing descent \(g_k^\top p_k &lt; 0\)).</li><li>Update \(p_{k+1} = -g_{k+1} + \beta_k p_k\) with one of two classic formulas (both identical to Linear CG on SPD quadratics!):</li></ol>
+<table><thead><tr><th style="text-align:left">Variant</th><th style="text-align:left">Formula for \(\beta_k\)</th><th style="text-align:left">Practical Behavior</th></tr></thead><tbody><tr><td style="text-align:left"><strong>Fletcher–Reeves (FR)</strong></td><td style="text-align:left">\(\beta_k^{\text{FR}} = \dfrac{\|g_{k+1}\|_2^2}{\|g_k\|_2^2}\)</td><td style="text-align:left">Strong global convergence proof; can stall on bad steps.</td></tr><tr><td style="text-align:left"><strong>Polak–Ribière+ (PR+)</strong></td><td style="text-align:left">\(\beta_k^{\text{PR}+} = \max\!\left(0,\;\dfrac{g_{k+1}^\top (g_{k+1} - g_k)}{\|g_k\|_2^2}\right)\)</td><td style="text-align:left"><strong>Auto-restarts</strong> (\(\beta_k = 0 \to -g_{k+1}\)) when progress stalls; faster in practice!</td></tr></tbody></table>
+<ul><li><strong>Tradeoff vs. L-BFGS:</strong> Nonlinear CG uses only <strong>\(O(d)\) memory</strong> (even less than L-BFGS&#x27;s \(O(md)\)), while L-BFGS usually converges in fewer gradient evaluations when \(m \approx 10\) vectors fit in RAM.</li></ul>
+<div class="nb-sec-tag">4 · Interactive Visualization</div><h2 id="total-work-to-reach-10-cholesky-vs-bfgs-vs-gd-vs-cg"><span class="sec-num">§12</span>Total Work to Reach ε = 10⁻⁶: Cholesky vs. BFGS vs. GD vs. CG</h2><p>Drag \(\kappa \in [10, 500]\) for a sparse SPD system (\(\text{nnz} = 10d\)): matrix-free CG beats Cholesky by orders of magnitude once \(d \gtrsim 10^3\)!</p>
+<div class="nb-cell" id="cell-l11-nb-plot3"><div class="nb-cell-bar"><span class="nb-in-tag">In [4]: &nbsp;Python</span><button type="button" class="nb-copy-btn" aria-label="Copy Python code">Copy</button></div><pre class="nb-code-pre"><code><span class="tok-com"># Figure 3 reproduction: Total flop scaling to reach eps=1e-6 on sparse SPD system (nnz = 10*d)</span>
+ds = np.logspace(<span class="tok-num">1</span>, <span class="tok-num">4</span>, <span class="tok-num">80</span>)
+kappa = <span class="tok-num">100.0</span>
+eps = <span class="tok-num">1e-6</span>
+nnz = <span class="tok-num">10.0</span> * ds
+chol = (<span class="tok-num">1.0</span> / <span class="tok-num">3.0</span>) * ds**<span class="tok-num">3</span>
+cg_steps = np.minimum(ds, <span class="tok-num">0.5</span> * np.sqrt(kappa) * np.log(<span class="tok-num">2.0</span> / eps))
+gd_steps = kappa * np.log(<span class="tok-num">1.0</span> / eps)
+bfgs_steps = np.minimum(ds, <span class="tok-num">1.5</span> * np.sqrt(kappa) * np.log(<span class="tok-num">1.0</span> / eps))
+
+fig, ax = plt.subplots(figsize=(<span class="tok-num">6.6</span>, <span class="tok-num">3.6</span>))
+ax.loglog(ds, chol, color=VT_SLATE, lw=<span class="tok-num">2.2</span>, label=<span class="tok-str">&quot;Direct Cholesky ($d^3/3$)&quot;</span>)
+ax.loglog(ds, bfgs_steps * (<span class="tok-num">4</span> * ds**<span class="tok-num">2</span>), <span class="tok-str">&quot;--&quot;</span>, color=VT_ORANGE, lw=<span class="tok-num">2.0</span>, label=<span class="tok-str">&quot;Dense BFGS ($O(d^2)$ / step)&quot;</span>)
+ax.loglog(ds, gd_steps * (<span class="tok-num">2</span> * nnz), color=VT_MAROON, lw=<span class="tok-num">2.1</span>, label=<span class="tok-str">&quot;Sparse GD ($O(\\kappa\\,\\mathrm{nnz})$)&quot;</span>)
+ax.loglog(ds, cg_steps * (<span class="tok-num">2</span> * nnz), color=VT_TEAL, lw=<span class="tok-num">2.6</span>, label=<span class="tok-str">&quot;Sparse CG ($O(\\sqrt{\\kappa}\\,\\mathrm{nnz})$)&quot;</span>)
+ax.<span class="tok-bi">set</span>(xlabel=<span class="tok-str">&quot;Dimension $d$&quot;</span>, ylabel=<span class="tok-str">&quot;Estimated Flops ($\\varepsilon = 10^{-6}$)&quot;</span>,
+       title=<span class="tok-str">f&quot;Scaling Crossover on Sparse SPD Problem ($\\kappa={kappa:.0f}$)&quot;</span>)
+ax.legend(frameon=<span class="tok-kw">False</span>, fontsize=<span class="tok-num">8.5</span>)
+plt.tight_layout(); plt.show()</code></pre><div class="nb-output"><div class="nb-out-label">Out [4]:</div><figure class="nb-figure"><img src="figs/l11-nb-plot3-0.png" loading="lazy" alt="Matplotlib figure generated by Lecture 11 cell l11-nb-plot3"></figure></div></div>
+<h2 id="quiz-3-solving-large-sparse-ridge-regression" class="nb-quiz-heading">Quiz 3: Solving Large Sparse Ridge Regression</h2><div class="nb-quiz-card"><p>You need to solve a Ridge regression problem \((X^\top X + n\lambda I) w = X^\top y\) with \(d = 50{,}000\) features, \(\text{nnz}(X) = 5\times 10^5\), and condition number \(\kappa = 400\). Why is <strong>Linear CG</strong> dramatically better than Cholesky and dense BFGS?</p><ul class="nb-quiz-choices"><li><strong>A.</strong> CG requires only \(O(d^3)\) flops while Cholesky requires \(O(d^4)\).</li><li><strong>B.</strong> CG never forms \(X^\top X\) or a \(d\times d\) matrix: each step uses only two sparse matvecs \(X p\) and \(X^\top(X p)\) in \(O(\text{nnz}(X))\) flops and \(O(d)\) memory, converging in \(\sim \sqrt{400}\ln(1/\varepsilon) \approx 20\ln(1/\varepsilon)\) steps!</li><li><strong>C.</strong> CG converges in 1 iteration on any quadratic whereas Cholesky takes \(d\) iterations.</li></ul><details class="nb-dropdown"><summary>Check answer &amp; explanation</summary><div class="nb-dropdown-body"><p><strong>Answer B.</strong> Forming/factoring a \(50{,}000\times 50{,}000\) matrix needs ~20 GB RAM and \(\sim 4\times 10^{13}\) flops (and dense BFGS also needs \(O(d^2)\) storage). Matrix-free CG uses \(O(d)\) memory and \(\sim 100\text{--}200\) sparse matvecs — finishing in milliseconds!</p><p>Cholesky is \(O(d^3)\) (not \(O(d^4)\)), while sparse CG is only \(O(\text{nnz}(X)\sqrt{\kappa}\log(1/\varepsilon)) \ll O(d^3)\). Cholesky is a direct 1-shot factorization; CG is iterative and takes at most \(\min(d, O(\sqrt{\kappa}\log(1/\varepsilon)))\) steps.</p></div></details></div>
+<div class="nb-sec-tag">Summary &amp; Next Steps</div><h2 id="summary-readings-self-study-practice">Summary, Readings &amp; Self-Study Practice</h2><div class="ise-grid-2">
+  <div class="ise-card">
+    <h3>Key Takeaways</h3>
+    <ul>
+      <li><strong>\(Q\)-conjugacy (\(p_i^\top Q p_j = 0\)):</strong> turns an ellipsoid into decoupled 1D lines \(\implies\) exact termination in \(\le d\) steps.</li>
+      <li><strong>Linear CG:</strong> generates conjugate directions on the fly in <strong>1 matvec &amp; \(O(d)\) memory</strong>; zero tuning parameters!</li>
+      <li><strong>Krylov &amp; Chebyshev:</strong> achieves optimal <strong>\(\sqrt{\kappa}\ln(2/\varepsilon)\)</strong> worst-case rate and converges in \(m\) steps when \(\Lambda(Q)\) has \(m\) clusters.</li>
+    </ul>
+  </div>
+  <div class="ise-card tone-teal">
+    <h3>Readings &amp; Next Lecture</h3>
+    <ul>
+      <li><strong>Primary:</strong> <a href="https://arxiv.org/pdf/1405.4980" target="_blank" rel="noopener">Bubeck</a> §2.4 (4 pp, Linear CG &amp; Chebyshev rate).</li>
+      <li><strong>Optional:</strong> <a href="https://link.springer.com/book/10.1007/978-0-387-40065-5" target="_blank" rel="noopener">Nocedal &amp; Wright</a> §5.1 (Preconditioned CG &amp; examples).</li>
+      <li><em>Next meeting (Lecture 12):</em> Proximal Gradient &amp; \(\ell_1\) Regularization (LASSO, ISTA &amp; FISTA) — completing Unit 2!</li>
+    </ul>
+  </div>
+</div>
+<blockquote><p><strong>Self-study check:</strong> Let \(Q = \begin{pmatrix}2 &amp; 1\\ 1 &amp; 3\end{pmatrix}\) and \(p_0 = \begin{pmatrix}1\\ 0\end{pmatrix}\). Find a nonzero vector \(p_1 = (a, 2)^\top\) that is <strong>\(Q\)-conjugate</strong> to \(p_0\), and verify \(p_0^\top Q p_1 = 0\).</p></blockquote>
+<details class="nb-dropdown"><summary>Show worked derivation / answer</summary><div class="nb-dropdown-body"><p>Compute \(p_0^\top Q = (2, 1)\). Requiring \(0 = p_0^\top Q p_1 = 2a + 1\cdot 2 \implies a = -1\), so <strong>\(p_1 = (-1, 2)^\top\)</strong>. Check: \(Q p_1 = (0, 5)^\top \implies p_0^\top Q p_1 = 1\cdot 0 + 0\cdot 5 = 0\)!</p></div></details>
+<div class="nb-sec-tag">Appendix · CG Inductive Proof (Nocedal &amp; Wright Thm. 5.3)</div><h2 id="appendix-a-why-1-term-cg-preserves-global-conjugacy">Appendix A: Why 1-Term CG Preserves Global Conjugacy</h2><p>Assume \(r_0, \dots, r_k \neq 0\). We prove by induction on \(k\) that for all \(i &lt; j \le k\): \[\text{(i) } r_j^\top r_i = 0, \qquad \text{(ii) } \operatorname{span}\{r_0,\dots,r_k\} = \operatorname{span}\{p_0,\dots,p_k\} = \mathcal{K}_{k+1}(Q, r_0), \qquad \text{(iii) } p_j^\top Q p_i = 0.\]</p>
+<ol><li><strong>Krylov containment (ii):</strong> \(r_{k+1} = r_k + \alpha_k Q p_k \in \mathcal{K}_{k+2}\) and \(p_{k+1} = -r_{k+1} + \beta_k p_k \in \mathcal{K}_{k+2}\).</li><li><strong>Residual orthogonality (i):</strong> Using \(p_i = -r_i + \beta_{i-1}p_{i-1}\) and \(r_{k+1} = r_k + \alpha_k Q p_k\): - For \(i = k\): \(r_{k+1}^\top r_k = r_k^\top r_k + \alpha_k r_k^\top Q p_k = r_k^\top r_k - \frac{r_k^\top r_k}{p_k^\top Q p_k}(p_k^\top Q p_k) = 0\) (since \(p_k^\top Q p_k = -r_k^\top Q p_k\) by (iii)!). - For \(i &lt; k\): \(r_{k+1}^\top r_i = \underbrace{r_k^\top r_i}_{0} + \alpha_k p_k^\top Q r_i = 0\) because \(Q r_i \in \mathcal{K}_{i+2} \subseteq \operatorname{span}\{p_0,\dots,p_{k-1}\}\) (for \(i \le k-2\)) or via \(r_{i+1} = r_i + \alpha_i Q p_i\) (\(Q r_i \in \operatorname{span}\{p_0,\dots,p_i\}\))!</li><li><strong>Global conjugacy (iii):</strong> For \(i \le k\), \(p_{k+1}^\top Q p_i = (-r_{k+1} + \beta_k p_k)^\top Q p_i\). - For \(i &lt; k\): \(Q p_i = \frac{1}{\alpha_i}(r_{i+1} - r_i) \in \operatorname{span}\{r_0,\dots,r_k\} \implies r_{k+1}^\top Q p_i = 0\) and \(p_k^\top Q p_i = 0\)! - For \(i = k\): \(\beta_k = \frac{r_{k+1}^\top r_{k+1}}{r_k^\top r_k} = \frac{r_{k+1}^\top Q p_k}{p_k^\top Q p_k}\) makes \(p_{k+1}^\top Q p_k = 0\) identically! \(\square\)</li></ol>
+<div class="nb-sec-tag">Appendix · Preconditioned CG (Nocedal &amp; Wright Alg. 5.3)</div><h2 id="appendix-b-preconditioned-cg-pcg-algorithm">Appendix B: Preconditioned CG (PCG) Algorithm</h2><p>Given SPD \(Q \succ 0\), right-hand side \(b\), and SPD preconditioner \(M \approx Q\) (so \(M z = r\) is cheap to solve):</p>
+<ol><li><strong>Initialize:</strong> \(r_0 = Q w_0 - b\), solve \(M z_0 = r_0\), set \(p_0 = -z_0\).</li><li><strong>For \(k = 0, 1, \dots\) until \(\|r_k\|_2 \le \varepsilon \|b\|_2\):</strong> \[\alpha_k = \frac{r_k^\top z_k}{p_k^\top Q p_k}, \qquad w_{k+1} = w_k + \alpha_k p_k, \qquad r_{k+1} = r_k + \alpha_k Q p_k,\] \[\text{solve } M z_{k+1} = r_{k+1}, \qquad \beta_k = \frac{r_{k+1}^\top z_{k+1}}{r_k^\top z_k}, \qquad p_{k+1} = -z_{k+1} + \beta_k p_k.\]</li></ol>
+<ul><li><strong>Never needs \(M^{1/2}\)!</strong> PCG automatically runs standard CG in the \(M^{-1}\)-preconditioned coordinates while applying only \(M^{-1} r_{k+1}\) once per step.</li><li><strong>Common choices for \(M\):</strong></li><li><em>Jacobi (diagonal):</em> \(M = \operatorname{diag}(Q)\) — \(O(d)\) cost, fixes feature-scaling imbalance immediately!</li><li><em>Incomplete Cholesky (\(\text{IC}(0)\)):</em> preserves sparsity pattern of \(Q\), often reduces CG iterations by \(5\text{--}20\times\).</li></ul>
+<div class="nb-cell" id="cell-l11-nb-verify"><div class="nb-cell-bar"><span class="nb-in-tag">In [5]: &nbsp;Python</span><button type="button" class="nb-copy-btn" aria-label="Copy Python code">Copy</button></div><pre class="nb-code-pre"><code><span class="tok-com"># Verify worked 2D CG hand calculation and Krylov 5-eigenvalue finite termination</span>
+Q2 = np.array([[<span class="tok-num">4.0</span>, <span class="tok-num">1.0</span>], [<span class="tok-num">1.0</span>, <span class="tok-num">3.0</span>]])
+b2 = np.array([<span class="tok-num">1.0</span>, <span class="tok-num">2.0</span>])
+w = np.zeros(<span class="tok-num">2</span>)
+r = Q2 @ w - b2
+p = -r.copy()
+<span class="tok-kw">for</span> k <span class="tok-kw">in</span> <span class="tok-bi">range</span>(<span class="tok-num">2</span>):
+    Qp = Q2 @ p
+    alpha = (r @ r) / (p @ Qp)
+    w = w + alpha * p
+    r_new = r + alpha * Qp
+    beta = (r_new @ r_new) / (r @ r)
+    p = -r_new + beta * p
+    r = r_new
+<span class="tok-kw">assert</span> np.allclose(w, [<span class="tok-num">1.0</span> / <span class="tok-num">11.0</span>, <span class="tok-num">7.0</span> / <span class="tok-num">11.0</span>]) <span class="tok-kw">and</span> np.linalg.norm(r) &lt; <span class="tok-num">1e-14</span>
+
+<span class="tok-com"># Verify Quiz 2: 100D matrix with 5 distinct eigenvalues terminates in &lt;= 5 CG steps!</span>
+rng = np.random.default_rng(<span class="tok-num">42</span>)
+U = rng.normal(size=(<span class="tok-num">100</span>, <span class="tok-num">4</span>))
+Q5 = np.eye(<span class="tok-num">100</span>) + <span class="tok-num">10.0</span> * (U @ U.T)
+b5 = rng.normal(size=<span class="tok-num">100</span>)
+w5, r5 = np.zeros(<span class="tok-num">100</span>), -b5.copy()
+p5 = -r5.copy()
+<span class="tok-kw">for</span> _ <span class="tok-kw">in</span> <span class="tok-bi">range</span>(<span class="tok-num">5</span>):
+    Qp = Q5 @ p5
+    a = (r5 @ r5) / (p5 @ Qp)
+    w5 = w5 + a * p5
+    r_new = r5 + a * Qp
+    p5 = -r_new + ((r_new @ r_new) / (r5 @ r5)) * p5
+    r5 = r_new
+<span class="tok-kw">assert</span> np.linalg.norm(r5) &lt; <span class="tok-num">1e-10</span>, <span class="tok-str">f&quot;Expected exact 5-step convergence, got {np.linalg.norm(r5)}&quot;</span>
+<span class="tok-bi">print</span>(<span class="tok-str">&quot;2D hand calculation verified: w2 =&quot;</span>, np.<span class="tok-bi">round</span>(w, <span class="tok-num">6</span>))
+<span class="tok-bi">print</span>(<span class="tok-str">&quot;100D 5-eigenvalue CG residual after 5 steps =&quot;</span>, <span class="tok-str">f&quot;{np.linalg.norm(r5):.2e}&quot;</span>)</code></pre><div class="nb-output"><div class="nb-out-label">Out [5]:</div><pre class="nb-stdout">2D hand calculation verified: w2 = [0.090909 0.636364]
+100D 5-eigenvalue CG residual after 5 steps = 2.80e-13</pre></div></div>
+<nav class="book-pager" aria-label="Lecture navigation"><a class="pager-card" href="../lecture-10/notes.html"><span class="pager-dir">← Previous · Lecture 10</span><span class="pager-title">Newton’s Method &amp; Quasi-Newton (BFGS)</span></a><a class="pager-card pager-next" href="../lecture-12/notes.html"><span class="pager-dir">Next · Lecture 12 →</span><span class="pager-title">Proximal Gradient &amp; ℓ₁ Regularization (LASSO)</span></a></nav>
+    </main>
+  </div>
+  <aside class="book-toc" aria-label="On this page"><div class="toc-heading">On this page</div><ul class="toc-list"><li><a href="#outline-learning-goal">Outline &amp; Learning Goal</a></li>
+<li><a href="#solving-large-spd-systems-without-factoring-q">1. Solving Large SPD Systems Without Factoring Q</a></li>
+<li><a href="#q-conjugate-directions-orthogonality-in-curvature-geometry">2. Q-Conjugate Directions: Orthogonality in Curvature Geometry</a></li>
+<li><a href="#theorem-exact-d-step-termination-subspace-optimality">3. Theorem: Exact d-Step Termination &amp; Subspace Optimality</a></li>
+<li><a href="#exact-ls-gd-zigzag-vs-exact-2-step-conjugate-gradient">4. Exact-LS GD Zigzag vs. Exact 2-Step Conjugate Gradient</a></li>
+<li><a href="#quiz-1-why-exact-ls-gd-zigzags-while-cg-finishes-in-d-steps">Quiz 1: Why Exact-LS GD Zigzags While CG Finishes in d Steps</a></li>
+<li><a href="#linear-cg-generating-conjugate-directions-in-o-d-memory">5. Linear CG: Generating Conjugate Directions in O(d) Memory</a></li>
+<li><a href="#worked-hand-calculation-of-linear-cg-in">6. Worked Hand Calculation of Linear CG in ℝ²</a></li>
+<li><a href="#krylov-subspaces-best-polynomial-optimality">7. Krylov Subspaces &amp; Best-Polynomial Optimality</a></li>
+<li><a href="#theorem-chebyshev-convergence-rate-of-linear-cg">8. Theorem: Chebyshev √κ Convergence Rate of Linear CG</a></li>
+<li><a href="#gd-vs-nesterov-agd-vs-cg-spread-vs-clustered-spectra">9. GD vs. Nesterov AGD vs. CG: Spread vs. Clustered Spectra</a></li>
+<li><a href="#quiz-2-eigenvalue-clustering-exact-cg-termination">Quiz 2: Eigenvalue Clustering &amp; Exact CG Termination</a></li>
+<li><a href="#preconditioning-pcg-hessian-free-newton-cg">10. Preconditioning (PCG) &amp; Hessian-Free Newton–CG</a></li>
+<li><a href="#nonlinear-conjugate-gradient-general-smooth-f">11. Nonlinear Conjugate Gradient (General Smooth f)</a></li>
+<li><a href="#total-work-to-reach-10-cholesky-vs-bfgs-vs-gd-vs-cg">12. Total Work to Reach ε = 10⁻⁶: Cholesky vs. BFGS vs. GD vs. CG</a></li>
+<li><a href="#quiz-3-solving-large-sparse-ridge-regression">Quiz 3: Solving Large Sparse Ridge Regression</a></li>
+<li><a href="#summary-readings-self-study-practice">Summary, Readings &amp; Self-Study Practice</a></li>
+<li><a href="#appendix-a-why-1-term-cg-preserves-global-conjugacy">Appendix A: Why 1-Term CG Preserves Global Conjugacy</a></li>
+<li><a href="#appendix-b-preconditioned-cg-pcg-algorithm">Appendix B: Preconditioned CG (PCG) Algorithm</a></li></ul></aside>
+</div>
+</body>
+</html>

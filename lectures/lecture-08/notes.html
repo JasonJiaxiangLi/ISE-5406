@@ -1,0 +1,283 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Lecture 8: Gradient Descent &amp; Line Search (Notes &amp; Code) · ISE 5406</title>
+<link rel="icon" href="../../assets/mark.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../../assets/notebook.css?v=13">
+<script>
+window.MathJax = {
+  tex: { inlineMath: [['\\(', '\\)']], displayMath: [['\\[', '\\]']] },
+  svg: { fontCache: 'none' },
+  options: { enableMenu: false }
+};
+</script>
+<script defer src="../../assets/math/tex-svg.js?v=13"></script>
+<script defer src="../../assets/notebook.js?v=13"></script>
+</head>
+<body>
+<div class="sb-backdrop" aria-hidden="true"></div>
+<div class="book-shell">
+  <nav class="book-sidebar" aria-label="Course book navigation">
+    <a class="sb-brand" href="../../index.html"><img class="sb-mark" src="../../assets/mark.svg" alt=""><div><div class="sb-title">ISE 5406</div><div class="sb-sub">Optimization II · Spring 2027</div></div></a>
+<div class="sb-quick">
+<a class="sb-link" href="../../index.html"><span>← Course Home</span></a>
+<a class="sb-link" href="../../lectures/lecture-00/index.html"><span>Lecture 0 · Syllabus Slides</span></a>
+<a class="sb-link" href="../../syllabus.pdf"><span>Syllabus (PDF)</span></a>
+<a class="sb-link" href="../../setup.html"><span>Python &amp; Env Setup</span></a>
+</div>
+<div class="sb-section-label">Unit 1 · Models &amp; Convex Analysis</div>
+<div class="sb-quick">
+<a class="sb-link" href="../../lectures/lecture-01/notes.html"><span class="sb-num">L1</span><span>Nonlinear Optimization Models &amp; Minimizers</span></a>
+<a class="sb-link" href="../../lectures/lecture-02/notes.html"><span class="sb-num">L2</span><span>Convex Sets, Compactness &amp; Attainment</span></a>
+<a class="sb-link" href="../../lectures/lecture-03/notes.html"><span class="sb-num">L3</span><span>Projection &amp; Separating Hyperplanes</span></a>
+<a class="sb-link" href="../../lectures/lecture-04/notes.html"><span class="sb-num">L4</span><span>Convex Functions, Minimizer Sets &amp; Nonattainment</span></a>
+<a class="sb-link" href="../../lectures/lecture-05/notes.html"><span class="sb-num">L5</span><span>Differentiability, Curvature &amp; Hessian Tests</span></a>
+<a class="sb-link" href="../../lectures/lecture-06/notes.html"><span class="sb-num">L6</span><span>Subgradients &amp; Convex Optimality</span></a>
+<a class="sb-link" href="../../lectures/lecture-07/notes.html"><span class="sb-num">L7</span><span>Strong Convexity &amp; Unconstrained Local Tests</span></a>
+</div>
+<div class="sb-section-label">Unit 2 · Deterministic Algorithms</div>
+<div class="sb-quick">
+<a class="sb-link active" href="../../lectures/lecture-08/notes.html"><span class="sb-num">L8</span><span>Gradient Descent &amp; Line Search</span></a>
+<a class="sb-link" href="../../lectures/lecture-09/notes.html"><span class="sb-num">L9</span><span>Convergence Rates, Conditioning &amp; Acceleration</span></a>
+<a class="sb-link" href="../../lectures/lecture-10/notes.html"><span class="sb-num">L10</span><span>Newton’s Method &amp; Quasi-Newton (BFGS)</span></a>
+<a class="sb-link" href="../../lectures/lecture-11/notes.html"><span class="sb-num">L11</span><span>Conjugate Gradient Method</span></a>
+<a class="sb-link" href="../../lectures/lecture-12/notes.html"><span class="sb-num">L12</span><span>Proximal Gradient &amp; ℓ₁ Regularization (LASSO)</span></a>
+</div>
+  </nav>
+  <div class="book-main">
+    <header class="book-topbar">
+      <div class="tb-left">
+        <button type="button" class="tb-menu-btn" data-sb-toggle aria-expanded="false" aria-label="Toggle lecture menu">☰</button>
+        <div class="tb-crumb"><strong>Lecture 8</strong> · Notes &amp; Code</div>
+      </div>
+      <div class="tb-actions">
+        <a class="tb-btn tb-btn-colab" href="https://colab.research.google.com/github/JasonJiaxiangLi/ISE-5406/blob/gh-pages/lectures/lecture-08/lecture-08.ipynb" target="_blank" rel="noopener" title="Launch an interactive runnable copy in Google Colab"><svg viewBox="0 0 24 24" aria-hidden="true"><polygon points="5 3 19 12 5 21 5 3"/></svg> Open in Colab</a><a class="tb-btn" href="lecture-08.ipynb" download title="Download pre-executed Jupyter notebook"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M4 16v4h16v-4"/></svg> .ipynb</a><a class="tb-btn tb-btn-slides" href="index.html" title="Open interactive 16:9 presentation slides"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2" y="3" width="20" height="14" rx="2"/><path d="M8 21h8m-4-4v4"/></svg> Slides</a>
+      </div>
+    </header>
+    <main class="book-article">
+      <div class="nb-doc-header"><div class="nb-overline">ISE 5406 · Optimization II · Unit 2 · Lecture 8</div><h1>Lecture 8 — Gradient Descent &amp; Line Search</h1><div class="nb-reading-box"><strong>Reading:</strong> <a href="https://link.springer.com/book/10.1007/978-0-387-40065-5" target="_blank" rel="noopener">Nocedal &amp; Wright</a> §3.1 (7 pp) &nbsp;·&nbsp; <em>Optional:</em> <a href="https://web.stanford.edu/~boyd/cvxbook/" target="_blank" rel="noopener">Boyd &amp; Vandenberghe</a> §9.2–9.3</div><div class="nb-toolbar-row"><span class="nb-meta-pill">Executed Python outputs &amp; Matplotlib figures embedded below · <a href="../../setup.html">Python &amp; Colab Setup</a></span><button type="button" class="nb-expand-btn" data-expand-all>Expand all proofs &amp; answers</button></div></div>
+<p><em>(Unit 2 Opening · HW1 due, HW2 released)</em></p>
+<p>Unit 1 gave us existence, uniqueness, and optimality certificates. Unit 2 asks: <strong>how do numerical algorithms actually compute \(w^\star\)?</strong></p>
+<ol><li><strong>Descent directions &amp; \(L\)-smoothness:</strong> why \(-\nabla f(w_k)\) is the steepest Euclidean descent direction and how the Descent Lemma gives guaranteed objective decrease at step size \(\eta = 1/L\).</li><li><strong>Exact vs. inexact line search:</strong> exact quadratic steps (orthogonal zigzag!), <strong>Armijo backtracking</strong>, and the <strong>Wolfe curvature condition</strong>.</li><li><strong>Global convergence:</strong> why Armijo/Wolfe line search drives \(\|\nabla f(w_k)\|_2 \to 0\) on general smooth objectives.</li></ol>
+<div class="nb-cell" id="cell-l08-nb-setup"><div class="nb-cell-bar"><span class="nb-in-tag">In [1]: &nbsp;Python</span><button type="button" class="nb-copy-btn" aria-label="Copy Python code">Copy</button></div><pre class="nb-code-pre"><code><span class="tok-kw">import</span> numpy <span class="tok-kw">as</span> np
+<span class="tok-kw">import</span> matplotlib.pyplot <span class="tok-kw">as</span> plt
+
+VT_MAROON = <span class="tok-str">&quot;#861f41&quot;</span>
+VT_ORANGE = <span class="tok-str">&quot;#e87722&quot;</span>
+VT_TEAL   = <span class="tok-str">&quot;#096c70&quot;</span>
+VT_SLATE  = <span class="tok-str">&quot;#334155&quot;</span>
+plt.rcParams.update({<span class="tok-str">&quot;axes.spines.top&quot;</span>: <span class="tok-kw">False</span>, <span class="tok-str">&quot;axes.spines.right&quot;</span>: <span class="tok-kw">False</span>, <span class="tok-str">&quot;font.size&quot;</span>: <span class="tok-num">10</span>})</code></pre></div>
+<div class="nb-sec-tag">Lecture 8 · Outline</div><h2 id="outline-learning-goals">Outline &amp; Learning Goals</h2><div class="ise-grid-4">
+  <div class="ise-card">
+    <span class="ise-unit-badge">1 · Descent</span>
+    <h3>Steepest Descent</h3>
+    <p>Iterative update \(w_{k+1} = w_k + \alpha_k d_k\) and why \(-\nabla f(w_k)\) gives steepest local decrease.</p>
+  </div>
+  <div class="ise-card tone-teal">
+    <span class="ise-unit-badge">2 · Smoothness</span>
+    <h3>\(L\)-Smoothness &amp; \(\eta = 1/L\)</h3>
+    <p>Descent lemma, quadratic upper model, stability threshold \(\eta &lt; 2/L\), and ML \(L\) bounds.</p>
+  </div>
+  <div class="ise-card tone-orange">
+    <span class="ise-unit-badge">3 · Line Search</span>
+    <h3>Exact &amp; Armijo Backtracking</h3>
+    <p>Orthogonal exact quadratic zigzag vs. practical sufficient-decrease backtracking.</p>
+  </div>
+  <div class="ise-card tone-blue">
+    <span class="ise-unit-badge">4 · Guarantees</span>
+    <h3>Wolfe &amp; Convergence</h3>
+    <p>Curvature condition, finite termination, and Zoutendijk convergence to \(\nabla f \to 0\).</p>
+  </div>
+</div>
+<blockquote><p>Goal: derive the Descent Lemma, choose stable step sizes via \(1/L\) or Armijo backtracking, and explain why Wolfe curvature matters.</p></blockquote>
+<div class="nb-sec-tag">Iterative Methods · Descent Directions</div><h2 id="iterative-descent-and-the-steepest-descent-direction"><span class="sec-num">§1</span>Iterative Descent and the Steepest-Descent Direction</h2><p>To solve \(\min_{w \in \mathbb{R}^d} f(w)\) (\(f \in C^1\)), line-search methods iterate \[w_{k+1} = w_k + \alpha_k d_k, \qquad \alpha_k &gt; 0.\]</p>
+<ul><li><strong>Descent direction:</strong> \(d_k \in \mathbb{R}^d\) is a <strong>descent direction</strong> at \(w_k\) if \(\nabla f(w_k)^\top d_k &lt; 0\). By first-order Taylor, \(f(w_k + \alpha d_k) = f(w_k) + \alpha \nabla f(w_k)^\top d_k + o(\alpha) &lt; f(w_k)\) for all sufficiently small \(\alpha &gt; 0\).</li><li><strong>Why negative gradient?</strong> Over unit directions \(\|d\|_2 = 1\), Cauchy–Schwarz gives \[\nabla f(w_k)^\top d \ge -\|\nabla f(w_k)\|_2 \|d\|_2 = -\|\nabla f(w_k)\|_2,\] with equality uniquely at \(d = -\dfrac{\nabla f(w_k)}{\|\nabla f(w_k)\|_2}\)!</li><li><strong>Gradient Descent (GD):</strong> chooses \(d_k = -\nabla f(w_k)\), i.e., \(w_{k+1} = w_k - \alpha_k \nabla f(w_k)\).</li></ul>
+<blockquote><p>Warning: \(-\nabla f(w_k)\) guarantees local decrease for <em>small</em> \(\alpha_k\), NOT for arbitrary large \(\alpha_k\)—choosing \(\alpha_k\) too large can overshoot and diverge!</p></blockquote>
+<div class="nb-sec-tag">Smoothness · Quadratic Upper Bound</div><h2 id="l-smoothness-and-the-descent-lemma"><span class="sec-num">§2</span>L-Smoothness and the Descent Lemma</h2><p>A function \(f \in C^1(\mathbb{R}^d)\) is <strong>\(L\)-smooth</strong> (\(L &gt; 0\)) if its gradient is \(L\)-Lipschitz: \[\|\nabla f(y) - \nabla f(w)\|_2 \le L\|y - w\|_2 \qquad \forall\, w, y \in \mathbb{R}^d.\] For \(f \in C^2(\mathbb{R}^d)\), this is equivalent to \(\|\nabla^2 f(w)\|_2 \le L\) (for convex \(f\): \(0 \preceq \nabla^2 f(w) \preceq L I\)).</p>
+<p><strong>Lemma (Descent Lemma, proved in Appendix A).</strong> If \(f\) is \(L\)-smooth, then for all \(w, y \in \mathbb{R}^d\): \[f(y) \le f(w) + \nabla f(w)^\top(y - w) + \frac{L}{2}\|y - w\|_2^2.\]</p>
+<table><thead><tr><th style="text-align:left">Recurring ML Objective</th><th style="text-align:left">Exact / Sharp Smoothness Constant \(L\)</th></tr></thead><tbody><tr><td style="text-align:left">Least Squares \(\frac{1}{2n}\|Xw - y\|_2^2\)</td><td style="text-align:left">\(L = \frac{1}{n}\lambda_{\max}(X^\top X)\)</td></tr><tr><td style="text-align:left">Ridge Regression \(+\frac{\lambda}{2}\|w\|_2^2\)</td><td style="text-align:left">\(L = \frac{1}{n}\lambda_{\max}(X^\top X) + \lambda\)</td></tr><tr><td style="text-align:left">Binary Logistic Loss \(\frac{1}{n}\sum_i \log(1+e^{-y_i w^\top x_i})\)</td><td style="text-align:left">\(L \le \frac{1}{4n}\lambda_{\max}(X^\top X)\) (since \(p_i(1-p_i) \le \frac{1}{4}\))</td></tr></tbody></table>
+<div class="nb-sec-tag">Smoothness · Guaranteed Decrease</div><h2 id="optimal-fixed-step-size-1-l-and-stability-limit-2-l"><span class="sec-num">§3</span>Optimal Fixed Step Size η = 1/L and Stability Limit 2/L</h2><p>Plug the gradient step \(y = w_k - \eta \nabla f(w_k)\) (\(\eta &gt; 0\)) directly into the Descent Lemma: \[f(w_{k+1}) \le f(w_k) - \eta\|\nabla f(w_k)\|_2^2 + \frac{L\eta^2}{2}\|\nabla f(w_k)\|_2^2 = f(w_k) - \eta\!\left(1 - \frac{L\eta}{2}\right)\!\|\nabla f(w_k)\|_2^2.\]</p>
+<blockquote><p>Minimize the right-hand side over \(\eta &gt; 0\), and identify the range of \(\eta\) that guarantees strict decrease \(f(w_{k+1}) &lt; f(w_k)\) whenever \(\nabla f(w_k) \ne 0\).</p></blockquote>
+<details class="nb-dropdown"><summary>Show worked derivation / answer</summary><div class="nb-dropdown-body"><p>The coefficient \(\eta\bigl(1 - \frac{L\eta}{2}\bigr)\) is strictly positive for all <strong>\(0 &lt; \eta &lt; \dfrac{2}{L}\)</strong>, and is maximized at <strong>\(\eta = \dfrac{1}{L}\)</strong>, yielding the fundamental one-step decrease guarantee: \[f\!\left(w_k - \tfrac{1}{L}\nabla f(w_k)\right) \le f(w_k) - \frac{1}{2L}\|\nabla f(w_k)\|_2^2.\] Notice that on the scalar quadratic \(f(w) = \frac{L}{2}w^2\), \(w_{k+1} = (1 - \eta L)w_k\): it converges iff \(|1 - \eta L| &lt; 1 \iff 0 &lt; \eta &lt; \frac{2}{L}\), hits \(0\) in 1 step at \(\eta = \frac{1}{L}\), and diverges for \(\eta &gt; \frac{2}{L}\)! \(\square\)</p></div></details>
+<div class="nb-sec-tag">Smoothness · Interactive Stability</div><h2 id="step-size-regimes-on-f-w-w-l-2"><span class="sec-num">§4</span>Step-Size Regimes on f(w) = w² (L = 2)</h2><p>Drag learning rate \(\eta \in [0.05, 1.15]\) for \(f(w) = w^2\) (\(L = 2\), so \(1/L = 0.5\) and stability limit \(2/L = 1.0\)) to observe monotone decay, exact 1-step convergence, oscillation, and divergence!</p>
+<div class="nb-cell" id="cell-l08-nb-fig1"><div class="nb-cell-bar"><span class="nb-in-tag">In [2]: &nbsp;Python</span><button type="button" class="nb-copy-btn" aria-label="Copy Python code">Copy</button></div><pre class="nb-code-pre"><code><span class="tok-com"># Figure 8.1: Four step-size regimes on f(w) = w^2 (L = 2, stability limit 2/L = 1.0)</span>
+fig, axes = plt.subplots(<span class="tok-num">1</span>, <span class="tok-num">3</span>, figsize=(<span class="tok-num">9.8</span>, <span class="tok-num">3.0</span>), dpi=<span class="tok-num">130</span>)
+w_grid = np.linspace(-<span class="tok-num">2.4</span>, <span class="tok-num">2.4</span>, <span class="tok-num">200</span>)
+<span class="tok-kw">for</span> ax, eta, title <span class="tok-kw">in</span> [
+    (axes[<span class="tok-num">0</span>], <span class="tok-num">0.25</span>, <span class="tok-str">r&quot;Monotone ($\eta = 0.25 &lt; 1/L$)&quot;</span>),
+    (axes[<span class="tok-num">1</span>], <span class="tok-num">0.85</span>, <span class="tok-str">r&quot;Damped Oscill. ($1/L &lt; \eta &lt; 2/L$)&quot;</span>),
+    (axes[<span class="tok-num">2</span>], <span class="tok-num">1.08</span>, <span class="tok-str">r&quot;Divergence ($\eta = 1.08 &gt; 2/L$)&quot;</span>),
+]:
+    ws = [<span class="tok-num">1.4</span>]
+    <span class="tok-kw">for</span> _ <span class="tok-kw">in</span> <span class="tok-bi">range</span>(<span class="tok-num">7</span>):
+        ws.append(ws[-<span class="tok-num">1</span>] - eta * <span class="tok-num">2</span> * ws[-<span class="tok-num">1</span>])
+    ws = np.array(ws)
+    ax.plot(w_grid, w_grid**<span class="tok-num">2</span>, color=VT_SLATE, alpha=<span class="tok-num">0.5</span>, lw=<span class="tok-num">1.6</span>)
+    ax.plot(ws, ws**<span class="tok-num">2</span>, color=VT_MAROON, lw=<span class="tok-num">1.8</span>, marker=<span class="tok-str">&quot;o&quot;</span>, ms=<span class="tok-num">4.5</span>)
+    ax.scatter([ws[<span class="tok-num">0</span>]], [ws[<span class="tok-num">0</span>]**<span class="tok-num">2</span>], color=VT_ORANGE, s=<span class="tok-num">55</span>, zorder=<span class="tok-num">5</span>)
+    ax.set_xlim(-<span class="tok-num">2.4</span>, <span class="tok-num">2.4</span>); ax.set_ylim(-<span class="tok-num">0.2</span>, <span class="tok-num">5.5</span>)
+    ax.set_title(title, fontsize=<span class="tok-num">9.5</span>, fontweight=<span class="tok-str">&quot;bold&quot;</span>); ax.set_xlabel(<span class="tok-str">r&quot;$w$&quot;</span>); ax.grid(alpha=<span class="tok-num">0.2</span>)
+axes[<span class="tok-num">0</span>].set_ylabel(<span class="tok-str">r&quot;$f(w) = w^2$&quot;</span>)
+plt.tight_layout(); plt.show()</code></pre><div class="nb-output"><div class="nb-out-label">Out [2]:</div><figure class="nb-figure"><img src="figs/l08-nb-fig1-0.png" loading="lazy" alt="Matplotlib figure generated by Lecture 8 cell l08-nb-fig1"></figure></div></div>
+<h2 id="quiz-1-stability-limit-and-one-step-decrease" class="nb-quiz-heading">Quiz 1: Stability Limit and One-Step Decrease</h2><div class="nb-quiz-card"><p>Suppose \(f(w) = \tfrac{1}{2}w^\top Q w\) with symmetric \(Q \succ 0\) having eigenvalues \(\lambda_{\min}(Q) = 1\) and \(\lambda_{\max}(Q) = 10\). For which fixed learning rate \(\eta\) is GD <strong>guaranteed</strong> to decrease \(f\) from every nonzero \(w_0\)?</p><ul class="nb-quiz-choices"><li><strong>A.</strong> Any \(\eta &lt; 2\) (controlled by \(\lambda_{\min} = 1\)).</li><li><strong>B.</strong> Any \(0 &lt; \eta &lt; 0.2\) (since \(L = \lambda_{\max}(Q) = 10 \implies 2/L = 0.2\)), with safest fixed step \(\eta = 1/L = 0.1\).</li><li><strong>C.</strong> Only \(\eta = 1/10\); any step larger than \(0.1\) diverges immediately.</li></ul><details class="nb-dropdown"><summary>Check answer &amp; explanation</summary><div class="nb-dropdown-body"><p><strong>Answer B.</strong> Smoothness is governed by the <em>largest</em> curvature \(L = \lambda_{\max}(Q) = 10\). Along the top eigenvector, \(w_{k+1} = (1 - 10\eta)w_k\), which converges iff \(0 &lt; \eta &lt; 2/10 = 0.2\).</p><p>Using \(\eta = 0.5 &lt; 2\) gives multiplier \(1 - 10(0.5) = -4\) along the top eigenvector, exploding as \((-4)^k\)! Steps in \((0.1, 0.2)\) oscillate along the top eigenvector (multiplier in \((-1, 0)\)) yet still converge to \(0\); divergence starts at \(\eta \ge 2/L = 0.2\).</p></div></details></div>
+<div class="nb-sec-tag">Line Search · Exact Minimization</div><h2 id="exact-line-search-on-quadratics-orthogonal-steps"><span class="sec-num">§5</span>Exact Line Search on Quadratics &amp; Orthogonal Steps</h2><p><strong>Exact line search</strong> picks \(\alpha_k = \operatorname*{argmin}_{\alpha \ge 0} \phi(\alpha)\) where \(\phi(\alpha) := f(w_k + \alpha d_k)\).</p>
+<ul><li><strong>First-order optimality of \(\phi(\alpha_k)\):</strong> \(\phi'(\alpha_k) = \nabla f(w_k + \alpha_k d_k)^\top d_k = 0\), so <strong>every new gradient is orthogonal to the previous step</strong>: \[\nabla f(w_{k+1})^\top d_k = 0.\] For steepest descent (\(d_k = -\nabla f(w_k)\)), consecutive gradients satisfy <strong>\(\nabla f(w_{k+1})^\top \nabla f(w_k) = 0\)</strong> (exact \(90^\circ\) zigzag!).</li><li><strong>Closed form for SPD quadratic</strong> \(f(w) = \tfrac{1}{2}w^\top Q w - b^\top w\) (\(Q \succ 0\)): setting \(\frac{d}{d\alpha} f(w_k + \alpha d_k) = 0\) gives \[\alpha_k = \frac{-\nabla f(w_k)^\top d_k}{d_k^\top Q d_k} = \frac{\|g_k\|_2^2}{g_k^\top Q g_k} \qquad \text{(for } d_k = -g_k = -\nabla f(w_k)\text{)}.\]</li></ul>
+<blockquote><p><strong>Remark:</strong> Even <em>exact</em> line search zigzags painfully on elongated ellipses (\(\kappa \gg 1\))—a geometric limit of steepest descent we will quantify in Lecture 9 and overcome with AGD/CG!</p></blockquote>
+<div class="nb-sec-tag">Line Search · Interactive Geometry</div><h2 id="exact-line-search-zigzag-on-f-w-w-w"><span class="sec-num">§6</span>Exact Line Search Zigzag on f(w) = ½(w₁² + κw₂²)</h2><p>Drag condition number \(\kappa \in [1, 16]\) and step count \(K\): compare exact line search (exact \(90^\circ\) tangent hits!) against fixed-step GD (\(\eta = 1/\kappa\)).</p>
+<div class="nb-cell" id="cell-l08-nb-fig2"><div class="nb-cell-bar"><span class="nb-in-tag">In [3]: &nbsp;Python</span><button type="button" class="nb-copy-btn" aria-label="Copy Python code">Copy</button></div><pre class="nb-code-pre"><code><span class="tok-com"># Figure 8.2: Exact line search orthogonal zigzag on f(w) = 0.5 * (w1^2 + kappa * w2^2)</span>
+kappa = <span class="tok-num">10.0</span>
+Q = np.diag([<span class="tok-num">1.0</span>, kappa])
+w = np.array([<span class="tok-num">2.2</span>, <span class="tok-num">0.7</span>])
+path = [w.copy()]
+<span class="tok-kw">for</span> _ <span class="tok-kw">in</span> <span class="tok-bi">range</span>(<span class="tok-num">10</span>):
+    g = Q @ w
+    alpha = <span class="tok-bi">float</span>(np.dot(g, g) / (g @ Q @ g))
+    w = w - alpha * g
+    path.append(w.copy())
+path = np.array(path)
+
+g1, g2 = np.linspace(-<span class="tok-num">0.5</span>, <span class="tok-num">2.6</span>, <span class="tok-num">160</span>), np.linspace(-<span class="tok-num">1.0</span>, <span class="tok-num">1.0</span>, <span class="tok-num">120</span>)
+W1, W2 = np.meshgrid(g1, g2)
+fig, ax = plt.subplots(figsize=(<span class="tok-num">6.8</span>, <span class="tok-num">3.2</span>), dpi=<span class="tok-num">130</span>)
+ax.contour(W1, W2, <span class="tok-num">0.5</span> * (W1**<span class="tok-num">2</span> + kappa * W2**<span class="tok-num">2</span>), levels=[<span class="tok-num">0.1</span>, <span class="tok-num">0.3</span>, <span class="tok-num">0.8</span>, <span class="tok-num">1.8</span>, <span class="tok-num">3.5</span>, <span class="tok-num">5.5</span>], colors=VT_MAROON, alpha=<span class="tok-num">0.5</span>, linewidths=<span class="tok-num">1.2</span>)
+ax.plot(path[:, <span class="tok-num">0</span>], path[:, <span class="tok-num">1</span>], color=VT_ORANGE, lw=<span class="tok-num">2.2</span>, marker=<span class="tok-str">&quot;o&quot;</span>, ms=<span class="tok-num">4.5</span>, label=<span class="tok-str">&quot;Exact LS (90-deg turns)&quot;</span>)
+ax.scatter([<span class="tok-num">0</span>], [<span class="tok-num">0</span>], color=VT_TEAL, s=<span class="tok-num">65</span>, zorder=<span class="tok-num">6</span>, label=<span class="tok-str">r&quot;$w^\star = (0,0)$&quot;</span>)
+ax.set_aspect(<span class="tok-str">&quot;equal&quot;</span>); ax.set_xlabel(<span class="tok-str">r&quot;$w_1$&quot;</span>); ax.set_ylabel(<span class="tok-str">r&quot;$w_2$&quot;</span>)
+ax.set_title(<span class="tok-str">rf&quot;Exact Line Search Zigzag ($\kappa = {kappa:.0f}$)&quot;</span>, fontweight=<span class="tok-str">&quot;bold&quot;</span>)
+ax.grid(alpha=<span class="tok-num">0.2</span>); ax.legend(frameon=<span class="tok-kw">False</span>, fontsize=<span class="tok-num">8.5</span>)
+plt.tight_layout(); plt.show()</code></pre><div class="nb-output"><div class="nb-out-label">Out [3]:</div><figure class="nb-figure"><img src="figs/l08-nb-fig2-0.png" loading="lazy" alt="Matplotlib figure generated by Lecture 8 cell l08-nb-fig2"></figure></div></div>
+<div class="nb-sec-tag">Inexact Line Search · Armijo Backtracking</div><h2 id="armijo-sufficient-decrease-backtracking-line-search"><span class="sec-num">§7</span>Armijo Sufficient Decrease &amp; Backtracking Line Search</h2><p>For general nonlinear/ML losses, exact 1D minimization is too expensive, and \(L\) is often unknown. Instead, require <strong>sufficient decrease</strong> (<strong>Armijo condition</strong>) with parameter \(c_1 \in (0, 1)\) (typically \(c_1 = 10^{-4}\)): \[f(w_k + \alpha d_k) \le f(w_k) + c_1 \alpha\,\nabla f(w_k)^\top d_k.\]</p>
+<p><strong>Backtracking Line Search</strong> (given \(\alpha_0 &gt; 0\), shrinkage \(\rho \in (0, 1)\) e.g. \(\rho = \tfrac{1}{2}\), and \(c_1 \in (0, 1)\)):</p>
+<ol><li>Set \(\alpha \leftarrow \alpha_0\) (often \(\alpha_0 = 1\)).</li><li><strong>While</strong> \(f(w_k + \alpha d_k) &gt; f(w_k) + c_1 \alpha \nabla f(w_k)^\top d_k\): set \(\alpha \leftarrow \rho \alpha\).</li><li>Return \(\alpha_k = \alpha\).</li></ol>
+<ul><li><strong>Why it works without knowing \(L\):</strong> Because \(c_1 &lt; 1\), the Armijo line \(f(w_k) + c_1 \alpha \nabla f(w_k)^\top d_k\) sits strictly <em>above</em> the tangent near \(\alpha = 0\), so backtracking always terminates in finitely many halvings (proved in Appendix B)!</li><li><strong>Why backtracking avoids tiny steps:</strong> Starting large (\(\alpha_0\)) and stopping at the <em>first</em> acceptable \(\rho^m \alpha_0\) keeps \(\alpha_k \ge \min\bigl(\alpha_0, \frac{2\rho(1-c_1)}{L}\bigr)\)!</li></ul>
+<div class="nb-sec-tag">Inexact Line Search · Interactive Explorer</div><h2 id="visualizing-armijo-backtracking-along-f-w-d"><span class="sec-num">§8</span>Visualizing Armijo Backtracking Along φ(α) = f(wₖ + αdₖ)</h2><p>Adjust Armijo slope \(c_1\) and shrinkage \(\rho\) on \(\phi(\alpha) = 5.5 - 101\alpha + 500.5\alpha^2\): watch rejected trials \(\alpha_0, \rho\alpha_0, \dots\) shrink until landing inside the shaded Armijo zone!</p>
+<div class="nb-cell" id="cell-l08-nb-fig3"><div class="nb-cell-bar"><span class="nb-in-tag">In [4]: &nbsp;Python</span><button type="button" class="nb-copy-btn" aria-label="Copy Python code">Copy</button></div><pre class="nb-code-pre"><code><span class="tok-com"># Figure 8.3: Armijo backtracking trials on f(w) = 0.5*(w1^2 + 10*w2^2) from w0=(1,1), d=(-1,-10)</span>
+phi = <span class="tok-kw">lambda</span> a: <span class="tok-num">5.5</span> - <span class="tok-num">101.0</span> * a + <span class="tok-num">500.5</span> * a**<span class="tok-num">2</span>
+dphi0 = -<span class="tok-num">101.0</span>
+c1, rho = <span class="tok-num">0.15</span>, <span class="tok-num">0.5</span>
+a = <span class="tok-num">1.0</span>
+trials = [a]
+<span class="tok-kw">while</span> phi(a) &gt; phi(<span class="tok-num">0.0</span>) + c1 * a * dphi0:
+    a *= rho
+    trials.append(a)
+
+ag = np.linspace(<span class="tok-num">0</span>, <span class="tok-num">0.35</span>, <span class="tok-num">300</span>)
+fig, ax = plt.subplots(figsize=(<span class="tok-num">6.8</span>, <span class="tok-num">3.4</span>), dpi=<span class="tok-num">130</span>)
+ax.plot(ag, phi(ag), color=VT_MAROON, lw=<span class="tok-num">2.5</span>, label=<span class="tok-str">r&quot;$\phi(\alpha) = f(w_0 + \alpha d_0)$&quot;</span>)
+ax.plot(ag, phi(<span class="tok-num">0.0</span>) + c1 * ag * dphi0, color=VT_TEAL, lw=<span class="tok-num">2.0</span>, ls=<span class="tok-str">&quot;--&quot;</span>, label=<span class="tok-str">rf&quot;Armijo line ($c_1={c1}$)&quot;</span>)
+ax.plot(ag, phi(<span class="tok-num">0.0</span>) + ag * dphi0, color=VT_SLATE, lw=<span class="tok-num">1.3</span>, ls=<span class="tok-str">&quot;:&quot;</span>, label=<span class="tok-str">r&quot;Tangent ($c_1=1$)&quot;</span>)
+<span class="tok-kw">for</span> t <span class="tok-kw">in</span> trials:
+    <span class="tok-kw">if</span> t &lt;= <span class="tok-num">0.35</span>:
+        ok = phi(t) &lt;= phi(<span class="tok-num">0.0</span>) + c1 * t * dphi0
+        ax.scatter([t], [phi(t)], color=VT_TEAL <span class="tok-kw">if</span> ok <span class="tok-kw">else</span> <span class="tok-str">&quot;#b52b3b&quot;</span>, s=<span class="tok-num">65</span>, zorder=<span class="tok-num">6</span>)
+ax.set_ylim(-<span class="tok-num">5</span>, <span class="tok-num">16</span>); ax.set_xlabel(<span class="tok-str">r&quot;Step length $\alpha$&quot;</span>); ax.set_ylabel(<span class="tok-str">r&quot;$\phi(\alpha)$&quot;</span>)
+ax.set_title(<span class="tok-str">f&quot;Armijo Backtracking: Accepted alpha = {trials[-1]:.3f} after {len(trials)} trials&quot;</span>, fontweight=<span class="tok-str">&quot;bold&quot;</span>)
+ax.grid(alpha=<span class="tok-num">0.22</span>); ax.legend(frameon=<span class="tok-kw">False</span>, fontsize=<span class="tok-num">8.5</span>)
+plt.tight_layout(); plt.show()</code></pre><div class="nb-output"><div class="nb-out-label">Out [4]:</div><figure class="nb-figure"><img src="figs/l08-nb-fig3-0.png" loading="lazy" alt="Matplotlib figure generated by Lecture 8 cell l08-nb-fig3"></figure></div></div>
+<h2 id="quiz-2-why-sufficient-decrease-alone-isn-t-enough" class="nb-quiz-heading">Quiz 2: Why Sufficient Decrease Alone Isn’t Enough</h2><div class="nb-quiz-card"><p>Which flaw can occur if an algorithm picks <strong>any</strong> step \(\alpha_k &gt; 0\) satisfying the Armijo condition \(f(w_k + \alpha_k d_k) \le f(w_k) + c_1 \alpha_k \nabla f(w_k)^\top d_k\) (without backtracking or a curvature condition)?</p><ul class="nb-quiz-choices"><li><strong>A.</strong> Armijo allows steps that <em>increase</em> the objective \(f\).</li><li><strong>B.</strong> Armijo accepts arbitrarily tiny steps (\(\alpha_k = 10^{-20}\)), so iterates can stall far away from any stationary point!</li><li><strong>C.</strong> Armijo requires knowing the exact global smoothness constant \(L\) in advance.</li></ul><details class="nb-dropdown"><summary>Check answer &amp; explanation</summary><div class="nb-dropdown-body"><p><strong>Answer B.</strong> Because \(c_1 \in (0, 1)\), every tiny \(\alpha \in (0, \bar\alpha]\) satisfies Armijo; backtracking from \(\alpha_0\) (or adding the Wolfe curvature condition) prevents tiny-step stalling.</p><p>Since \(\nabla f(w_k)^\top d_k &lt; 0\) and \(c_1, \alpha_k &gt; 0\), Armijo strictly forces \(f(w_{k+1}) &lt; f(w_k)\). A major advantage of Armijo backtracking is that it does <em>not</em> require knowing \(L\)—it adapts automatically via function evaluations!</p></div></details></div>
+<div class="nb-sec-tag">Inexact Line Search · Wolfe Conditions</div><h2 id="the-wolfe-and-strong-wolfe-conditions"><span class="sec-num">§9</span>The Wolfe and Strong Wolfe Conditions</h2><p>To rule out excessively small steps explicitly (essential for <strong>BFGS</strong> and <strong>nonlinear CG</strong>), pair Armijo with a <strong>curvature condition</strong> (\(0 &lt; c_1 &lt; c_2 &lt; 1\)):</p>
+<div class="ise-grid-2">
+  <div class="ise-card">
+    <h3>Weak Wolfe Conditions</h3>
+    <ol>
+      <li><strong>Armijo:</strong> \(f(w_k + \alpha d_k) \le f(w_k) + c_1 \alpha \nabla f(w_k)^\top d_k\)</li>
+      <li><strong>Curvature:</strong> \(\nabla f(w_k + \alpha d_k)^\top d_k \ge c_2 \nabla f(w_k)^\top d_k\)</li>
+    </ol>
+    <p>Slope at \(w_{k+1}\) must be <em>less negative</em> than \(c_2\) times the initial slope.</p>
+  </div>
+  <div class="ise-card tone-teal">
+    <h3>Strong Wolfe Conditions</h3>
+    <ol>
+      <li><strong>Armijo:</strong> same sufficient decrease.</li>
+      <li><strong>Strong curvature:</strong> \(|\nabla f(w_k + \alpha d_k)^\top d_k| \le c_2 |\nabla f(w_k)^\top d_k|\)</li>
+    </ol>
+    <p>Also prevents landing far up the steep opposite wall (closer to exact LS where slope \(= 0\)).</p>
+  </div>
+</div>
+<blockquote><p><strong>Crucial BFGS payoff (Lecture 10):</strong> Letting \(s_k = w_{k+1} - w_k = \alpha_k d_k\) and \(y_k = \nabla f(w_{k+1}) - \nabla f(w_k)\), Wolfe curvature directly implies \[s_k^\top y_k = \alpha_k\bigl(\nabla f(w_{k+1})^\top d_k - \nabla f(w_k)^\top d_k\bigr) \ge \alpha_k(c_2 - 1)\nabla f(w_k)^\top d_k &gt; 0!\]</p></blockquote>
+<div class="nb-sec-tag">Worked Example · Hand Calculation</div><h2 id="working-one-armijo-backtracking-step-by-hand"><span class="sec-num">§10</span>Working One Armijo Backtracking Step by Hand</h2><p>Apply GD with Armijo backtracking (\(\alpha_0 = 1\), \(\rho = \tfrac{1}{2}\), \(c_1 = 0.1\)) to \(f(w_1, w_2) = \tfrac{1}{2}(w_1^2 + 10w_2^2)\) from \(w_0 = (1, 1)\).</p>
+<ul><li>Current state: \(f(w_0) = 5.5\), \(\nabla f(w_0) = (1, 10)^\top\), \(d_0 = -\nabla f(w_0) = (-1, -10)^\top\), \(\nabla f(w_0)^\top d_0 = -101\).</li><li>Along the ray: \(\phi(\alpha) = f(1 - \alpha, 1 - 10\alpha) = 5.5 - 101\alpha + 500.5\alpha^2\).</li><li>Armijo test: \(\phi(\alpha) \le 5.5 + 0.1(-101)\alpha = 5.5 - 10.1\alpha\).</li></ul>
+<blockquote><p>Test \(\alpha = 1,\; 0.5,\; 0.25,\; 0.125\): which step is the first accepted, and what is \(w_1\)?</p></blockquote>
+<details class="nb-dropdown"><summary>Show worked derivation / answer</summary><div class="nb-dropdown-body"><table><thead><tr><th style="text-align:right">Trial \(\alpha\)</th><th style="text-align:right">\(\phi(\alpha)\)</th><th style="text-align:right">Armijo threshold \(5.5 - 10.1\alpha\)</th><th style="text-align:left">Verdict</th></tr></thead><tbody><tr><td style="text-align:right">\(1.000\)</td><td style="text-align:right">\(405.00\)</td><td style="text-align:right">\(-4.60\)</td><td style="text-align:left">Reject (huge overshoot!)</td></tr><tr><td style="text-align:right">\(0.500\)</td><td style="text-align:right">\(80.13\)</td><td style="text-align:right">\(0.45\)</td><td style="text-align:left">Reject</td></tr><tr><td style="text-align:right">\(0.250\)</td><td style="text-align:right">\(11.53\)</td><td style="text-align:right">\(2.98\)</td><td style="text-align:left">Reject</td></tr><tr><td style="text-align:right"><strong>\(0.125\)</strong></td><td style="text-align:right"><strong>\(0.695\)</strong></td><td style="text-align:right"><strong>\(4.24\)</strong></td><td style="text-align:left"><strong>Accept!</strong></td></tr></tbody></table>
+<p>Accepted step: \(\alpha_0 = \frac{1}{8} = 0.125\), giving \(w_1 = (0.875, -0.25)\) and dropping \(f\) from \(5.5\) to \(0.695\) (compare exact LS: \(\alpha^\star = \frac{101}{1001} \approx 0.1009\), \(f = 0.405\)).</p></div></details>
+<div class="nb-sec-tag">Global Convergence · Zoutendijk&#x27;s Condition</div><h2 id="global-convergence-of-line-search-methods-zoutendijk"><span class="sec-num">§11</span>Global Convergence of Line-Search Methods (Zoutendijk)</h2><p><strong>Theorem (Zoutendijk).</strong> Suppose \(f \in C^1(\mathbb{R}^d)\) is <strong>bounded below</strong> (\(f(w) \ge f_{\inf} &gt; -\infty\)) and <strong>\(L\)-smooth</strong> on \(\mathbb{R}^d\). Let \(w_{k+1} = w_k + \alpha_k d_k\) use descent directions \(d_k\) with <strong>Wolfe</strong> (or Armijo backtracking) step lengths, and let \(\theta_k\) be the angle between \(d_k\) and \(-\nabla f(w_k)\) (\(\cos\theta_k = \frac{-\nabla f(w_k)^\top d_k}{\|\nabla f(w_k)\|_2 \|d_k\|_2} &gt; 0\)). Then \[\sum_{k=0}^{\infty} \cos^2(\theta_k)\,\|\nabla f(w_k)\|_2^2 &lt; \infty.\]</p>
+<p><strong>Immediate consequences:</strong></p>
+<ol><li>For <strong>Gradient Descent</strong> (\(d_k = -\nabla f(w_k) \implies \cos\theta_k \equiv 1\)): \(\sum_{k=0}^\infty \|\nabla f(w_k)\|_2^2 &lt; \infty \implies \lim_{k\to\infty}\|\nabla f(w_k)\|_2 = 0\)!</li><li>For <strong>Newton / BFGS</strong> with bounded condition number (\(\cos\theta_k \ge \delta &gt; 0\)): likewise \(\|\nabla f(w_k)\|_2 \to 0\) globally!</li></ol>
+<blockquote><p>Notice what Zoutendijk gives on <strong>nonconvex</strong> problems: convergence to a <strong>stationary point</strong> (\(\nabla f \to 0\)), NOT necessarily a global minimum!</p></blockquote>
+<div class="nb-sec-tag">Practice · Choosing Step Sizes</div><h2 id="choosing-a-step-size-rule-in-practice"><span class="sec-num">§12</span>Choosing a Step-Size Rule in Practice</h2><table><thead><tr><th style="text-align:left">Method</th><th style="text-align:left">When to use</th><th style="text-align:left">Key pros &amp; cons</th></tr></thead><tbody><tr><td style="text-align:left"><strong>Fixed \(\eta = 1/L\)</strong></td><td style="text-align:left">Smooth convex problems with known \(L\) (Ridge, logistic)</td><td style="text-align:left">Zero line-search overhead; conservative if \(L\) is only a global worst-case bound</td></tr><tr><td style="text-align:left"><strong>Armijo Backtracking</strong></td><td style="text-align:left">Deterministic GD, damped Newton, proximal gradient</td><td style="text-align:left">Adapts automatically to local curvature; cheap (only \(f\) evaluations, no extra \(\nabla f\))</td></tr><tr><td style="text-align:left"><strong>Wolfe / Strong Wolfe</strong></td><td style="text-align:left">Quasi-Newton (<strong>BFGS</strong>) and nonlinear <strong>CG</strong></td><td style="text-align:left">Guarantees curvature \(s_k^\top y_k &gt; 0\) so BFGS Hessian approximations remain PD</td></tr><tr><td style="text-align:left"><strong>Decaying / Cosine Schedule</strong></td><td style="text-align:left"><strong>Mini-batch SGD / AdamW</strong> (Unit 3)</td><td style="text-align:left">Noisy mini-batch loss breaks deterministic Armijo comparisons</td></tr></tbody></table>
+<blockquote><p>In Lecture 9 we quantify <em>how fast</em> these methods converge—and prove what the <strong>fastest possible</strong> first-order rate is!</p></blockquote>
+<h2 id="quiz-3-wolfe-curvature-and-orthogonal-exact-steps" class="nb-quiz-heading">Quiz 3: Wolfe Curvature and Orthogonal Exact Steps</h2><div class="nb-quiz-card"><p>Which statement accurately compares exact line search and Wolfe line search for a smooth objective \(f\)?</p><ul class="nb-quiz-choices"><li><strong>A.</strong> Exact line search satisfies \(\nabla f(w_{k+1})^\top d_k = 0\), while Wolfe curvature enforces \(\nabla f(w_{k+1})^\top d_k \ge c_2 \nabla f(w_k)^\top d_k\) (guaranteeing \(s_k^\top y_k &gt; 0\)).</li><li><strong>B.</strong> Exact line search always converges in \(1\) iteration on every convex quadratic.</li><li><strong>C.</strong> Wolfe conditions guarantee convergence to the <em>global</em> minimum even for nonconvex functions.</li></ul><details class="nb-dropdown"><summary>Check answer &amp; explanation</summary><div class="nb-dropdown-body"><p><strong>Answer A.</strong> Exact line search sets the directional derivative \(\phi'(\alpha_k) = \nabla f(w_{k+1})^\top d_k = 0\); Wolfe relaxes this to \(\ge c_2 \nabla f(w_k)^\top d_k\), which rules out tiny steps and ensures positive curvature \(s_k^\top y_k &gt; 0\).</p><p>Only for isotropic quadratics (\(Q = cI\), \(\kappa = 1\)); on elongated ellipses (\(\kappa &gt; 1\)), exact LS zigzags at \(90^\circ\) angles. Zoutendijk&#x27;s theorem guarantees \(\|\nabla f(w_k)\|_2 \to 0\) (stationarity), which can be a local min or saddle on nonconvex functions.</p></div></details></div>
+<div class="nb-sec-tag">Lecture 8 · Summary &amp; Next Meeting</div><h2 id="key-takeaways-readings-preview-of-lecture-9">Key Takeaways, Readings &amp; Preview of Lecture 9</h2><div class="ise-grid-2">
+  <div class="ise-card">
+    <h3>Takeaways</h3>
+    <ul>
+      <li>\(L\)-smoothness gives the Descent Lemma and guaranteed decrease \(\frac{1}{2L}\|\nabla f(w_k)\|_2^2\) at \(\eta = 1/L\) (stable for \(\eta &lt; 2/L\)).</li>
+      <li>Exact LS gives orthogonal steps \(\nabla f(w_{k+1})^\top d_k = 0\); Armijo backtracking adapts to local curvature without knowing \(L\).</li>
+      <li>Wolfe curvature prevents tiny steps, guarantees \(s_k^\top y_k &gt; 0\) for BFGS, and ensures \(\|\nabla f(w_k)\|_2 \to 0\) via Zoutendijk.</li>
+    </ul>
+  </div>
+  <div class="ise-card tone-teal">
+    <h3>Suggested Readings &amp; Deadlines</h3>
+    <ul>
+      <li><strong>Primary (7 pp):</strong> <a href="https://link.springer.com/book/10.1007/978-0-387-40065-5" target="_blank" rel="noopener">Nocedal &amp; Wright</a>, §3.1 (Armijo &amp; Wolfe)</li>
+      <li><em>Optional:</em> <a href="https://web.stanford.edu/~boyd/cvxbook/" target="_blank" rel="noopener">Boyd &amp; Vandenberghe</a>, §9.2–9.3 (descent methods)</li>
+      <li><strong>HW1 due today · HW2 released today</strong> (due Thu Feb 25).</li>
+      <li><em>Next meeting (Lecture 9):</em> Convergence rates, conditioning, lower bounds &amp; Nesterov acceleration.</li>
+    </ul>
+  </div>
+</div>
+<blockquote><p>Self-study check: For \(f(w) = \frac{1}{2n}\|Xw - y\|_2^2\) with \(X = \begin{bmatrix}1 &amp; 0 \\ 0 &amp; 4\end{bmatrix}\), compute the exact smoothness constant \(L\) and the maximum stable fixed GD step size \(2/L\).</p></blockquote>
+<details class="nb-dropdown"><summary>Show worked derivation / answer</summary><div class="nb-dropdown-body"><p>Here \(n = 2\) and \(\nabla^2 f(w) = \frac{1}{2}X^\top X = \operatorname{diag}(\frac{1}{2}, 8)\). Therefore \(L = \lambda_{\max}(\nabla^2 f) = 8\), the optimal worst-case fixed step is \(\eta = \frac{1}{8} = 0.125\), and GD converges for all \(0 &lt; \eta &lt; \frac{2}{L} = \frac{1}{4} = 0.25\).</p></div></details>
+<div class="nb-sec-tag">Appendix · Fundamental Smoothness Proof</div><h2 id="appendix-a-proof-of-the-descent-lemma">Appendix A: Proof of the Descent Lemma</h2><p><strong>Theorem (Descent Lemma).</strong> If \(f \in C^1(\mathbb{R}^d)\) satisfies \(\|\nabla f(u) - \nabla f(v)\|_2 \le L\|u - v\|_2\) for all \(u, v \in \mathbb{R}^d\), then \[f(y) \le f(w) + \nabla f(w)^\top(y - w) + \frac{L}{2}\|y - w\|_2^2 \qquad \forall\, w, y \in \mathbb{R}^d.\]</p>
+<p><strong>Proof (4 lines via Fundamental Theorem of Calculus):</strong> Let \(g(t) = f(w + t(y - w))\) on \([0, 1]\). Then \(g'(t) = \nabla f(w + t(y - w))^\top(y - w)\) and \[\begin{aligned}
+f(y) - f(w) - \nabla f(w)^\top(y - w) &amp;= \int_0^1 \bigl(\nabla f(w + t(y - w)) - \nabla f(w)\bigr)^\top(y - w)\,dt \\
+&amp;\le \int_0^1 \|\nabla f(w + t(y - w)) - \nabla f(w)\|_2\,\|y - w\|_2\,dt \quad (\text{Cauchy–Schwarz}) \\
+&amp;\le \int_0^1 L\bigl(t\|y - w\|_2\bigr)\|y - w\|_2\,dt = \frac{L}{2}\|y - w\|_2^2. \qquad \square
+\end{aligned}\]</p>
+<div class="nb-sec-tag">Appendix · Backtracking Complexity Bound</div><h2 id="appendix-b-step-length-lower-bound-for-armijo-backtracking">Appendix B: Step-Length Lower Bound for Armijo Backtracking</h2><p><strong>Proposition.</strong> Let \(f\) be \(L\)-smooth and \(d_k = -\nabla f(w_k) \ne 0\). Armijo backtracking (parameters \(\alpha_0 &gt; 0,\; \rho \in (0, 1),\; c_1 \in (0, 1)\)) terminates in finitely many trials with accepted step size \[\alpha_k \ge \min\!\left(\alpha_0,\; \frac{2\rho(1 - c_1)}{L}\right).\]</p>
+<p><strong>Proof:</strong> By the Descent Lemma, for any \(\alpha &gt; 0\), \[f(w_k - \alpha g_k) \le f(w_k) - \alpha\bigl(1 - \tfrac{L\alpha}{2}\bigr)\|g_k\|_2^2.\] Comparing against the Armijo threshold \(f(w_k) - c_1\alpha\|g_k\|_2^2\), Armijo is <strong>automatically satisfied</strong> whenever \(1 - \frac{L\alpha}{2} \ge c_1 \iff \alpha \le \frac{2(1 - c_1)}{L}\).</p>
+<ul><li>If \(\alpha_0\) is accepted immediately, \(\alpha_k = \alpha_0\).</li><li>Otherwise, the last rejected trial \(\alpha_k / \rho\) must exceed \(\frac{2(1 - c_1)}{L}\), giving \(\alpha_k &gt; \frac{2\rho(1 - c_1)}{L}\)! \(\square\)</li></ul>
+<div class="nb-cell" id="cell-l08-nb-verify"><div class="nb-cell-bar"><span class="nb-in-tag">In [5]: &nbsp;Python</span><button type="button" class="nb-copy-btn" aria-label="Copy Python code">Copy</button></div><pre class="nb-code-pre"><code><span class="tok-com"># Verify worked Armijo backtracking example &amp; exact LS orthogonality</span>
+Q = np.diag([<span class="tok-num">1.0</span>, <span class="tok-num">10.0</span>])
+w0 = np.array([<span class="tok-num">1.0</span>, <span class="tok-num">1.0</span>])
+f = <span class="tok-kw">lambda</span> w: <span class="tok-num">0.5</span> * <span class="tok-bi">float</span>(w @ Q @ w)
+g0 = Q @ w0
+d0 = -g0
+c1, rho = <span class="tok-num">0.1</span>, <span class="tok-num">0.5</span>
+a = <span class="tok-num">1.0</span>
+<span class="tok-kw">while</span> f(w0 + a * d0) &gt; f(w0) + c1 * a * <span class="tok-bi">float</span>(g0 @ d0):
+    a *= rho
+w1 = w0 + a * d0
+<span class="tok-bi">print</span>(<span class="tok-str">f&quot;Accepted alpha = {a}, w1 = {w1}, f(w1) = {f(w1):.4f}&quot;</span>)
+<span class="tok-com"># Check exact line search orthogonality</span>
+a_ex = <span class="tok-bi">float</span>(g0 @ g0) / <span class="tok-bi">float</span>(g0 @ Q @ g0)
+g1_ex = Q @ (w0 + a_ex * d0)
+<span class="tok-bi">print</span>(<span class="tok-str">f&quot;Exact LS alpha = {a_ex:.4f}, g1^T g0 = {float(g1_ex @ g0):.2e}&quot;</span>)</code></pre><div class="nb-output"><div class="nb-out-label">Out [5]:</div><pre class="nb-stdout">Accepted alpha = 0.125, w1 = [ 0.875 -0.25 ], f(w1) = 0.6953
+Exact LS alpha = 0.1009, g1^T g0 = -2.89e-15</pre></div></div>
+<nav class="book-pager" aria-label="Lecture navigation"><a class="pager-card" href="../lecture-07/notes.html"><span class="pager-dir">← Previous · Lecture 7</span><span class="pager-title">Strong Convexity &amp; Unconstrained Local Tests</span></a><a class="pager-card pager-next" href="../lecture-09/notes.html"><span class="pager-dir">Next · Lecture 9 →</span><span class="pager-title">Convergence Rates, Conditioning &amp; Acceleration</span></a></nav>
+    </main>
+  </div>
+  <aside class="book-toc" aria-label="On this page"><div class="toc-heading">On this page</div><ul class="toc-list"><li><a href="#outline-learning-goals">Outline &amp; Learning Goals</a></li>
+<li><a href="#iterative-descent-and-the-steepest-descent-direction">1. Iterative Descent and the Steepest-Descent Direction</a></li>
+<li><a href="#l-smoothness-and-the-descent-lemma">2. L-Smoothness and the Descent Lemma</a></li>
+<li><a href="#optimal-fixed-step-size-1-l-and-stability-limit-2-l">3. Optimal Fixed Step Size η = 1/L and Stability Limit 2/L</a></li>
+<li><a href="#step-size-regimes-on-f-w-w-l-2">4. Step-Size Regimes on f(w) = w² (L = 2)</a></li>
+<li><a href="#quiz-1-stability-limit-and-one-step-decrease">Quiz 1: Stability Limit and One-Step Decrease</a></li>
+<li><a href="#exact-line-search-on-quadratics-orthogonal-steps">5. Exact Line Search on Quadratics &amp; Orthogonal Steps</a></li>
+<li><a href="#exact-line-search-zigzag-on-f-w-w-w">6. Exact Line Search Zigzag on f(w) = ½(w₁² + κw₂²)</a></li>
+<li><a href="#armijo-sufficient-decrease-backtracking-line-search">7. Armijo Sufficient Decrease &amp; Backtracking Line Search</a></li>
+<li><a href="#visualizing-armijo-backtracking-along-f-w-d">8. Visualizing Armijo Backtracking Along φ(α) = f(wₖ + αdₖ)</a></li>
+<li><a href="#quiz-2-why-sufficient-decrease-alone-isn-t-enough">Quiz 2: Why Sufficient Decrease Alone Isn’t Enough</a></li>
+<li><a href="#the-wolfe-and-strong-wolfe-conditions">9. The Wolfe and Strong Wolfe Conditions</a></li>
+<li><a href="#working-one-armijo-backtracking-step-by-hand">10. Working One Armijo Backtracking Step by Hand</a></li>
+<li><a href="#global-convergence-of-line-search-methods-zoutendijk">11. Global Convergence of Line-Search Methods (Zoutendijk)</a></li>
+<li><a href="#choosing-a-step-size-rule-in-practice">12. Choosing a Step-Size Rule in Practice</a></li>
+<li><a href="#quiz-3-wolfe-curvature-and-orthogonal-exact-steps">Quiz 3: Wolfe Curvature and Orthogonal Exact Steps</a></li>
+<li><a href="#key-takeaways-readings-preview-of-lecture-9">Key Takeaways, Readings &amp; Preview of Lecture 9</a></li>
+<li><a href="#appendix-a-proof-of-the-descent-lemma">Appendix A: Proof of the Descent Lemma</a></li>
+<li><a href="#appendix-b-step-length-lower-bound-for-armijo-backtracking">Appendix B: Step-Length Lower Bound for Armijo Backtracking</a></li></ul></aside>
+</div>
+</body>
+</html>
