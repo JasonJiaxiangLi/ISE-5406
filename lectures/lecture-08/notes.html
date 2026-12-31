@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Lecture 8: Gradient Descent &amp; Line Search (Notes &amp; Code) · ISE 5406</title>
 <link rel="icon" href="../../assets/mark.svg" type="image/svg+xml">
-<link rel="stylesheet" href="../../assets/notebook.css?v=13">
+<link rel="stylesheet" href="../../assets/notebook.css?v=14">
 <script>
 window.MathJax = {
   tex: { inlineMath: [['\\(', '\\)']], displayMath: [['\\[', '\\]']] },
@@ -13,8 +13,8 @@ window.MathJax = {
   options: { enableMenu: false }
 };
 </script>
-<script defer src="../../assets/math/tex-svg.js?v=13"></script>
-<script defer src="../../assets/notebook.js?v=13"></script>
+<script defer src="../../assets/math/tex-svg.js?v=14"></script>
+<script defer src="../../assets/notebook.js?v=14"></script>
 </head>
 <body>
 <div class="sb-backdrop" aria-hidden="true"></div>
@@ -98,8 +98,9 @@ plt.rcParams.update({<span class="tok-str">&quot;axes.spines.top&quot;</span>: <
 <div class="nb-sec-tag">Smoothness · Quadratic Upper Bound</div><h2 id="l-smoothness-and-the-descent-lemma"><span class="sec-num">§2</span>L-Smoothness and the Descent Lemma</h2><p>A function \(f \in C^1(\mathbb{R}^d)\) is <strong>\(L\)-smooth</strong> (\(L &gt; 0\)) if its gradient is \(L\)-Lipschitz: \[\|\nabla f(y) - \nabla f(w)\|_2 \le L\|y - w\|_2 \qquad \forall\, w, y \in \mathbb{R}^d.\] For \(f \in C^2(\mathbb{R}^d)\), this is equivalent to \(\|\nabla^2 f(w)\|_2 \le L\) (for convex \(f\): \(0 \preceq \nabla^2 f(w) \preceq L I\)).</p>
 <p><strong>Lemma (Descent Lemma, proved in Appendix A).</strong> If \(f\) is \(L\)-smooth, then for all \(w, y \in \mathbb{R}^d\): \[f(y) \le f(w) + \nabla f(w)^\top(y - w) + \frac{L}{2}\|y - w\|_2^2.\]</p>
 <table><thead><tr><th style="text-align:left">Recurring ML Objective</th><th style="text-align:left">Exact / Sharp Smoothness Constant \(L\)</th></tr></thead><tbody><tr><td style="text-align:left">Least Squares \(\frac{1}{2n}\|Xw - y\|_2^2\)</td><td style="text-align:left">\(L = \frac{1}{n}\lambda_{\max}(X^\top X)\)</td></tr><tr><td style="text-align:left">Ridge Regression \(+\frac{\lambda}{2}\|w\|_2^2\)</td><td style="text-align:left">\(L = \frac{1}{n}\lambda_{\max}(X^\top X) + \lambda\)</td></tr><tr><td style="text-align:left">Binary Logistic Loss \(\frac{1}{n}\sum_i \log(1+e^{-y_i w^\top x_i})\)</td><td style="text-align:left">\(L \le \frac{1}{4n}\lambda_{\max}(X^\top X)\) (since \(p_i(1-p_i) \le \frac{1}{4}\))</td></tr></tbody></table>
-<div class="nb-sec-tag">Smoothness · Guaranteed Decrease</div><h2 id="optimal-fixed-step-size-1-l-and-stability-limit-2-l"><span class="sec-num">§3</span>Optimal Fixed Step Size η = 1/L and Stability Limit 2/L</h2><p>Plug the gradient step \(y = w_k - \eta \nabla f(w_k)\) (\(\eta &gt; 0\)) directly into the Descent Lemma: \[f(w_{k+1}) \le f(w_k) - \eta\|\nabla f(w_k)\|_2^2 + \frac{L\eta^2}{2}\|\nabla f(w_k)\|_2^2 = f(w_k) - \eta\!\left(1 - \frac{L\eta}{2}\right)\!\|\nabla f(w_k)\|_2^2.\]</p>
-<blockquote><p>Minimize the right-hand side over \(\eta &gt; 0\), and identify the range of \(\eta\) that guarantees strict decrease \(f(w_{k+1}) &lt; f(w_k)\) whenever \(\nabla f(w_k) \ne 0\).</p></blockquote>
+<div class="nb-sec-tag">Smoothness · Guaranteed Decrease</div><h2 id="optimal-fixed-step-size-1-l-and-stability-limit-2-l"><span class="sec-num">§3</span>Optimal Fixed Step Size η = 1/L and Stability Limit 2/L</h2><p><em>Idea:</em> Substitute \(w_{k+1} = w_k - \eta\nabla f(w_k)\) into the Descent Lemma and maximize the guaranteed drop over \(\eta &gt; 0\)!</p>
+<p>\[f(w_{k+1}) \;\overset{\text{Descent}}{\le}\; f(w_k) - \eta\|\nabla f(w_k)\|_2^2 + \frac{L\eta^2}{2}\|\nabla f(w_k)\|_2^2 = f(w_k) - \eta\!\left(1 - \frac{L\eta}{2}\right)\!\|\nabla f(w_k)\|_2^2.\]</p>
+<blockquote><p>Find the stability range of \(\eta\) giving strict decrease (\(1 - \frac{L\eta}{2} &gt; 0\)) and the step size maximizing \(\eta(1 - \frac{L\eta}{2})\).</p></blockquote>
 <details class="nb-dropdown"><summary>Show worked derivation / answer</summary><div class="nb-dropdown-body"><p>The coefficient \(\eta\bigl(1 - \frac{L\eta}{2}\bigr)\) is strictly positive for all <strong>\(0 &lt; \eta &lt; \dfrac{2}{L}\)</strong>, and is maximized at <strong>\(\eta = \dfrac{1}{L}\)</strong>, yielding the fundamental one-step decrease guarantee: \[f\!\left(w_k - \tfrac{1}{L}\nabla f(w_k)\right) \le f(w_k) - \frac{1}{2L}\|\nabla f(w_k)\|_2^2.\] Notice that on the scalar quadratic \(f(w) = \frac{L}{2}w^2\), \(w_{k+1} = (1 - \eta L)w_k\): it converges iff \(|1 - \eta L| &lt; 1 \iff 0 &lt; \eta &lt; \frac{2}{L}\), hits \(0\) in 1 step at \(\eta = \frac{1}{L}\), and diverges for \(\eta &gt; \frac{2}{L}\)! \(\square\)</p></div></details>
 <div class="nb-sec-tag">Smoothness · Interactive Stability</div><h2 id="step-size-regimes-on-f-w-w-l-2"><span class="sec-num">§4</span>Step-Size Regimes on f(w) = w² (L = 2)</h2><p>Drag learning rate \(\eta \in [0.05, 1.15]\) for \(f(w) = w^2\) (\(L = 2\), so \(1/L = 0.5\) and stability limit \(2/L = 1.0\)) to observe monotone decay, exact 1-step convergence, oscillation, and divergence!</p>
 <div class="nb-cell" id="cell-l08-nb-fig1"><div class="nb-cell-bar"><span class="nb-in-tag">In [2]: &nbsp;Python</span><button type="button" class="nb-copy-btn" aria-label="Copy Python code">Copy</button></div><pre class="nb-code-pre"><code><span class="tok-com"># Figure 8.1: Four step-size regimes on f(w) = w^2 (L = 2, stability limit 2/L = 1.0)</span>
@@ -224,7 +225,7 @@ plt.tight_layout(); plt.show()</code></pre><div class="nb-output"><div class="nb
       <li><strong>Primary (7 pp):</strong> <a href="https://link.springer.com/book/10.1007/978-0-387-40065-5" target="_blank" rel="noopener">Nocedal &amp; Wright</a>, §3.1 (Armijo &amp; Wolfe)</li>
       <li><em>Optional:</em> <a href="https://web.stanford.edu/~boyd/cvxbook/" target="_blank" rel="noopener">Boyd &amp; Vandenberghe</a>, §9.2–9.3 (descent methods)</li>
       <li><strong>HW1 due today · HW2 released today</strong> (due Thu Feb 25).</li>
-      <li><em>Next meeting (Lecture 9):</em> Convergence rates, conditioning, lower bounds &amp; Nesterov acceleration.</li>
+      <li><em>Next meeting (Lecture 9):</em> First-order oracle complexity, GD convergence proofs, conditioning, lower bounds &amp; Nesterov acceleration.</li>
     </ul>
   </div>
 </div>

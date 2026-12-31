@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Lecture 4: Convex Functions, Minimizer Sets &amp; Nonattainment (Notes &amp; Code) · ISE 5406</title>
 <link rel="icon" href="../../assets/mark.svg" type="image/svg+xml">
-<link rel="stylesheet" href="../../assets/notebook.css?v=13">
+<link rel="stylesheet" href="../../assets/notebook.css?v=14">
 <script>
 window.MathJax = {
   tex: { inlineMath: [['\\(', '\\)']], displayMath: [['\\[', '\\]']] },
@@ -13,8 +13,8 @@ window.MathJax = {
   options: { enableMenu: false }
 };
 </script>
-<script defer src="../../assets/math/tex-svg.js?v=13"></script>
-<script defer src="../../assets/notebook.js?v=13"></script>
+<script defer src="../../assets/math/tex-svg.js?v=14"></script>
+<script defer src="../../assets/notebook.js?v=14"></script>
 </head>
 <body>
 <div class="sb-backdrop" aria-hidden="true"></div>
@@ -165,16 +165,19 @@ plt.tight_layout(); plt.show()</code></pre><div class="nb-output"><div class="nb
   </div>
 </div>
 <blockquote><p><strong>Key distinction:</strong> Strict convexity guarantees <strong>uniqueness if a minimizer exists</strong>, NOT existence! (We will see this dramatically on separable logistic regression in 3 slides.)</p></blockquote>
-<div class="nb-sec-tag">Convex Optimization · Worked Proof</div><h2 id="proving-local-global-and-strict-convex-uniqueness"><span class="sec-num">§7</span>Proving Local ⇒ Global and Strict-Convex Uniqueness</h2><p><strong>Part 1 (Local \(\implies\) Global):</strong> Suppose \(w^\star \in S\) is a local minimizer (on \(\mathcal{N}_\varepsilon(w^\star) \cap S\)), and assume for contradiction that \(\exists\, \bar w \in S\) with \(f(\bar w) &lt; f(w^\star)\).</p>
-<p>For any \(\lambda \in (0, 1)\), convexity of \(S\) gives \(w_\lambda = (1-\lambda)w^\star + \lambda \bar w \in S\), with \(\|w_\lambda - w^\star\|_2 = \lambda\|\bar w - w^\star\|_2\).</p>
-<blockquote><p>Complete Part 1 by choosing \(\lambda\) small enough that \(w_\lambda \in \mathcal{N}_\varepsilon(w^\star)\), and prove Part 2 (strict convexity \(\implies\) at most one minimizer).</p></blockquote>
-<details class="nb-dropdown"><summary>Show worked derivation / answer</summary><div class="nb-dropdown-body"><p><strong>Part 1:</strong> Pick \(\lambda \in (0, 1)\) small enough that \(\lambda\|\bar w - w^\star\|_2 &lt; \varepsilon\). Then \(w_\lambda \in S \cap \mathcal{N}_\varepsilon(w^\star)\), yet convexity of \(f\) yields \[f(w_\lambda) \le (1-\lambda)f(w^\star) + \lambda f(\bar w) &lt; (1-\lambda)f(w^\star) + \lambda f(w^\star) = f(w^\star),\] contradicting local optimality! Hence \(f(w^\star) \le f(w)\;\forall w\in S\).</p>
-<p><strong>Part 2 (Uniqueness):</strong> If \(w_1 \ne w_2 \in S^\star\) both achieved \(f^\star\), then \(\bar w = \frac{w_1+w_2}{2} \in S\) would satisfy \(f(\bar w) &lt; \frac{1}{2}f(w_1) + \frac{1}{2}f(w_2) = f^\star\) by strict convexity—impossible! \(\square\)</p></div></details>
+<div class="nb-sec-tag">Convex Optimization · Worked Proof (1/2)</div><h2 id="proof-every-local-minimizer-is-globally-optimal"><span class="sec-num">§7</span>Proof: Every Local Minimizer Is Globally Optimal</h2><p>Suppose \(w^\star \in S\) is a <strong>local minimizer</strong> (on \(\mathcal{N}_\varepsilon(w^\star) \cap S\)). Assume for contradiction that \(\exists\, \bar w \in S\) with \(f(\bar w) &lt; f(w^\star)\).</p>
+<p><em>Idea:</em> Walk along the feasible segment \(w_\lambda = (1-\lambda)w^\star + \lambda \bar w \overset{\text{convex } S}{\in} S\) until \(w_\lambda\) enters \(\mathcal{N}_\varepsilon(w^\star)\)!</p>
+<ul><li>Distance to \(w^\star\): \(\|w_\lambda - w^\star\|_2 = \lambda\|\bar w - w^\star\|_2\).</li><li>Pick \(\lambda \in (0, 1)\) small enough that \(\lambda\|\bar w - w^\star\|_2 &lt; \varepsilon \implies w_\lambda \in S \cap \mathcal{N}_\varepsilon(w^\star)\).</li></ul>
+<details class="nb-dropdown"><summary>Show worked derivation / answer</summary><div class="nb-dropdown-body"><p>Applying convexity of \(f\) to \(w_\lambda\) gives a strict drop inside \(\mathcal{N}_\varepsilon(w^\star)\): \[f(w_\lambda) \;\overset{\text{convex } f}{\le}\; (1-\lambda)f(w^\star) + \lambda f(\bar w) \;\overset{f(\bar w) &lt; f(w^\star)}{&lt;}\; (1-\lambda)f(w^\star) + \lambda f(w^\star) = f(w^\star),\] contradicting local optimality! Therefore \(f(w^\star) \le f(w)\) for all \(w \in S\). \(\square\)</p></div></details>
+<div class="nb-sec-tag">Convex Optimization · Worked Proof (2/2)</div><h2 id="proof-convex-minimizer-set-strict-convex-uniqueness"><span class="sec-num">§8</span>Proof: Convex Minimizer Set &amp; Strict-Convex Uniqueness</h2><p>Let \(S^\star = \operatorname*{argmin}_{w \in S} f(w)\) with optimal value \(f^\star\), and pick any \(w_1, w_2 \in S^\star\) and \(\lambda \in (0, 1)\).</p>
+<p><em>Idea:</em> Test the convex combination \(w_\lambda = (1-\lambda)w_1 + \lambda w_2 \overset{\text{convex } S}{\in} S\)!</p>
+<ol><li><strong>Convexity of \(S^\star\):</strong> \[f^\star \;\overset{\text{opt}}{\le}\; f(w_\lambda) \;\overset{\text{convex } f}{\le}\; (1-\lambda)f(w_1) + \lambda f(w_2) = f^\star \implies f(w_\lambda) = f^\star \implies w_\lambda \in S^\star.\]</li></ol>
+<details class="nb-dropdown"><summary>Show worked derivation / answer</summary><div class="nb-dropdown-body"><ol><li><strong>Strict convexity \(\implies |S^\star| \le 1\):</strong> Suppose \(w_1 \ne w_2 \in S^\star\). Then at \(\lambda = \frac{1}{2}\) (\(\bar w = \frac{w_1+w_2}{2} \in S\)): \[f(\bar w) \;\overset{\text{strict convex}}{&lt;}\; \tfrac{1}{2}f(w_1) + \tfrac{1}{2}f(w_2) = f^\star,\] contradicting minimality of \(f^\star\)! Hence \(w_1 = w_2\). \(\square\)</li></ol></div></details>
 <h2 id="quiz-2-existence-vs-uniqueness-under-strict-convexity" class="nb-quiz-heading">Quiz 2: Existence vs. Uniqueness Under Strict Convexity</h2><div class="nb-quiz-card"><p>Suppose \(f : \mathbb{R}^d \to \mathbb{R}\) is <strong>strictly convex</strong>. What can we conclude about \(\operatorname*{argmin}_{w \in \mathbb{R}^d} f(w)\)?</p><ul class="nb-quiz-choices"><li><strong>A.</strong> It contains <strong>exactly one</strong> point.</li><li><strong>B.</strong> It contains <strong>at most one</strong> point—it may be empty if \(f\) is not coercive.</li><li><strong>C.</strong> It can be an entire line segment of infinitely many global minimizers.</li></ul><details class="nb-dropdown"><summary>Check answer &amp; explanation</summary><div class="nb-dropdown-body"><p><strong>Answer B.</strong> Strict convexity forbids two distinct minimizers (\(|S^\star| \le 1\)), but on unbounded \(\mathbb{R}^d\) the infimum may still be unattained (e.g., \(e^{-w}\) or separable logistic loss).</p><p>\(f(w) = e^{-w}\) is strictly convex on \(\mathbb{R}\) (\(f''(w) = e^{-w} &gt; 0\)), yet \(\inf e^{-w} = 0\) is never attained. A line segment of minimizers is possible for non-strictly convex functions (like \(\max(0, |w|-1)\)), never for strictly convex ones.</p></div></details></div>
-<div class="nb-sec-tag">ML Case Study · Binary Logistic Regression</div><h2 id="binary-logistic-regression-model-loss"><span class="sec-num">§8</span>Binary Logistic Regression Model &amp; Loss</h2><p>Given labeled training pairs \(\{(x_i, y_i)\}_{i=1}^n\) with features \(x_i \in \mathbb{R}^d\) and labels \(y_i \in \{-1, +1\}\), logistic regression models conditional class probability via the <strong>sigmoid</strong> \(\sigma(u) = \frac{1}{1+e^{-u}}\): \[P(y_i \mid x_i; w) = \sigma(y_i w^\top x_i) = \frac{1}{1 + e^{-y_i w^\top x_i}}.\]</p>
+<div class="nb-sec-tag">ML Case Study · Binary Logistic Regression</div><h2 id="binary-logistic-regression-model-loss"><span class="sec-num">§9</span>Binary Logistic Regression Model &amp; Loss</h2><p>Given labeled training pairs \(\{(x_i, y_i)\}_{i=1}^n\) with features \(x_i \in \mathbb{R}^d\) and labels \(y_i \in \{-1, +1\}\), logistic regression models conditional class probability via the <strong>sigmoid</strong> \(\sigma(u) = \frac{1}{1+e^{-u}}\): \[P(y_i \mid x_i; w) = \sigma(y_i w^\top x_i) = \frac{1}{1 + e^{-y_i w^\top x_i}}.\]</p>
 <p>Minimizing the average negative log-likelihood gives the <strong>empirical logistic loss</strong>: \[\min_{w \in \mathbb{R}^d}\; L(w) = \frac{1}{n}\sum_{i=1}^{n} \log\!\bigl(1 + e^{-y_i w^\top x_i}\bigr).\]</p>
 <ul><li>Let \(\phi(u) = \log(1 + e^{-u})\). Direct differentiation gives \(\phi'(u) = -\frac{1}{1+e^u} &lt; 0\) and \(\phi''(u) = \frac{e^u}{(1+e^u)^2} &gt; 0\) everywhere!</li><li>Hence \(\phi\) is <strong>strictly convex</strong> on \(\mathbb{R}\), and \(L(w) = \frac{1}{n}\sum_i \phi(y_i w^\top x_i)\) is <strong>convex</strong> on \(\mathbb{R}^d\) (strictly convex whenever \(\operatorname{rank}(X) = d\)).</li></ul>
-<div class="nb-sec-tag">ML Case Study · Separability vs. Attainment</div><h2 id="1d-logistic-regression-non-separable-vs-separable-data"><span class="sec-num">§9</span>1D Logistic Regression: Non-Separable vs. Separable Data</h2><p>Compare two 2-point datasets in 1D (\(w \in \mathbb{R}\), adapted from <em>LLM-OPT</em> Ch. 2):</p>
+<div class="nb-sec-tag">ML Case Study · Separability vs. Attainment</div><h2 id="1d-logistic-regression-non-separable-vs-separable-data"><span class="sec-num">§10</span>1D Logistic Regression: Non-Separable vs. Separable Data</h2><p>Compare two 2-point datasets in 1D (\(w \in \mathbb{R}\), adapted from <em>LLM-OPT</em> Ch. 2):</p>
 <div class="ise-grid-2">
   <div class="ise-card tone-teal">
     <h3>Case A · Non-Separable</h3>
@@ -196,7 +199,7 @@ plt.tight_layout(); plt.show()</code></pre><div class="nb-output"><div class="nb
   </div>
 </div>
 <blockquote><p><strong>Practical consequence:</strong> Running gradient descent on unregularized separable logistic data drives \(\|w_k\|_2 \to \infty\) forever!</p></blockquote>
-<div class="nb-sec-tag">ML Case Study · Interactive Explorer</div><h2 id="separable-nonattainment-vs-regularization"><span class="sec-num">§10</span>Separable Nonattainment vs. ℓ₂ Regularization</h2><p>Switch between <strong>Non-Separable (Case A)</strong> and <strong>Separable (Case B)</strong> and adjust \(\lambda \in [0, 0.5]\) to see how \(\frac{\lambda}{2}w^2\) restores a unique finite minimizer.</p>
+<div class="nb-sec-tag">ML Case Study · Interactive Explorer</div><h2 id="separable-nonattainment-vs-regularization"><span class="sec-num">§11</span>Separable Nonattainment vs. ℓ₂ Regularization</h2><p>Switch between <strong>Non-Separable (Case A)</strong> and <strong>Separable (Case B)</strong> and adjust \(\lambda \in [0, 0.5]\) to see how \(\frac{\lambda}{2}w^2\) restores a unique finite minimizer.</p>
 <div class="nb-cell" id="cell-l04-nb-fig2"><div class="nb-cell-bar"><span class="nb-in-tag">In [3]: &nbsp;Python</span><button type="button" class="nb-copy-btn" aria-label="Copy Python code">Copy</button></div><pre class="nb-code-pre"><code><span class="tok-com"># Figure 4.2: Non-separable vs. separable 1D logistic loss + L2 regularization</span>
 w = np.linspace(-<span class="tok-num">3.0</span>, <span class="tok-num">6.0</span>, <span class="tok-num">400</span>)
 L_A = <span class="tok-num">0.5</span> * np.log1p(np.exp(-w)) + <span class="tok-num">0.5</span> * np.log1p(np.exp(<span class="tok-num">2</span> * w))
@@ -219,11 +222,11 @@ axes[<span class="tok-num">1</span>].set_ylim(-<span class="tok-num">0.05</span>
     ax.set_xlabel(<span class="tok-str">r&quot;$w$&quot;</span>); ax.grid(alpha=<span class="tok-num">0.22</span>); ax.legend(frameon=<span class="tok-kw">False</span>, fontsize=<span class="tok-num">8.5</span>)
 axes[<span class="tok-num">0</span>].set_ylabel(<span class="tok-str">&quot;Loss&quot;</span>)
 plt.tight_layout(); plt.show()</code></pre><div class="nb-output"><div class="nb-out-label">Out [3]:</div><figure class="nb-figure"><img src="figs/l04-nb-fig2-0.png" loading="lazy" alt="Matplotlib figure generated by Lecture 4 cell l04-nb-fig2"></figure></div></div>
-<div class="nb-sec-tag">ML Case Study · General d-Dimensional Proof</div><h2 id="proposition-linear-separability-implies-nonattainment"><span class="sec-num">§11</span>Proposition: Linear Separability Implies Nonattainment</h2><p><strong>Proposition.</strong> Suppose the dataset \(\{(x_i, y_i)\}_{i=1}^n\) is linearly separable: \(\exists\, \bar w \in \mathbb{R}^d\) with \(y_i \bar w^\top x_i &gt; 0\) for all \(i = 1,\dots,n\). Then \[\inf_{w \in \mathbb{R}^d} L(w) = 0, \qquad \text{but } \operatorname*{argmin}_{w \in \mathbb{R}^d} L(w) = \emptyset.\]</p>
+<div class="nb-sec-tag">ML Case Study · General d-Dimensional Proof</div><h2 id="proposition-linear-separability-implies-nonattainment"><span class="sec-num">§12</span>Proposition: Linear Separability Implies Nonattainment</h2><p><strong>Proposition.</strong> Suppose the dataset \(\{(x_i, y_i)\}_{i=1}^n\) is linearly separable: \(\exists\, \bar w \in \mathbb{R}^d\) with \(y_i \bar w^\top x_i &gt; 0\) for all \(i = 1,\dots,n\). Then \[\inf_{w \in \mathbb{R}^d} L(w) = 0, \qquad \text{but } \operatorname*{argmin}_{w \in \mathbb{R}^d} L(w) = \emptyset.\]</p>
 <p><strong>Proof (3 lines):</strong></p>
 <ol><li>Since \(e^{-u} &gt; 0\), every term \(\log(1 + e^{-y_i w^\top x_i}) &gt; 0\), so \(L(w) &gt; 0\) for <strong>every</strong> finite \(w \in \mathbb{R}^d\).</li><li>Along the ray \(w(t) = t\bar w\) (\(t &gt; 0\)), \(y_i w(t)^\top x_i = t(y_i \bar w^\top x_i) \to +\infty\) for all \(i\), so \(L(t\bar w) \to \frac{1}{n}\sum \log(1 + 0) = 0\).</li><li>Thus \(\inf L = 0\), which is strictly below \(L(w)\) for every finite \(w\). \(\square\)</li></ol>
 <blockquote><p><strong>The cure (\(\ell_2\) regularization):</strong> Adding \(+\frac{\lambda}{2}\|w\|_2^2\) (\(\lambda &gt; 0\)) makes \(L_\lambda(w)\) <strong>coercive</strong> (Lecture 2) AND <strong>strictly convex</strong> (sum of convex + strictly convex) \(\implies\) a <strong>unique finite global minimizer</strong> always exists!</p></blockquote>
-<div class="nb-sec-tag">Convex Optimization · Solution-Set Taxonomy</div><h2 id="three-outcomes-for-convex-minimizer-sets"><span class="sec-num">§12</span>Three Outcomes for Convex Minimizer Sets</h2><p>Every convex minimization problem on \(\mathbb{R}\) lands in one of three regimes:</p>
+<div class="nb-sec-tag">Convex Optimization · Solution-Set Taxonomy</div><h2 id="three-outcomes-for-convex-minimizer-sets"><span class="sec-num">§13</span>Three Outcomes for Convex Minimizer Sets</h2><p>Every convex minimization problem on \(\mathbb{R}\) lands in one of three regimes:</p>
 <ul><li><strong>Flat convex</strong> \(f_1(w) = \max(0, |w| - 1)\): \(\operatorname*{argmin} = [-1, 1]\) (convex interval of solutions).</li><li><strong>Coercive strictly convex</strong> \(f_2(w) = \frac{1}{2}w^2\): \(\operatorname*{argmin} = \{0\}\) (unique solution).</li><li><strong>Non-coercive strictly convex</strong> \(f_3(w) = e^{-w}\): \(\operatorname*{argmin} = \emptyset\) (unattained infimum \(0\)).</li></ul>
 <blockquote><p>Switch regimes and slide the level cut \(c\) down toward \(\inf f\) to watch the sublevel set \(\{w : f(w) \le c\}\) shrink!</p></blockquote>
 <div class="nb-cell" id="cell-l04-nb-fig3"><div class="nb-cell-bar"><span class="nb-in-tag">In [4]: &nbsp;Python</span><button type="button" class="nb-copy-btn" aria-label="Copy Python code">Copy</button></div><pre class="nb-code-pre"><code><span class="tok-com"># Figure 4.3: Three regimes of convex minimizer sets</span>
@@ -290,13 +293,14 @@ LA_prime = -<span class="tok-num">0.5</span> / (<span class="tok-num">1</span> +
 <li><a href="#operations-preserving-convexity-of-functions">5. Operations Preserving Convexity of Functions</a></li>
 <li><a href="#quiz-1-preserving-convexity-the-sublevel-pitfall">Quiz 1: Preserving Convexity &amp; the Sublevel Pitfall</a></li>
 <li><a href="#global-optimality-minimizer-sets-for-convex-problems">6. Global Optimality &amp; Minimizer Sets for Convex Problems</a></li>
-<li><a href="#proving-local-global-and-strict-convex-uniqueness">7. Proving Local ⇒ Global and Strict-Convex Uniqueness</a></li>
+<li><a href="#proof-every-local-minimizer-is-globally-optimal">7. Proof: Every Local Minimizer Is Globally Optimal</a></li>
+<li><a href="#proof-convex-minimizer-set-strict-convex-uniqueness">8. Proof: Convex Minimizer Set &amp; Strict-Convex Uniqueness</a></li>
 <li><a href="#quiz-2-existence-vs-uniqueness-under-strict-convexity">Quiz 2: Existence vs. Uniqueness Under Strict Convexity</a></li>
-<li><a href="#binary-logistic-regression-model-loss">8. Binary Logistic Regression Model &amp; Loss</a></li>
-<li><a href="#1d-logistic-regression-non-separable-vs-separable-data">9. 1D Logistic Regression: Non-Separable vs. Separable Data</a></li>
-<li><a href="#separable-nonattainment-vs-regularization">10. Separable Nonattainment vs. ℓ₂ Regularization</a></li>
-<li><a href="#proposition-linear-separability-implies-nonattainment">11. Proposition: Linear Separability Implies Nonattainment</a></li>
-<li><a href="#three-outcomes-for-convex-minimizer-sets">12. Three Outcomes for Convex Minimizer Sets</a></li>
+<li><a href="#binary-logistic-regression-model-loss">9. Binary Logistic Regression Model &amp; Loss</a></li>
+<li><a href="#1d-logistic-regression-non-separable-vs-separable-data">10. 1D Logistic Regression: Non-Separable vs. Separable Data</a></li>
+<li><a href="#separable-nonattainment-vs-regularization">11. Separable Nonattainment vs. ℓ₂ Regularization</a></li>
+<li><a href="#proposition-linear-separability-implies-nonattainment">12. Proposition: Linear Separability Implies Nonattainment</a></li>
+<li><a href="#three-outcomes-for-convex-minimizer-sets">13. Three Outcomes for Convex Minimizer Sets</a></li>
 <li><a href="#quiz-3-why-separable-logistic-loss-needs-regularization">Quiz 3: Why Separable Logistic Loss Needs Regularization</a></li>
 <li><a href="#key-takeaways-readings-preview-of-lecture-5">Key Takeaways, Readings &amp; Preview of Lecture 5</a></li>
 <li><a href="#appendix-a-continuity-of-convex-functions-on-open-sets">Appendix A: Continuity of Convex Functions on Open Sets</a></li>

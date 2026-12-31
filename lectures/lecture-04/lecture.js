@@ -89,11 +89,19 @@ const lecture=[
  },
  {
   "id": "l04-opt-proof",
-  "title": "Proving Local ⇒ Global and Strict-Convex Uniqueness",
-  "body": "<p><strong>Part 1 (Local \\(\\implies\\) Global):</strong> Suppose \\(w^\\star \\in S\\) is a local minimizer (on \\(\\mathcal{N}_\\varepsilon(w^\\star) \\cap S\\)), and assume for contradiction that \\(\\exists\\, \\bar w \\in S\\) with \\(f(\\bar w) &lt; f(w^\\star)\\).</p>\n<p>For any \\(\\lambda \\in (0, 1)\\), convexity of \\(S\\) gives \\(w_\\lambda = (1-\\lambda)w^\\star + \\lambda \\bar w \\in S\\), with \\(\\|w_\\lambda - w^\\star\\|_2 = \\lambda\\|\\bar w - w^\\star\\|_2\\).</p>\n<blockquote><p>Complete Part 1 by choosing \\(\\lambda\\) small enough that \\(w_\\lambda \\in \\mathcal{N}_\\varepsilon(w^\\star)\\), and prove Part 2 (strict convexity \\(\\implies\\) at most one minimizer).</p></blockquote><div class=\"solution\" data-reveal=\"1\"><p><strong>Part 1:</strong> Pick \\(\\lambda \\in (0, 1)\\) small enough that \\(\\lambda\\|\\bar w - w^\\star\\|_2 &lt; \\varepsilon\\). Then \\(w_\\lambda \\in S \\cap \\mathcal{N}_\\varepsilon(w^\\star)\\), yet convexity of \\(f\\) yields \\[f(w_\\lambda) \\le (1-\\lambda)f(w^\\star) + \\lambda f(\\bar w) &lt; (1-\\lambda)f(w^\\star) + \\lambda f(w^\\star) = f(w^\\star),\\] contradicting local optimality! Hence \\(f(w^\\star) \\le f(w)\\;\\forall w\\in S\\).</p>\n<p><strong>Part 2 (Uniqueness):</strong> If \\(w_1 \\ne w_2 \\in S^\\star\\) both achieved \\(f^\\star\\), then \\(\\bar w = \\frac{w_1+w_2}{2} \\in S\\) would satisfy \\(f(\\bar w) &lt; \\frac{1}{2}f(w_1) + \\frac{1}{2}f(w_2) = f^\\star\\) by strict convexity—impossible! \\(\\square\\)</p></div>",
+  "title": "Proof: Every Local Minimizer Is Globally Optimal",
+  "body": "<p>Suppose \\(w^\\star \\in S\\) is a <strong>local minimizer</strong> (on \\(\\mathcal{N}_\\varepsilon(w^\\star) \\cap S\\)). Assume for contradiction that \\(\\exists\\, \\bar w \\in S\\) with \\(f(\\bar w) &lt; f(w^\\star)\\).</p>\n<p><em>Idea:</em> Walk along the feasible segment \\(w_\\lambda = (1-\\lambda)w^\\star + \\lambda \\bar w \\overset{\\text{convex } S}{\\in} S\\) until \\(w_\\lambda\\) enters \\(\\mathcal{N}_\\varepsilon(w^\\star)\\)!</p>\n<ul><li>Distance to \\(w^\\star\\): \\(\\|w_\\lambda - w^\\star\\|_2 = \\lambda\\|\\bar w - w^\\star\\|_2\\).</li><li>Pick \\(\\lambda \\in (0, 1)\\) small enough that \\(\\lambda\\|\\bar w - w^\\star\\|_2 &lt; \\varepsilon \\implies w_\\lambda \\in S \\cap \\mathcal{N}_\\varepsilon(w^\\star)\\).</li></ul><div class=\"solution\" data-reveal=\"1\"><p>Applying convexity of \\(f\\) to \\(w_\\lambda\\) gives a strict drop inside \\(\\mathcal{N}_\\varepsilon(w^\\star)\\): \\[f(w_\\lambda) \\;\\overset{\\text{convex } f}{\\le}\\; (1-\\lambda)f(w^\\star) + \\lambda f(\\bar w) \\;\\overset{f(\\bar w) &lt; f(w^\\star)}{&lt;}\\; (1-\\lambda)f(w^\\star) + \\lambda f(w^\\star) = f(w^\\star),\\] contradicting local optimality! Therefore \\(f(w^\\star) \\le f(w)\\) for all \\(w \\in S\\). \\(\\square\\)</p></div>",
   "bottom": "",
   "layout": "proof",
-  "section": "Convex Optimization · Worked Proof"
+  "section": "Convex Optimization · Worked Proof (1/2)"
+ },
+ {
+  "id": "l04-opt-proof-2",
+  "title": "Proof: Convex Minimizer Set & Strict-Convex Uniqueness",
+  "body": "<p>Let \\(S^\\star = \\operatorname*{argmin}_{w \\in S} f(w)\\) with optimal value \\(f^\\star\\), and pick any \\(w_1, w_2 \\in S^\\star\\) and \\(\\lambda \\in (0, 1)\\).</p>\n<p><em>Idea:</em> Test the convex combination \\(w_\\lambda = (1-\\lambda)w_1 + \\lambda w_2 \\overset{\\text{convex } S}{\\in} S\\)!</p>\n<ol><li><strong>Convexity of \\(S^\\star\\):</strong> \\[f^\\star \\;\\overset{\\text{opt}}{\\le}\\; f(w_\\lambda) \\;\\overset{\\text{convex } f}{\\le}\\; (1-\\lambda)f(w_1) + \\lambda f(w_2) = f^\\star \\implies f(w_\\lambda) = f^\\star \\implies w_\\lambda \\in S^\\star.\\]</li></ol><div class=\"solution\" data-reveal=\"1\"><ol><li><strong>Strict convexity \\(\\implies |S^\\star| \\le 1\\):</strong> Suppose \\(w_1 \\ne w_2 \\in S^\\star\\). Then at \\(\\lambda = \\frac{1}{2}\\) (\\(\\bar w = \\frac{w_1+w_2}{2} \\in S\\)): \\[f(\\bar w) \\;\\overset{\\text{strict convex}}{&lt;}\\; \\tfrac{1}{2}f(w_1) + \\tfrac{1}{2}f(w_2) = f^\\star,\\] contradicting minimality of \\(f^\\star\\)! Hence \\(w_1 = w_2\\). \\(\\square\\)</li></ol></div>",
+  "bottom": "",
+  "layout": "proof",
+  "section": "Convex Optimization · Worked Proof (2/2)"
  },
  {
   "id": "l04-quiz-2",

@@ -35,11 +35,18 @@ const lecture=[
  {
   "id": "l11-finite-term",
   "title": "Theorem: Exact d-Step Termination & Subspace Optimality",
-  "body": "<blockquote><p><strong>Theorem (Conjugate Directions):</strong> Let \\(p_0, \\dots, p_{d-1}\\) be \\(Q\\)-conjugate. Starting at any \\(w_0 \\in \\mathbb{R}^d\\), define \\(r_k := Q w_k - b\\) and take exact 1D line searches: \\[\\alpha_k = -\\frac{r_k^\\top p_k}{p_k^\\top Q p_k}, \\qquad w_{k+1} = w_k + \\alpha_k p_k \\quad (k = 0, \\dots, d-1).\\] Then for every \\(k = 1, \\dots, d\\):</p>\n<ol><li><strong>Residual orthogonality:</strong> \\(r_k^\\top p_i = 0\\) for all \\(i &lt; k\\).</li><li><strong>Expanding subspace optimality:</strong> \\(w_k = \\operatorname*{argmin}_{w \\in w_0 + \\operatorname{span}\\{p_0,\\dots,p_{k-1}\\}} f(w)\\).</li><li><strong>Exact finite termination:</strong> \\(w_d = w^\\star\\) (in at most <strong>\\(d\\) steps</strong>!).</li></ol></blockquote>\n<blockquote><p>Prove (1) and (3) directly from \\(r_k = r_0 + \\sum_{j=0}^{k-1}\\alpha_j Q p_j\\) (full inductive proof of (2) in Appendix A).</p></blockquote><div class=\"solution\" data-reveal=\"1\"><p>Since \\(w_k = w_0 + \\sum_{j=0}^{k-1}\\alpha_j p_j\\), we have \\(r_k = Q w_k - b = r_0 + \\sum_{j=0}^{k-1}\\alpha_j Q p_j\\). For any \\(i &lt; k\\), conjugacy collapses the sum to a single term: \\[r_k^\\top p_i = r_0^\\top p_i + \\alpha_i (p_i^\\top Q p_i) = r_i^\\top p_i + \\alpha_i(p_i^\\top Q p_i) = 0\\] (using \\(r_i^\\top p_i = r_0^\\top p_i\\) by conjugacy for \\(j &lt; i\\)). At \\(k = d\\), \\(r_d \\perp \\{p_0, \\dots, p_{d-1}\\}\\) (a basis of \\(\\mathbb{R}^d\\)), so \\(r_d = 0 \\implies Q w_d = b \\implies w_d = w^\\star\\)! \\(\\square\\)</p></div>",
+  "body": "<blockquote><p><strong>Theorem (Conjugate Directions):</strong> Let \\(p_0, \\dots, p_{d-1}\\) be \\(Q\\)-conjugate. Starting at any \\(w_0 \\in \\mathbb{R}^d\\), define \\(r_k := Q w_k - b\\) and take exact 1D line searches: \\[\\alpha_k = -\\frac{r_k^\\top p_k}{p_k^\\top Q p_k}, \\qquad w_{k+1} = w_k + \\alpha_k p_k \\quad (k = 0, \\dots, d-1).\\] Then for every \\(k = 1, \\dots, d\\):</p>\n<ol><li><strong>Residual orthogonality:</strong> \\(r_k^\\top p_i = 0\\) for all \\(i &lt; k\\) (moving along \\(p_k\\) never ruins earlier axes!).</li><li><strong>Expanding subspace optimality:</strong> \\(w_k = \\operatorname*{argmin}_{w \\in w_0 + \\operatorname{span}\\{p_0,\\dots,p_{k-1}\\}} f(w)\\).</li><li><strong>Exact finite termination:</strong> \\(w_d = w^\\star\\) (in at most <strong>\\(d\\) steps</strong>!).</li></ol></blockquote>",
   "bottom": "",
   "layout": "proof",
-  "section": "1 · Q-Conjugate Directions",
-  "compact": true
+  "section": "1 · Q-Conjugate Directions (1/2)"
+ },
+ {
+  "id": "l11-finite-term-proof",
+  "title": "Proof: Why Q-Conjugacy Guarantees Exact d-Step Termination",
+  "body": "<p><em>Idea:</em> Expand residual \\(r_k = Q w_k - b\\) in the \\(p_j\\) basis and watch \\(Q\\)-conjugacy kill every cross term \\(j \\ne i\\)!</p>\n<p><strong>Step 1 (Residual expansion):</strong> Since \\(w_k = w_0 + \\sum_{j=0}^{k-1}\\alpha_j p_j\\), \\[r_k = Q w_k - b = (Q w_0 - b) + \\sum_{j=0}^{k-1}\\alpha_j Q p_j = r_0 + \\sum_{j=0}^{k-1}\\alpha_j Q p_j.\\]</p><div class=\"solution\" data-reveal=\"1\"><p><strong>Step 2 (Inner product with \\(p_i\\) for any \\(i &lt; k\\)):</strong> \\[r_k^\\top p_i = r_0^\\top p_i + \\sum_{j=0}^{k-1}\\alpha_j (p_j^\\top Q p_i) \\;\\overset{Q\\text{-conj}}{=}\\; r_0^\\top p_i + \\alpha_i(p_i^\\top Q p_i) \\;\\overset{r_i^\\top p_i = r_0^\\top p_i}{=}\\; r_i^\\top p_i + \\alpha_i(p_i^\\top Q p_i) \\;\\overset{\\text{exact LS}}{=}\\; 0.\\]</p>\n<p><strong>Step 3 (Basis termination at \\(k = d\\)):</strong> \\(r_d \\perp \\{p_0, \\dots, p_{d-1}\\}\\) (a basis of \\(\\mathbb{R}^d\\)) \\(\\implies r_d = 0 \\implies Q w_d = b \\implies w_d = w^\\star\\)! <em>(Subspace optimality proved in Appendix A.)</em> \\(\\square\\)</p></div>",
+  "bottom": "",
+  "layout": "proof",
+  "section": "1 · Q-Conjugate Directions (2/2)"
  },
  {
   "id": "l11-fig-conj2d",
@@ -82,12 +89,19 @@ const lecture=[
  },
  {
   "id": "l11-worked-2d",
-  "title": "Worked Hand Calculation of Linear CG in ℝ²",
-  "body": "<p>Solve \\(Q w = b\\) from \\(w_0 = (0, 0)^\\top\\) with \\(Q = \\begin{pmatrix}4 &amp; 1\\\\ 1 &amp; 3\\end{pmatrix} \\succ 0\\), \\(b = \\begin{pmatrix}1\\\\ 2\\end{pmatrix}\\) (exact solution \\(w^\\star = \\bigl(\\frac{1}{11},\\, \\frac{7}{11}\\bigr)^\\top\\)):</p>\n<ul><li><strong>Init:</strong> \\(r_0 = Q w_0 - b = \\begin{pmatrix}-1\\\\ -2\\end{pmatrix}\\), \\(\\;p_0 = -r_0 = \\begin{pmatrix}1\\\\ 2\\end{pmatrix}\\), \\(\\;r_0^\\top r_0 = 5\\).</li></ul>\n<ul><li><strong>Step \\(k = 0\\):</strong> \\(Q p_0 = \\begin{pmatrix}6\\\\ 7\\end{pmatrix}\\), \\(\\;p_0^\\top Q p_0 = 20 \\;\\implies\\; \\alpha_0 = \\frac{5}{20} = \\frac{1}{4}\\). \\[w_1 = \\begin{pmatrix}1/4\\\\ 1/2\\end{pmatrix}, \\qquad r_1 = r_0 + \\frac{1}{4}\\begin{pmatrix}6\\\\ 7\\end{pmatrix} = \\begin{pmatrix}1/2\\\\ -1/4\\end{pmatrix} \\quad (\\text{note } r_1^\\top r_0 = 0!).\\] \\(\\beta_0 = \\dfrac{r_1^\\top r_1}{r_0^\\top r_0} = \\dfrac{5/16}{5} = \\dfrac{1}{16} \\;\\implies\\; p_1 = -r_1 + \\dfrac{1}{16}p_0 = \\dfrac{1}{16}\\begin{pmatrix}-7\\\\ 6\\end{pmatrix}\\).</li></ul>\n<ul><li><strong>Step \\(k = 1\\):</strong> \\(Q p_1 = \\dfrac{11}{16}\\begin{pmatrix}-2\\\\ 1\\end{pmatrix}\\) (check \\(p_0^\\top Q p_1 = 0\\)!), \\(\\;p_1^\\top Q p_1 = \\dfrac{55}{64} \\;\\implies\\; \\alpha_1 = \\dfrac{5/16}{55/64} = \\dfrac{4}{11}\\). \\[w_2 = \\begin{pmatrix}1/4\\\\ 1/2\\end{pmatrix} + \\frac{4}{11}\\cdot\\frac{1}{16}\\begin{pmatrix}-7\\\\ 6\\end{pmatrix} = \\begin{pmatrix}\\mathbf{1/11}\\\\ \\mathbf{7/11}\\end{pmatrix} = w^\\star, \\qquad r_2 = \\begin{pmatrix}0\\\\ 0\\end{pmatrix}!\\]</li></ul>",
+  "title": "Worked Hand Calculation of Linear CG in ℝ² — Step k = 0",
+  "body": "<p>Solve \\(Q w = b\\) from \\(w_0 = (0, 0)^\\top\\) with \\(Q = \\begin{pmatrix}4 &amp; 1\\\\ 1 &amp; 3\\end{pmatrix} \\succ 0\\), \\(b = \\begin{pmatrix}1\\\\ 2\\end{pmatrix}\\) (exact \\(w^\\star = \\bigl(\\frac{1}{11},\\, \\frac{7}{11}\\bigr)^\\top\\)):</p>\n<ul><li><strong>Init:</strong> \\(r_0 = Q w_0 - b = \\begin{pmatrix}-1\\\\ -2\\end{pmatrix}\\), \\(\\quad p_0 = -r_0 = \\begin{pmatrix}1\\\\ 2\\end{pmatrix}\\), \\(\\quad r_0^\\top r_0 = 5\\).</li></ul>\n<ul><li><strong>Step \\(k = 0\\) (steepest descent step):</strong> \\[Q p_0 = \\begin{pmatrix}6\\\\ 7\\end{pmatrix}, \\qquad p_0^\\top Q p_0 = 20 \\quad\\Longrightarrow\\quad \\alpha_0 = \\frac{r_0^\\top r_0}{p_0^\\top Q p_0} = \\frac{5}{20} = \\frac{1}{4}.\\] \\[w_1 = w_0 + \\frac{1}{4}p_0 = \\begin{pmatrix}1/4\\\\ 1/2\\end{pmatrix}, \\qquad r_1 = r_0 + \\frac{1}{4}Q p_0 = \\begin{pmatrix}1/2\\\\ -1/4\\end{pmatrix}.\\]</li></ul>\n<ul><li><strong>Sanity check:</strong> \\(r_1^\\top r_0 = \\frac{1}{2}(-1) + (-\\frac{1}{4})(-2) = \\mathbf{0}\\) (residuals are orthogonal!).</li></ul>",
   "bottom": "",
   "layout": "proof",
-  "section": "2 · Worked Example",
-  "compact": true
+  "section": "2 · Worked Example (1/2)"
+ },
+ {
+  "id": "l11-worked-2d-2",
+  "title": "Worked Hand Calculation of Linear CG in ℝ² — Step k = 1",
+  "body": "<ul><li><strong>Build \\(Q\\)-conjugate direction \\(p_1\\):</strong> \\[r_1^\\top r_1 = \\frac{5}{16} \\;\\implies\\; \\beta_0 = \\frac{r_1^\\top r_1}{r_0^\\top r_0} = \\frac{5/16}{5} = \\frac{1}{16}, \\qquad p_1 = -r_1 + \\frac{1}{16}p_0 = \\frac{1}{16}\\begin{pmatrix}-7\\\\ 6\\end{pmatrix}.\\] <strong>Sanity check (\\(Q\\)-conjugacy):</strong> \\(Q p_1 = \\dfrac{11}{16}\\begin{pmatrix}-2\\\\ 1\\end{pmatrix} \\implies p_0^\\top Q p_1 = \\dfrac{11}{16}(1\\cdot(-2) + 2\\cdot 1) = \\mathbf{0}\\)!</li></ul>\n<ul><li><strong>Step \\(k = 1\\) (hits \\(w^\\star\\) identically!):</strong> \\[p_1^\\top Q p_1 = \\frac{55}{64} \\;\\implies\\; \\alpha_1 = \\frac{r_1^\\top r_1}{p_1^\\top Q p_1} = \\frac{5/16}{55/64} = \\frac{4}{11}.\\] \\[w_2 = \\begin{pmatrix}1/4\\\\ 1/2\\end{pmatrix} + \\frac{4}{11}\\cdot\\frac{1}{16}\\begin{pmatrix}-7\\\\ 6\\end{pmatrix} = \\begin{pmatrix}\\mathbf{1/11}\\\\ \\mathbf{7/11}\\end{pmatrix} = w^\\star, \\qquad r_2 = \\begin{pmatrix}0\\\\ 0\\end{pmatrix}!\\]</li></ul>",
+  "bottom": "",
+  "layout": "proof",
+  "section": "2 · Worked Example (2/2)"
  },
  {
   "id": "l11-krylov",

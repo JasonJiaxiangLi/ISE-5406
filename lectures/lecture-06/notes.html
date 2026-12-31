@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Lecture 6: Subgradients &amp; Convex Optimality (Notes &amp; Code) · ISE 5406</title>
 <link rel="icon" href="../../assets/mark.svg" type="image/svg+xml">
-<link rel="stylesheet" href="../../assets/notebook.css?v=13">
+<link rel="stylesheet" href="../../assets/notebook.css?v=14">
 <script>
 window.MathJax = {
   tex: { inlineMath: [['\\(', '\\)']], displayMath: [['\\[', '\\]']] },
@@ -13,8 +13,8 @@ window.MathJax = {
   options: { enableMenu: false }
 };
 </script>
-<script defer src="../../assets/math/tex-svg.js?v=13"></script>
-<script defer src="../../assets/notebook.js?v=13"></script>
+<script defer src="../../assets/math/tex-svg.js?v=14"></script>
+<script defer src="../../assets/notebook.js?v=14"></script>
 </head>
 <body>
 <div class="sb-backdrop" aria-hidden="true"></div>
@@ -175,10 +175,10 @@ plt.tight_layout(); plt.show()</code></pre><div class="nb-output"><div class="nb
 <div class="nb-sec-tag">Constrained Convex Optimization · First-Order Condition</div><h2 id="first-order-optimality-on-a-convex-set-s"><span class="sec-num">§9</span>First-Order Optimality on a Convex Set S</h2><p>Now consider minimizing a <strong>\(C^1\) convex</strong> function \(f\) over a <strong>convex constraint set</strong> \(S \subseteq \mathbb{R}^d\): \(\min_{w\in S} f(w)\).</p>
 <p><strong>Theorem (Variational Inequality for Convex Sets).</strong> Let \(S \subseteq \mathbb{R}^d\) be convex and \(f \in C^1\) be convex on an open set containing \(S\). Then \(w^\star \in S\) is a <strong>global minimizer</strong> of \(f\) on \(S\) if and only if \[\nabla f(w^\star)^\top(w - w^\star) \ge 0 \qquad \forall\, w \in S.\]</p>
 <ul><li><strong>Geometric reading:</strong> Every feasible move \(d = w - w^\star\) makes a nonnegative inner product with \(\nabla f(w^\star)\)—equivalently, <strong>no feasible descent direction</strong> (\(\nabla f(w^\star)^\top d &lt; 0\)) exists!</li><li><strong>Interior special case:</strong> If \(w^\star \in \operatorname{int}(S)\), both \(\pm d\) are feasible for small steps \(\implies \nabla f(w^\star) = 0\).</li><li><strong>Boundary case:</strong> At \(w^\star \in \partial S\), we can have <strong>\(\nabla f(w^\star) \ne 0\)</strong> while \(-\nabla f(w^\star)\) points straight out of \(S\)!</li></ul>
-<div class="nb-sec-tag">Constrained Convex Optimization · Worked Proof</div><h2 id="proof-normal-cone-interpretation"><span class="sec-num">§10</span>Proof &amp; Normal-Cone Interpretation</h2><p><strong>(\(\Longleftarrow\)) Sufficiency (1 line from Lecture 5!):</strong> If \(\nabla f(w^\star)^\top(w - w^\star) \ge 0\) for all \(w \in S\), then first-order convexity of \(f\) directly gives \[f(w) \ge f(w^\star) + \underbrace{\nabla f(w^\star)^\top(w - w^\star)}_{\ge\, 0} \ge f(w^\star) \qquad \forall\, w \in S.\]</p>
-<p><strong>(\(\implies\)) Necessity:</strong> Suppose \(w^\star \in S\) minimizes \(f\) over \(S\). For any \(w \in S\) and \(t \in (0, 1]\), convexity of \(S\) puts \(w^\star + t(w - w^\star) \in S\).</p>
-<blockquote><p>Complete the necessity proof and rewrite \(\nabla f(w^\star)^\top(w - w^\star) \ge 0\) using the <strong>normal cone</strong> \(N_S(w^\star) = \{v : v^\top(w - w^\star) \le 0\;\forall w \in S\}\).</p></blockquote>
-<details class="nb-dropdown"><summary>Show worked derivation / answer</summary><div class="nb-dropdown-body"><p>Optimality gives \(f(w^\star + t(w - w^\star)) - f(w^\star) \ge 0\) for all \(t \in (0, 1]\). Dividing by \(t &gt; 0\) and letting \(t \downarrow 0\) yields \(\nabla f(w^\star)^\top(w - w^\star) \ge 0\). Equivalently, \((-\nabla f(w^\star))^\top(w - w^\star) \le 0\;\forall w\in S\), i.e., \[-\nabla f(w^\star) \in N_S(w^\star).\] Look back at Lecture 3: for \(f(w) = \frac{1}{2}\|w - z\|_2^2\), \(-\nabla f(w^\star) = z - w^\star \in N_S(w^\star)\) is literally the obtuse-angle projection theorem! \(\square\)</p></div></details>
+<div class="nb-sec-tag">Constrained Convex Optimization · Worked Proof</div><h2 id="proof-normal-cone-interpretation"><span class="sec-num">§10</span>Proof &amp; Normal-Cone Interpretation</h2><p><strong>(\(\Longleftarrow\)) Sufficiency (Recap L5 tangent bound):</strong> For every \(w \in S\), \[f(w) \;\overset{\text{convex (L5)}}{\ge}\; f(w^\star) + \nabla f(w^\star)^\top(w - w^\star) \;\overset{\text{VI}}{\ge}\; f(w^\star).\]</p>
+<p><em>Idea for (\(\implies\)):</em> Test feasible segment \(w^\star + t(w - w^\star) \overset{\text{convex } S}{\in} S\) for \(t \in (0, 1]\) and let \(t \downarrow 0\)!</p>
+<details class="nb-dropdown"><summary>Show worked derivation / answer</summary><div class="nb-dropdown-body"><p>Optimality gives \(\dfrac{f(w^\star + t(w - w^\star)) - f(w^\star)}{t} \overset{\text{opt}}{\ge} 0 \xrightarrow{t \downarrow 0} \nabla f(w^\star)^\top(w - w^\star) \ge 0\).</p>
+<p>Rewriting via the <strong>normal cone</strong> \(N_S(w^\star) := \{v : v^\top(w - w^\star) \le 0\;\forall w \in S\}\): \[-\nabla f(w^\star) \in N_S(w^\star).\] <em>(Special case \(f(w) = \frac{1}{2}\|w - z\|_2^2\): \(-\nabla f(w^\star) = z - w^\star \in N_S(w^\star)\) is Lecture 3&#x27;s projection theorem!)</em> \(\square\)</p></div></details>
 <div class="nb-sec-tag">Constrained Convex Optimization · Interactive Geometry</div><h2 id="boundary-optimum-with-nonzero-gradient"><span class="sec-num">§11</span>Boundary Optimum with Nonzero Gradient</h2><p>Minimize \(f(w) = \tfrac{1}{2}\|w - c\|_2^2\) on the convex box \(S = [0, 1.8] \times [0, 1.1]\): move target \(c\) inside vs. outside \(S\) to compare interior (\(\nabla f = 0\)) and boundary (\(-\nabla f \in N_S(w^\star)\)) optima!</p>
 <div class="nb-cell" id="cell-l06-nb-fig3"><div class="nb-cell-bar"><span class="nb-in-tag">In [4]: &nbsp;Python</span><button type="button" class="nb-copy-btn" aria-label="Copy Python code">Copy</button></div><pre class="nb-code-pre"><code><span class="tok-com"># Figure 6.3: Boundary optimum on box [0,1.8]x[0,1.1] with nonzero negative gradient in normal cone</span>
 c = np.array([<span class="tok-num">2.5</span>, <span class="tok-num">1.5</span>])
