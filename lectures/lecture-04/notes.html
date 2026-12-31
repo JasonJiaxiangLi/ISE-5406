@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Lecture 4: Convex Functions, Minimizer Sets &amp; Nonattainment (Notes &amp; Code) · ISE 5406</title>
 <link rel="icon" href="../../assets/mark.svg" type="image/svg+xml">
-<link rel="stylesheet" href="../../assets/notebook.css?v=14">
+<link rel="stylesheet" href="../../assets/notebook.css?v=15">
 <script>
 window.MathJax = {
   tex: { inlineMath: [['\\(', '\\)']], displayMath: [['\\[', '\\]']] },
@@ -13,8 +13,8 @@ window.MathJax = {
   options: { enableMenu: false }
 };
 </script>
-<script defer src="../../assets/math/tex-svg.js?v=14"></script>
-<script defer src="../../assets/notebook.js?v=14"></script>
+<script defer src="../../assets/math/tex-svg.js?v=15"></script>
+<script defer src="../../assets/notebook.js?v=15"></script>
 </head>
 <body>
 <div class="sb-backdrop" aria-hidden="true"></div>
@@ -109,7 +109,7 @@ plt.rcParams.update({<span class="tok-str">&quot;axes.spines.top&quot;</span>: <
     <p>Affine \(c^\top w + \beta\) is both convex and concave (not strictly).</p>
   </div>
 </div>
-<ul><li><strong>Classic examples on \(\mathbb{R}^d\):</strong> Norms \(\|w\|_p\) (\(p\ge 1\)) are convex (triangle inequality); \(\|w\|_2^2\) and \(e^{a^\top w}\) (\(a\ne 0\) in 1D) are strictly convex; \(-\log w\) is strictly convex on \((0,\infty)\).</li><li><strong>Jensen&#x27;s inequality (by induction):</strong> \(f\bigl(\sum_{i=1}^k \lambda_i w_i\bigr) \le \sum_{i=1}^k \lambda_i f(w_i)\) for \(\lambda_i \ge 0,\; \sum \lambda_i = 1\).</li></ul>
+<ul><li><strong>Classic examples on \(\mathbb{R}^d\):</strong> Norms \(\|w\|_p\) (\(p\ge 1\)) are convex (triangle inequality); \(\|w\|_2^2\) and \(e^{a^\top w}\) (\(a\ne 0\) in 1D) are strictly convex; \(-\log w\) is strictly convex on \((0,\infty)\).</li><li><strong>Jensen&#x27;s inequality (by induction):</strong> \(f\bigl(\sum_{i=1}^k \lambda_i w_i\bigr) \le \sum_{i=1}^k \lambda_i f(w_i)\) for \(\lambda_i \ge 0,\; \sum \lambda_i = 1\). <em>(Automatic continuity of convex functions on open sets is proved in <strong>Appendix A</strong> at the end of the slides.)</em></li></ul>
 <div class="nb-sec-tag">Convex Functions · Interactive Geometry</div><h2 id="chord-inequality-and-epigraph-geometry"><span class="sec-num">§2</span>Chord Inequality and Epigraph Geometry</h2><p>Switch functions and drag blend \(\lambda \in [0, 1]\): a function is convex iff every secant chord lies inside its shaded <strong>epigraph</strong> \(\operatorname{epi}(f)\).</p>
 <div class="nb-cell" id="cell-l04-nb-fig1"><div class="nb-cell-bar"><span class="nb-in-tag">In [2]: &nbsp;Python</span><button type="button" class="nb-copy-btn" aria-label="Copy Python code">Copy</button></div><pre class="nb-code-pre"><code><span class="tok-com"># Figure 4.1: Epigraph and secant chord for convex vs. nonconvex functions</span>
 w = np.linspace(-<span class="tok-num">2.0</span>, <span class="tok-num">2.4</span>, <span class="tok-num">300</span>)
@@ -198,7 +198,7 @@ plt.tight_layout(); plt.show()</code></pre><div class="nb-output"><div class="nb
     </ul>
   </div>
 </div>
-<blockquote><p><strong>Practical consequence:</strong> Running gradient descent on unregularized separable logistic data drives \(\|w_k\|_2 \to \infty\) forever!</p></blockquote>
+<blockquote><p><strong>Practical consequence:</strong> Running gradient descent on unregularized separable logistic data drives \(\|w_k\|_2 \to \infty\) forever! <em>(The exact closed-form derivation of Case A’s minimizer \(w^\star \approx -0.420\) is in <strong>Appendix B</strong> at the end of the slides.)</em></p></blockquote>
 <div class="nb-sec-tag">ML Case Study · Interactive Explorer</div><h2 id="separable-nonattainment-vs-regularization"><span class="sec-num">§11</span>Separable Nonattainment vs. ℓ₂ Regularization</h2><p>Switch between <strong>Non-Separable (Case A)</strong> and <strong>Separable (Case B)</strong> and adjust \(\lambda \in [0, 0.5]\) to see how \(\frac{\lambda}{2}w^2\) restores a unique finite minimizer.</p>
 <div class="nb-cell" id="cell-l04-nb-fig2"><div class="nb-cell-bar"><span class="nb-in-tag">In [3]: &nbsp;Python</span><button type="button" class="nb-copy-btn" aria-label="Copy Python code">Copy</button></div><pre class="nb-code-pre"><code><span class="tok-com"># Figure 4.2: Non-separable vs. separable 1D logistic loss + L2 regularization</span>
 w = np.linspace(-<span class="tok-num">3.0</span>, <span class="tok-num">6.0</span>, <span class="tok-num">400</span>)

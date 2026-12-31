@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Lecture 12: Proximal Gradient &amp; ℓ₁ Regularization (LASSO) (Notes &amp; Code) · ISE 5406</title>
 <link rel="icon" href="../../assets/mark.svg" type="image/svg+xml">
-<link rel="stylesheet" href="../../assets/notebook.css?v=14">
+<link rel="stylesheet" href="../../assets/notebook.css?v=15">
 <script>
 window.MathJax = {
   tex: { inlineMath: [['\\(', '\\)']], displayMath: [['\\[', '\\]']] },
@@ -13,8 +13,8 @@ window.MathJax = {
   options: { enableMenu: false }
 };
 </script>
-<script defer src="../../assets/math/tex-svg.js?v=14"></script>
-<script defer src="../../assets/notebook.js?v=14"></script>
+<script defer src="../../assets/math/tex-svg.js?v=15"></script>
+<script defer src="../../assets/notebook.js?v=15"></script>
 </head>
 <body>
 <div class="sb-backdrop" aria-hidden="true"></div>
@@ -130,7 +130,7 @@ plt.tight_layout(); plt.show()</code></pre><div class="nb-output"><div class="nb
 <div class="nb-sec-tag">3 · ISTA Convergence Theory</div><h2 id="theorem-ista-achieves-o-1-k-matching-smooth-gd"><span class="sec-num">§7</span>Theorem: ISTA Achieves O(1/K) — Matching Smooth GD!</h2><p>Define the <strong>proximal gradient mapping</strong> \(G_\eta(w) := \dfrac{1}{\eta}\bigl(w - \operatorname{prox}_{\eta r}(w - \eta\nabla f(w))\bigr)\), so ISTA reads \(w_{k+1} = w_k - \eta G_\eta(w_k)\) and \(G_\eta(w^\star) = 0 \iff w^\star\) is optimal!</p>
 <blockquote><p><strong>Theorem (Bubeck §5.1 / Drusvyatskiy §6.1):</strong> Let \(f\) be convex &amp; \(L\)-smooth, \(r\) be closed proper convex, and run ISTA with \(\eta = \frac{1}{L}\). Then for every \(K \ge 1\):</p>
 <ol><li><strong>Monotone descent:</strong> \(\phi(w_{k+1}) \le \phi(w_k) - \dfrac{1}{2L}\|G_{1/L}(w_k)\|_2^2\).</li><li><strong>Convex sublinear rate:</strong> \[\phi(w_K) - \phi(w^\star) \;\le\; \frac{L\|w_0 - w^\star\|_2^2}{2 K} \;=\; O\!\left(\frac{1}{K}\right).\]</li><li><strong>Strongly convex \(f\) (\(\mu &gt; 0\)):</strong> \(\|w_K - w^\star\|_2^2 \le \left(1 - \dfrac{\mu}{L}\right)^{\!K}\|w_0 - w^\star\|_2^2\) (linear convergence!).</li></ol></blockquote>
-<ul><li><strong>Takeaway:</strong> By handling \(r(w)\) implicitly through its prox, ISTA <strong>completely bypasses</strong> the \(O(1/\sqrt{K})\) nonsmooth bottleneck! <em>(Full proof in Appendix A.)</em></li></ul>
+<ul><li><strong>Takeaway:</strong> By handling \(r(w)\) implicitly through its prox, ISTA <strong>completely bypasses</strong> the \(O(1/\sqrt{K})\) nonsmooth bottleneck! <em>(Full proof available in <strong>Appendix A</strong> at the end of the slides.)</em></li></ul>
 <div class="nb-sec-tag">3 · FISTA Acceleration</div><h2 id="fista-optimal-o-1-k-acceleration-for-composite-problems"><span class="sec-num">§8</span>FISTA: Optimal O(1/K²) Acceleration for Composite Problems</h2><p>Just as Nesterov accelerated smooth GD from \(O(1/K)\) to \(O(1/K^2)\) in Lecture 9, <strong>Beck &amp; Teboulle (2009)</strong> introduced <strong>FISTA</strong> (<em>Fast ISTA</em>, Bubeck §5.1):</p>
 <p>Initialize \(y_0 = w_0\), \(t_0 = 1\). For \(k = 0, 1, \dots\): \[w_{k+1} = \operatorname{prox}_{\frac{1}{L} r}\!\left(y_k - \frac{1}{L}\nabla f(y_k)\right), \qquad t_{k+1} = \frac{1 + \sqrt{1 + 4 t_k^2}}{2}, \qquad y_{k+1} = w_{k+1} + \frac{t_k - 1}{t_{k+1}}(w_{k+1} - w_k).\]</p>
 <blockquote><p><strong>Theorem (Beck–Teboulle 2009 / Bubeck Thm. 5.1):</strong> Under the same convex \(L\)-smooth + convex \(r\) assumptions as ISTA, FISTA achieves: \[\phi(w_K) - \phi(w^\star) \;\le\; \frac{2 L \|w_0 - w^\star\|_2^2}{(K + 1)^2} \;=\; O\!\left(\frac{1}{K^2}\right).\]</p></blockquote>
@@ -228,7 +228,7 @@ plt.tight_layout(); plt.show()</code></pre><div class="nb-output"><div class="nb
     <ul>
       <li><strong>Primary:</strong> <a href="https://arxiv.org/pdf/1405.4980" target="_blank" rel="noopener">Bubeck</a> §5.1 (3 pp, ISTA &amp; FISTA).</li>
       <li><strong>Optional:</strong> <a href="https://sites.math.washington.edu/~ddrusv/crs/Math_516_2021/bookwithindex.pdf" target="_blank" rel="noopener">Drusvyatskiy</a> §6.1 (Proximal gradient analysis).</li>
-      <li><strong>Next week:</strong> <em>Meeting 13 (Tue Mar 2)</em> Midterm Review · <em>Meeting 14 (Thu Mar 4)</em> <strong>Midterm Exam</strong> (Units 1–2)!</li>
+      <li><strong>Next week:</strong> <em>Meeting 13 (Tue Mar 2)</em> Midterm Review · <em>Meeting 14 (Thu Mar 4)</em> <strong>Midterm Exam</strong> (Units 1–2)! <em>(See <strong>Appendix B</strong> at the end of the slides for the Unit 2 Solver Guide &amp; Midterm Checklist.)</em></li>
     </ul>
   </div>
 </div>

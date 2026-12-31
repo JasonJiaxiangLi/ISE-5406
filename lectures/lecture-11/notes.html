@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Lecture 11: Conjugate Gradient Method (Notes &amp; Code) · ISE 5406</title>
 <link rel="icon" href="../../assets/mark.svg" type="image/svg+xml">
-<link rel="stylesheet" href="../../assets/notebook.css?v=14">
+<link rel="stylesheet" href="../../assets/notebook.css?v=15">
 <script>
 window.MathJax = {
   tex: { inlineMath: [['\\(', '\\)']], displayMath: [['\\[', '\\]']] },
@@ -13,8 +13,8 @@ window.MathJax = {
   options: { enableMenu: false }
 };
 </script>
-<script defer src="../../assets/math/tex-svg.js?v=14"></script>
-<script defer src="../../assets/notebook.js?v=14"></script>
+<script defer src="../../assets/math/tex-svg.js?v=15"></script>
+<script defer src="../../assets/notebook.js?v=15"></script>
 </head>
 <body>
 <div class="sb-backdrop" aria-hidden="true"></div>
@@ -101,7 +101,7 @@ plt.rcParams.update({<span class="tok-str">&quot;axes.spines.top&quot;</span>: <
 <div class="nb-sec-tag">1 · Q-Conjugate Directions (2/2)</div><h2 id="proof-why-q-conjugacy-guarantees-exact-d-step-termination"><span class="sec-num">§4</span>Proof: Why Q-Conjugacy Guarantees Exact d-Step Termination</h2><p><em>Idea:</em> Expand residual \(r_k = Q w_k - b\) in the \(p_j\) basis and watch \(Q\)-conjugacy kill every cross term \(j \ne i\)!</p>
 <p><strong>Step 1 (Residual expansion):</strong> Since \(w_k = w_0 + \sum_{j=0}^{k-1}\alpha_j p_j\), \[r_k = Q w_k - b = (Q w_0 - b) + \sum_{j=0}^{k-1}\alpha_j Q p_j = r_0 + \sum_{j=0}^{k-1}\alpha_j Q p_j.\]</p>
 <details class="nb-dropdown"><summary>Show worked derivation / answer</summary><div class="nb-dropdown-body"><p><strong>Step 2 (Inner product with \(p_i\) for any \(i &lt; k\)):</strong> \[r_k^\top p_i = r_0^\top p_i + \sum_{j=0}^{k-1}\alpha_j (p_j^\top Q p_i) \;\overset{Q\text{-conj}}{=}\; r_0^\top p_i + \alpha_i(p_i^\top Q p_i) \;\overset{r_i^\top p_i = r_0^\top p_i}{=}\; r_i^\top p_i + \alpha_i(p_i^\top Q p_i) \;\overset{\text{exact LS}}{=}\; 0.\]</p>
-<p><strong>Step 3 (Basis termination at \(k = d\)):</strong> \(r_d \perp \{p_0, \dots, p_{d-1}\}\) (a basis of \(\mathbb{R}^d\)) \(\implies r_d = 0 \implies Q w_d = b \implies w_d = w^\star\)! <em>(Subspace optimality proved in Appendix A.)</em> \(\square\)</p></div></details>
+<p><strong>Step 3 (Basis termination at \(k = d\)):</strong> \(r_d \perp \{p_0, \dots, p_{d-1}\}\) (a basis of \(\mathbb{R}^d\)) \(\implies r_d = 0 \implies Q w_d = b \implies w_d = w^\star\)! <em>(Subspace optimality &amp; Krylov conjugacy proved in <strong>Appendix A</strong> at the end of the slides.)</em> \(\square\)</p></div></details>
 <div class="nb-sec-tag">1 · Interactive Visualization</div><h2 id="exact-ls-gd-zigzag-vs-exact-2-step-conjugate-gradient"><span class="sec-num">§5</span>Exact-LS GD Zigzag vs. Exact 2-Step Conjugate Gradient</h2><p>Drag \(\kappa \in [1.5, 25]\) on \(f(w) = \frac{1}{2}(w_1^2 + \kappa w_2^2)\): exact-LS GD zigzags orthogonally while CG lands on \(w^\star = 0\) in <strong>2 steps</strong> (\(p_0^\top Q p_1 = 0\))!</p>
 <div class="nb-cell" id="cell-l11-nb-plot1"><div class="nb-cell-bar"><span class="nb-in-tag">In [2]: &nbsp;Python</span><button type="button" class="nb-copy-btn" aria-label="Copy Python code">Copy</button></div><pre class="nb-code-pre"><code><span class="tok-com"># Figure 1 reproduction: Exact-LS GD zigzag vs. 2-step CG on f(w) = 0.5*(w1^2 + kappa*w2^2)</span>
 kappa = <span class="tok-num">10.0</span>
@@ -149,7 +149,7 @@ plt.tight_layout(); plt.show()</code></pre><div class="nb-output"><div class="nb
 <p>Start with \(r_0 = Q w_0 - b\) and \(p_0 = -r_0\). At step \(k = 0, 1, \dots\) (while \(\|r_k\|_2 &gt; \varepsilon\)):</p>
 <p>\[\alpha_k = \frac{r_k^\top r_k}{p_k^\top Q p_k}, \qquad w_{k+1} = w_k + \alpha_k p_k, \qquad r_{k+1} = r_k + \alpha_k Q p_k,\] \[\beta_k = \frac{r_{k+1}^\top r_{k+1}}{r_k^\top r_k}, \qquad p_{k+1} = -r_{k+1} + \beta_k p_k.\]</p>
 <p><strong>Why is this miraculous?</strong></p>
-<ol><li><strong>Local conjugacy \(\implies\) global conjugacy:</strong> Choosing \(\beta_k\) so \(p_{k+1}^\top Q p_k = 0\) automatically makes \(p_{k+1}\) <strong>\(Q\)-conjugate to ALL previous directions</strong> \(p_0, \dots, p_{k-1}\) AND makes residuals mutually orthogonal (\(r_i^\top r_j = 0\), \(i \neq j\))! <em>(Proof in Appendix A.)</em></li><li><strong>Tiny cost:</strong> Only <strong>1 matrix-vector product</strong> \(q_k = Q p_k\) per step and <strong>4 vectors</strong> (\(w_k, r_k, p_k, q_k\)) in memory!</li></ol>
+<ol><li><strong>Local conjugacy \(\implies\) global conjugacy:</strong> Choosing \(\beta_k\) so \(p_{k+1}^\top Q p_k = 0\) automatically makes \(p_{k+1}\) <strong>\(Q\)-conjugate to ALL previous directions</strong> \(p_0, \dots, p_{k-1}\) AND makes residuals mutually orthogonal (\(r_i^\top r_j = 0\), \(i \neq j\))! <em>(Proof available in <strong>Appendix A</strong> at the end of the slides.)</em></li><li><strong>Tiny cost:</strong> Only <strong>1 matrix-vector product</strong> \(q_k = Q p_k\) per step and <strong>4 vectors</strong> (\(w_k, r_k, p_k, q_k\)) in memory!</li></ol>
 <div class="nb-sec-tag">2 · Worked Example (1/2)</div><h2 id="worked-hand-calculation-of-linear-cg-in-step-k-0"><span class="sec-num">§7</span>Worked Hand Calculation of Linear CG in ℝ² — Step k = 0</h2><p>Solve \(Q w = b\) from \(w_0 = (0, 0)^\top\) with \(Q = \begin{pmatrix}4 &amp; 1\\ 1 &amp; 3\end{pmatrix} \succ 0\), \(b = \begin{pmatrix}1\\ 2\end{pmatrix}\) (exact \(w^\star = \bigl(\frac{1}{11},\, \frac{7}{11}\bigr)^\top\)):</p>
 <ul><li><strong>Init:</strong> \(r_0 = Q w_0 - b = \begin{pmatrix}-1\\ -2\end{pmatrix}\), \(\quad p_0 = -r_0 = \begin{pmatrix}1\\ 2\end{pmatrix}\), \(\quad r_0^\top r_0 = 5\).</li></ul>
 <ul><li><strong>Step \(k = 0\) (steepest descent step):</strong> \[Q p_0 = \begin{pmatrix}6\\ 7\end{pmatrix}, \qquad p_0^\top Q p_0 = 20 \quad\Longrightarrow\quad \alpha_0 = \frac{r_0^\top r_0}{p_0^\top Q p_0} = \frac{5}{20} = \frac{1}{4}.\] \[w_1 = w_0 + \frac{1}{4}p_0 = \begin{pmatrix}1/4\\ 1/2\end{pmatrix}, \qquad r_1 = r_0 + \frac{1}{4}Q p_0 = \begin{pmatrix}1/2\\ -1/4\end{pmatrix}.\]</li></ul>
@@ -219,7 +219,7 @@ plt.tight_layout(); plt.show()</code></pre><div class="nb-output"><div class="nb
     <h3>1 · Preconditioned CG (PCG)</h3>
     <p>Choose an easy-to-invert SPD matrix \(M \approx Q\) (e.g., diagonal Jacobi \(M = \operatorname{diag}(Q)\) or incomplete Cholesky) and implicitly solve:</p>
     <p>\[(M^{-1/2} Q M^{-1/2})\, z = M^{-1/2} b.\]</p>
-    <p>Convergence depends on \(\kappa(M^{-1}Q) \ll \kappa(Q)\) and clustering of \(\Lambda(M^{-1}Q)\)! <em>(Algorithm in Appendix B.)</em></p>
+    <p>Convergence depends on \(\kappa(M^{-1}Q) \ll \kappa(Q)\) and clustering of \(\Lambda(M^{-1}Q)\)! <em>(Full PCG algorithm available in <strong>Appendix B</strong> at the end of the slides.)</em></p>
   </div>
   <div class="ise-card tone-teal">
     <h3>2 · Truncated Newton–CG (Hessian-Free)</h3>

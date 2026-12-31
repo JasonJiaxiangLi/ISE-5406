@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Lecture 7: Strong Convexity &amp; Unconstrained Local Tests (Notes &amp; Code) · ISE 5406</title>
 <link rel="icon" href="../../assets/mark.svg" type="image/svg+xml">
-<link rel="stylesheet" href="../../assets/notebook.css?v=14">
+<link rel="stylesheet" href="../../assets/notebook.css?v=15">
 <script>
 window.MathJax = {
   tex: { inlineMath: [['\\(', '\\)']], displayMath: [['\\[', '\\]']] },
@@ -13,8 +13,8 @@ window.MathJax = {
   options: { enableMenu: false }
 };
 </script>
-<script defer src="../../assets/math/tex-svg.js?v=14"></script>
-<script defer src="../../assets/notebook.js?v=14"></script>
+<script defer src="../../assets/math/tex-svg.js?v=15"></script>
+<script defer src="../../assets/notebook.js?v=15"></script>
 </head>
 <body>
 <div class="sb-backdrop" aria-hidden="true"></div>
@@ -97,7 +97,7 @@ plt.rcParams.update({<span class="tok-str">&quot;axes.spines.top&quot;</span>: <
 <blockquote><p><strong>Hierarchy:</strong> \(\mu\)-strongly convex \(\implies\) strictly convex \(\implies\) convex. Neither reverse implication holds (\(w^4\) and \(\log(1+e^{-w})\) are strictly convex with \(\mu = 0\)!).</p></blockquote>
 <div class="nb-sec-tag">Strong Convexity · Characterizations</div><h2 id="equivalent-characterizations-of-strong-convexity"><span class="sec-num">§2</span>Equivalent Characterizations of μ-Strong Convexity</h2><p>Applying Lecture 5&#x27;s first- and second-order tests directly to \(h(w) := f(w) - \tfrac{\mu}{2}\|w\|_2^2\) gives three equivalent characterizations (for \(\mu &gt; 0\)):</p>
 <ol><li><strong>Quadratic lower bound (\(f \in C^1\)):</strong> \[f(y) \ge f(w) + \nabla f(w)^\top(y - w) + \frac{\mu}{2}\|y - w\|_2^2 \qquad \forall\, w, y \in \mathbb{R}^d.\]</li><li><strong>Strong monotonicity (\(f \in C^1\)):</strong> \[\bigl(\nabla f(y) - \nabla f(w)\bigr)^\top(y - w) \ge \mu\|y - w\|_2^2 \qquad \forall\, w, y \in \mathbb{R}^d.\]</li><li><strong>Uniformly positive-definite Hessian (\(f \in C^2\)):</strong> \[\nabla^2 f(w) \succeq \mu I \;\Longleftrightarrow\; \lambda_{\min}\bigl(\nabla^2 f(w)\bigr) \ge \mu \qquad \forall\, w \in \mathbb{R}^d.\]</li></ol>
-<blockquote><p><strong>Instant ML payoff:</strong> For any convex loss \(L(w)\) (including unattained separable logistic loss!), adding \(\tfrac{\lambda}{2}\|w\|_2^2\) (\(\lambda &gt; 0\)) automatically makes \(L_\lambda(w)\) <strong>\(\lambda\)-strongly convex</strong>!</p></blockquote>
+<blockquote><p><strong>Instant ML payoff:</strong> For any convex loss \(L(w)\) (including unattained separable logistic loss!), adding \(\tfrac{\lambda}{2}\|w\|_2^2\) (\(\lambda &gt; 0\)) automatically makes \(L_\lambda(w)\) <strong>\(\lambda\)-strongly convex</strong>! <em>(Explicit strong-convexity constants \(\mu\) for Ridge and regularized logistic loss are computed in <strong>Appendix B</strong> at the end of the slides.)</em></p></blockquote>
 <div class="nb-sec-tag">Strong Convexity · Key Consequences</div><h2 id="existence-quadratic-growth-and-the-pl-inequality"><span class="sec-num">§3</span>Existence, Quadratic Growth, and the PL Inequality</h2><p>If \(f \in C^1(\mathbb{R}^d)\) is <strong>\(\mu\)-strongly convex</strong> (\(\mu &gt; 0\)), three powerful guarantees follow immediately:</p>
 <div class="ise-grid-3">
   <div class="ise-card">
@@ -115,7 +115,7 @@ plt.rcParams.update({<span class="tok-str">&quot;axes.spines.top&quot;</span>: <
     <p>Small gradient norm forces near-global optimality—driving linear GD convergence (Lecture 9)!</p>
   </div>
 </div>
-<blockquote><p>Full 4-line derivations of Quadratic Growth and the Polyak–Łojasiewicz (PL) inequality are provided in <strong>Appendix A</strong>.</p></blockquote>
+<blockquote><p>Full 4-line derivations of Quadratic Growth and the Polyak–Łojasiewicz (PL) inequality are available in <strong>Appendix A</strong> at the end of the slides.</p></blockquote>
 <div class="nb-sec-tag">Strong Convexity · Interactive Geometry</div><h2 id="quadratic-lower-bound-regularized-logistic-loss-vs-w"><span class="sec-num">§4</span>Quadratic Lower Bound: Regularized Logistic Loss vs. w⁴</h2><p>Compare \(L_\lambda(w) = \log(1 + e^{-w}) + \tfrac{\lambda}{2}w^2\) against \(w^4\): drag anchor \(w_0\) and curvature \(\lambda\) to see the supporting parabola \(f(w_0) + f'(w_0)(w - w_0) + \tfrac{\mu}{2}(w - w_0)^2\).</p>
 <div class="nb-cell" id="cell-l07-nb-fig1"><div class="nb-cell-bar"><span class="nb-in-tag">In [2]: &nbsp;Python</span><button type="button" class="nb-copy-btn" aria-label="Copy Python code">Copy</button></div><pre class="nb-code-pre"><code><span class="tok-com"># Figure 7.1: Tangent line vs. mu-quadratic lower bound for regularized logistic loss vs. w^4</span>
 w = np.linspace(-<span class="tok-num">2.2</span>, <span class="tok-num">2.5</span>, <span class="tok-num">300</span>)

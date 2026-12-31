@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Lecture 9: Convergence Rates, Conditioning &amp; Acceleration (Notes &amp; Code) · ISE 5406</title>
 <link rel="icon" href="../../assets/mark.svg" type="image/svg+xml">
-<link rel="stylesheet" href="../../assets/notebook.css?v=14">
+<link rel="stylesheet" href="../../assets/notebook.css?v=15">
 <script>
 window.MathJax = {
   tex: { inlineMath: [['\\(', '\\)']], displayMath: [['\\[', '\\]']] },
@@ -13,8 +13,8 @@ window.MathJax = {
   options: { enableMenu: false }
 };
 </script>
-<script defer src="../../assets/math/tex-svg.js?v=14"></script>
-<script defer src="../../assets/notebook.js?v=14"></script>
+<script defer src="../../assets/math/tex-svg.js?v=15"></script>
+<script defer src="../../assets/notebook.js?v=15"></script>
 </head>
 <body>
 <div class="sb-backdrop" aria-hidden="true"></div>
@@ -160,7 +160,7 @@ plt.tight_layout(); plt.show()</code></pre><div class="nb-output"><div class="nb
 <p><strong>Theorem (Nemirovski–Yudin / Nesterov; Bubeck §3.5).</strong> For \(d\) large enough (\(K \le d/2\)), there exist \(L\)-smooth objectives forcing:</p>
 <ul><li><strong>Smooth convex:</strong> \(f(w_K) - f^\star \ge \dfrac{3L\|w_0 - w^\star\|_2^2}{32(K + 1)^2} \implies \Omega(1/\sqrt{\varepsilon})\) oracle calls.</li><li><strong>Smooth \(\mu\)-strongly convex:</strong> \(f(w_K) - f^\star \ge \dfrac{\mu}{2}\!\left(\dfrac{\sqrt{\kappa} - 1}{\sqrt{\kappa} + 1}\right)^{\!2K}\!\|w_0 - w^\star\|_2^2 \implies \Omega\!\left(\sqrt{\kappa}\log\dfrac{1}{\varepsilon}\right)\) calls.</li></ul>
 <table><thead><tr><th style="text-align:left">Smooth function class</th><th style="text-align:left">Standard GD</th><th style="text-align:left">First-Order Lower Bound</th><th style="text-align:left"><strong>Nesterov AGD (Optimal!)</strong></th></tr></thead><tbody><tr><td style="text-align:left"><strong>Convex</strong></td><td style="text-align:left">\(O(1/K)\)</td><td style="text-align:left">\(\Omega(1/K^2)\)</td><td style="text-align:left"><strong>\(O(1/K^2)\)</strong></td></tr><tr><td style="text-align:left"><strong>\(\mu\)-Strongly convex</strong></td><td style="text-align:left">\(O(\kappa \log\frac{1}{\varepsilon})\)</td><td style="text-align:left">\(\Omega(\sqrt{\kappa}\log\frac{1}{\varepsilon})\)</td><td style="text-align:left"><strong>\(O(\sqrt{\kappa}\log\frac{1}{\varepsilon})\)</strong></td></tr></tbody></table>
-<blockquote><p><strong>Gap:</strong> Vanilla GD is <strong>strictly suboptimal</strong> — closing \(\kappa \to \sqrt{\kappa}\) cuts gradient calls by \(10\times\) at \(\kappa = 100\)! <em>(Proof in Appendix C.)</em></p></blockquote>
+<blockquote><p><strong>Gap:</strong> Vanilla GD is <strong>strictly suboptimal</strong> — closing \(\kappa \to \sqrt{\kappa}\) cuts gradient calls by \(10\times\) at \(\kappa = 100\)! <em>(Lower-bound construction is in <strong>Appendix C</strong> at the end of the slides.)</em></p></blockquote>
 <div class="nb-sec-tag">Optimal First-Order Method · Nesterov AGD</div><h2 id="nesterov-s-accelerated-gradient-descent-agd"><span class="sec-num">§12</span>Nesterov’s Accelerated Gradient Descent (AGD)</h2><p>Nesterov (1983) closed the lower-bound gap completely using a simple <strong>two-sequence look-ahead extrapolation</strong> (\(y_0 = w_0\)):</p>
 <div class="ise-grid-2">
   <div class="ise-card tone-teal">
@@ -176,7 +176,7 @@ plt.tight_layout(); plt.show()</code></pre><div class="nb-output"><div class="nb
     <p>Rate (Bubeck Thm. 3.19): \(f(y_K) - f^\star \le \dfrac{2L\|w_0 - w^\star\|_2^2}{(K + 1)^2}\).</p>
   </div>
 </div>
-<blockquote><p><strong>Why look-ahead matters:</strong> Evaluating \(\nabla f\) at the <em>extrapolated</em> point \(w_k\) (rather than \(y_k\) as in Polyak Heavy-Ball) applies automatic braking before overshooting—guaranteeing the optimal rate for <strong>every</strong> smooth convex function!</p></blockquote>
+<blockquote><p><strong>Why look-ahead matters:</strong> Evaluating \(\nabla f\) at the <em>extrapolated</em> point \(w_k\) (rather than \(y_k\) as in Polyak Heavy-Ball) applies automatic braking before overshooting—guaranteeing the optimal rate for <strong>every</strong> smooth convex function! <em>(Estimate-sequence proof sketch in <strong>Appendix D</strong>, practical ripples/restarts in <strong>Appendix B</strong>, and interactive \(\kappa\) vs. \(\sqrt{\kappa}\) explorer in <strong>Appendix A</strong> at the end of the slides.)</em></p></blockquote>
 <div class="nb-sec-tag">Optimal First-Order Method · Interactive Comparison</div><h2 id="gd-vs-nesterov-agd-on-an-ill-conditioned-quadratic"><span class="sec-num">§13</span>GD vs. Nesterov AGD on an Ill-Conditioned Quadratic</h2><p>Drag \(\kappa \in [2, 50]\) and iteration \(K\): compare real GD (\(\eta = 1/L\)) against Nesterov AGD—notice both the dramatic \(\sqrt{\kappa}\) speedup and AGD&#x27;s classic non-monotone ripple!</p>
 <div class="nb-cell" id="cell-l09-nb-fig2"><div class="nb-cell-bar"><span class="nb-in-tag">In [3]: &nbsp;Python</span><button type="button" class="nb-copy-btn" aria-label="Copy Python code">Copy</button></div><pre class="nb-code-pre"><code><span class="tok-com"># Figure 9.2: Real GD vs. Nesterov AGD trajectories &amp; log-loss curves on kappa = 25 quadratic</span>
 kappa = <span class="tok-num">25.0</span>

@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Lecture 6: Subgradients &amp; Convex Optimality (Notes &amp; Code) · ISE 5406</title>
 <link rel="icon" href="../../assets/mark.svg" type="image/svg+xml">
-<link rel="stylesheet" href="../../assets/notebook.css?v=14">
+<link rel="stylesheet" href="../../assets/notebook.css?v=15">
 <script>
 window.MathJax = {
   tex: { inlineMath: [['\\(', '\\)']], displayMath: [['\\[', '\\]']] },
@@ -13,8 +13,8 @@ window.MathJax = {
   options: { enableMenu: false }
 };
 </script>
-<script defer src="../../assets/math/tex-svg.js?v=14"></script>
-<script defer src="../../assets/notebook.js?v=14"></script>
+<script defer src="../../assets/math/tex-svg.js?v=15"></script>
+<script defer src="../../assets/notebook.js?v=15"></script>
 </head>
 <body>
 <div class="sb-backdrop" aria-hidden="true"></div>
@@ -115,7 +115,7 @@ plt.rcParams.update({<span class="tok-str">&quot;axes.spines.top&quot;</span>: <
 <ul><li>The set of all subgradients at \(w_0\) is the <strong>subdifferential</strong> \(\partial f(w_0) \subseteq \mathbb{R}^d\).</li><li><strong>Geometric meaning (Lecture 3 + 4):</strong> Rewriting \(g^\top(w - w_0) - (t - f(w_0)) \le 0\) for all \((w, t) \in \operatorname{epi}(f)\) shows that \((g, -1) \in \mathbb{R}^{d+1}\) is the normal of a <strong>non-vertical supporting hyperplane</strong> to \(\operatorname{epi}(f)\) at \((w_0, f(w_0))\)!</li></ul>
 <blockquote><p>Every smooth convex function has a unique tangent hyperplane; at a kink, an entire <strong>fan of supporting hyperplanes</strong> touches \((w_0, f(w_0))\) from below.</p></blockquote>
 <div class="nb-sec-tag">Subgradients · Core Properties</div><h2 id="fundamental-properties-of-the-subdifferential"><span class="sec-num">§3</span>Fundamental Properties of the Subdifferential</h2><p>Let \(f : \mathbb{R}^d \to \mathbb{R}\) be convex (finite everywhere on \(\mathbb{R}^d\)). For every \(w_0 \in \mathbb{R}^d\):</p>
-<ol><li><strong>Nonemptiness (Existence):</strong> \(\partial f(w_0) \ne \emptyset\) at every point (proved in Appendix A by applying Lecture 3&#x27;s Supporting Hyperplane Theorem to \(\operatorname{epi}(f)\)!).</li><li><strong>Closed &amp; convex:</strong> \(\partial f(w_0) = \bigcap_{w \in \mathbb{R}^d} \{g : g^\top(w - w_0) \le f(w) - f(w_0)\}\) is an intersection of closed halfspaces \(\implies\) <strong>closed and convex</strong> (in fact compact!).</li><li><strong>Smooth specialization:</strong> If \(f\) is differentiable at \(w_0\), then \(\partial f(w_0) = \{\nabla f(w_0)\}\) is a <strong>singleton</strong>.</li><li><strong>Sum &amp; scaling rules:</strong> For convex \(f_1, f_2\) on \(\mathbb{R}^d\) and \(\alpha \ge 0\), \[\partial(\alpha f_1)(w_0) = \alpha\,\partial f_1(w_0), \qquad \partial(f_1 + f_2)(w_0) = \partial f_1(w_0) + \partial f_2(w_0).\]</li></ol>
+<ol><li><strong>Nonemptiness (Existence):</strong> \(\partial f(w_0) \ne \emptyset\) at every point <em>(proved in <strong>Appendix A</strong> at the end of the slides via Lecture 3&#x27;s Supporting Hyperplane Theorem on \(\operatorname{epi}(f)\))</em>.</li><li><strong>Closed &amp; convex:</strong> \(\partial f(w_0) = \bigcap_{w \in \mathbb{R}^d} \{g : g^\top(w - w_0) \le f(w) - f(w_0)\}\) is an intersection of closed halfspaces \(\implies\) <strong>closed and convex</strong> (in fact compact!).</li><li><strong>Smooth specialization:</strong> If \(f\) is differentiable at \(w_0\), then \(\partial f(w_0) = \{\nabla f(w_0)\}\) is a <strong>singleton</strong>.</li><li><strong>Sum &amp; scaling rules:</strong> For convex \(f_1, f_2\) on \(\mathbb{R}^d\) and \(\alpha \ge 0\), \[\partial(\alpha f_1)(w_0) = \alpha\,\partial f_1(w_0), \qquad \partial(f_1 + f_2)(w_0) = \partial f_1(w_0) + \partial f_2(w_0).\]</li></ol>
 <blockquote><p>Because \(\partial(f_1 + f_2)\) adds subdifferentials, smooth + nonsmooth composite objectives like \(\frac{1}{2n}\|Xw-y\|_2^2 + \lambda\|w\|_1\) differentiate cleanly piece by piece!</p></blockquote>
 <div class="nb-sec-tag">Subgradients · Interactive Geometry</div><h2 id="supporting-lines-and-the-subdifferential-fan-at-kinks"><span class="sec-num">§4</span>Supporting Lines and the Subdifferential Fan at Kinks</h2><p>Choose \(|w|\), Hinge Loss \(\max(0, 1 - w)\), or 1D LASSO, then drag anchor \(w_0\) and slope \(g\): test whether \(f(w_0) + g(w - w_0) \le f(w)\) holds globally!</p>
 <div class="nb-cell" id="cell-l06-nb-fig1"><div class="nb-cell-bar"><span class="nb-in-tag">In [2]: &nbsp;Python</span><button type="button" class="nb-copy-btn" aria-label="Copy Python code">Copy</button></div><pre class="nb-code-pre"><code><span class="tok-com"># Figure 6.1: Subdifferential fan at kinks of |w| and hinge loss max(0, 1 - w)</span>
@@ -178,7 +178,7 @@ plt.tight_layout(); plt.show()</code></pre><div class="nb-output"><div class="nb
 <div class="nb-sec-tag">Constrained Convex Optimization · Worked Proof</div><h2 id="proof-normal-cone-interpretation"><span class="sec-num">§10</span>Proof &amp; Normal-Cone Interpretation</h2><p><strong>(\(\Longleftarrow\)) Sufficiency (Recap L5 tangent bound):</strong> For every \(w \in S\), \[f(w) \;\overset{\text{convex (L5)}}{\ge}\; f(w^\star) + \nabla f(w^\star)^\top(w - w^\star) \;\overset{\text{VI}}{\ge}\; f(w^\star).\]</p>
 <p><em>Idea for (\(\implies\)):</em> Test feasible segment \(w^\star + t(w - w^\star) \overset{\text{convex } S}{\in} S\) for \(t \in (0, 1]\) and let \(t \downarrow 0\)!</p>
 <details class="nb-dropdown"><summary>Show worked derivation / answer</summary><div class="nb-dropdown-body"><p>Optimality gives \(\dfrac{f(w^\star + t(w - w^\star)) - f(w^\star)}{t} \overset{\text{opt}}{\ge} 0 \xrightarrow{t \downarrow 0} \nabla f(w^\star)^\top(w - w^\star) \ge 0\).</p>
-<p>Rewriting via the <strong>normal cone</strong> \(N_S(w^\star) := \{v : v^\top(w - w^\star) \le 0\;\forall w \in S\}\): \[-\nabla f(w^\star) \in N_S(w^\star).\] <em>(Special case \(f(w) = \frac{1}{2}\|w - z\|_2^2\): \(-\nabla f(w^\star) = z - w^\star \in N_S(w^\star)\) is Lecture 3&#x27;s projection theorem!)</em> \(\square\)</p></div></details>
+<p>Rewriting via the <strong>normal cone</strong> \(N_S(w^\star) := \{v : v^\top(w - w^\star) \le 0\;\forall w \in S\}\): \[-\nabla f(w^\star) \in N_S(w^\star).\] <em>(Special case \(f(w) = \frac{1}{2}\|w - z\|_2^2\): \(-\nabla f(w^\star) = z - w^\star \in N_S(w^\star)\) is Lecture 3&#x27;s projection theorem; the nonsmooth extension \(0 \in \partial f(w^\star) + N_S(w^\star)\) is in <strong>Appendix B</strong> at the end of the slides.)</em> \(\square\)</p></div></details>
 <div class="nb-sec-tag">Constrained Convex Optimization · Interactive Geometry</div><h2 id="boundary-optimum-with-nonzero-gradient"><span class="sec-num">§11</span>Boundary Optimum with Nonzero Gradient</h2><p>Minimize \(f(w) = \tfrac{1}{2}\|w - c\|_2^2\) on the convex box \(S = [0, 1.8] \times [0, 1.1]\): move target \(c\) inside vs. outside \(S\) to compare interior (\(\nabla f = 0\)) and boundary (\(-\nabla f \in N_S(w^\star)\)) optima!</p>
 <div class="nb-cell" id="cell-l06-nb-fig3"><div class="nb-cell-bar"><span class="nb-in-tag">In [4]: &nbsp;Python</span><button type="button" class="nb-copy-btn" aria-label="Copy Python code">Copy</button></div><pre class="nb-code-pre"><code><span class="tok-com"># Figure 6.3: Boundary optimum on box [0,1.8]x[0,1.1] with nonzero negative gradient in normal cone</span>
 c = np.array([<span class="tok-num">2.5</span>, <span class="tok-num">1.5</span>])

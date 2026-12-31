@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Lecture 2: Convex Sets, Compactness &amp; Attainment (Notes &amp; Code) · ISE 5406</title>
 <link rel="icon" href="../../assets/mark.svg" type="image/svg+xml">
-<link rel="stylesheet" href="../../assets/notebook.css?v=14">
+<link rel="stylesheet" href="../../assets/notebook.css?v=15">
 <script>
 window.MathJax = {
   tex: { inlineMath: [['\\(', '\\)']], displayMath: [['\\[', '\\]']] },
@@ -13,8 +13,8 @@ window.MathJax = {
   options: { enableMenu: false }
 };
 </script>
-<script defer src="../../assets/math/tex-svg.js?v=14"></script>
-<script defer src="../../assets/notebook.js?v=14"></script>
+<script defer src="../../assets/math/tex-svg.js?v=15"></script>
+<script defer src="../../assets/notebook.js?v=15"></script>
 </head>
 <body>
 <div class="sb-backdrop" aria-hidden="true"></div>
@@ -148,7 +148,7 @@ plt.tight_layout(); plt.show()</code></pre><div class="nb-output"><div class="nb
     <p>Examples: \(\mathbb{R}_+^d\), second-order cone \(\{(w,t):\|w\|_2 \le t\}\), \(\mathbb{S}_+^d\).</p>
   </div>
 </div>
-<blockquote><p><strong>Hierarchy:</strong> Every subspace \(\implies\) affine set \(\implies\) convex set. Every convex cone is convex, and \(\operatorname{conv}(S)\) is the intersection of all convex sets containing \(S\).</p></blockquote>
+<blockquote><p><strong>Hierarchy:</strong> Every subspace \(\implies\) affine set \(\implies\) convex set. Every convex cone is convex, and \(\operatorname{conv}(S)\) is the intersection of all convex sets containing \(S\). <em>(Carathéodory’s theorem on minimal convex combinations is in <strong>Appendix A</strong> at the end of the slides.)</em></p></blockquote>
 <div class="nb-sec-tag">Convex Geometry · Preservation Calculus</div><h2 id="operations-preserving-convexity"><span class="sec-num">§4</span>Operations Preserving Convexity</h2><p>Let \(\{S_\alpha\}_{\alpha \in I}\) be a (possibly infinite) family of convex sets in \(\mathbb{R}^d\), \(S_1 \subseteq \mathbb{R}^d\), \(S_2 \subseteq \mathbb{R}^m\), and \(A \in \mathbb{R}^{m\times d},\, b \in \mathbb{R}^m\).</p>
 <ul><li><strong>Arbitrary intersection:</strong> \(\bigcap_{\alpha \in I} S_\alpha\) is convex (used to define polyhedra and sublevel intersections).</li><li><strong>Affine image &amp; preimage:</strong> \(A S_1 + b = \{Aw + b : w \in S_1\}\) and \(\{w : Aw + b \in S_2\}\) are convex.</li><li><strong>Cartesian product &amp; Minkowski sum:</strong> \(S_1 \times S_2\) and \(S_1 + S_2 = \{u + v : u \in S_1, v \in S_2\}\) are convex.</li><li><strong>Warning:</strong> Unions \(S_1 \cup S_2\) are generally <em>not</em> convex (e.g., \(\{-1\} \cup \{1\}\) misses \(0\)).</li></ul>
 <blockquote><p>Prove in 2 lines that \(S = \bigcap_{\alpha \in I} S_\alpha\) is convex whenever every \(S_\alpha\) is convex.</p></blockquote>
@@ -232,7 +232,7 @@ plt.tight_layout(); plt.show()</code></pre><div class="nb-output"><div class="nb
 <ul><li><strong>Coercivity:</strong> \(f : \mathbb{R}^d \to \mathbb{R}\) is <strong>coercive</strong> if \(\lim_{\|w\|_2 \to \infty} f(w) = +\infty\).</li><li><strong>Sublevel set:</strong> For \(\alpha \in \mathbb{R}\), \(S_\alpha = \{w \in S : f(w) \le \alpha\}\).</li></ul>
 <p><strong>Corollary (Coercive Attainment).</strong> Let \(S \subseteq \mathbb{R}^d\) be nonempty and <strong>closed</strong>, and let \(f : \mathbb{R}^d \to \mathbb{R}\) be <strong>continuous and coercive</strong>. Then \(\min_{w\in S} f(w)\) is attained.</p>
 <blockquote><p><strong>Proof idea (sublevel reduction):</strong> Pick any \(w_0 \in S\) and set \(K = \{w \in S : f(w) \le f(w_0)\}\). Why is minimizing \(f\) on \(S\) identical to minimizing \(f\) on \(K\), and why is \(K\) compact?</p></blockquote>
-<details class="nb-dropdown"><summary>Show worked derivation / answer</summary><div class="nb-dropdown-body"><ul><li><strong>Same minimizers:</strong> Every \(w \in S \setminus K\) has \(f(w) &gt; f(w_0)\), so \(\operatorname*{argmin}_S f = \operatorname*{argmin}_K f\).</li><li><strong>Nonempty &amp; closed:</strong> \(w_0 \in K \ne \emptyset\); \(f\) continuous and \(S\) closed \(\implies K\) is <strong>closed</strong>.</li><li><strong>Bounded (by coercivity):</strong> \(\lim_{\|w\|\to\infty} f(w) = +\infty \implies \exists\, R &gt; 0\) such that \(\|w\|_2 &gt; R \implies f(w) &gt; f(w_0)\), so \(K \subseteq \{w : \|w\|_2 \le R\}\).</li><li><strong>Conclude:</strong> \(K\) is nonempty and compact \(\overset{\text{Weierstrass}}{\implies}\) minimizer exists on \(K\) (hence on \(S\)). \(\square\)</li></ul></div></details>
+<details class="nb-dropdown"><summary>Show worked derivation / answer</summary><div class="nb-dropdown-body"><ul><li><strong>Same minimizers:</strong> Every \(w \in S \setminus K\) has \(f(w) &gt; f(w_0)\), so \(\operatorname*{argmin}_S f = \operatorname*{argmin}_K f\).</li><li><strong>Nonempty &amp; closed:</strong> \(w_0 \in K \ne \emptyset\); \(f\) continuous and \(S\) closed \(\implies K\) is <strong>closed</strong> <em>(proved in <strong>Appendix B</strong> at the end of the slides)</em>.</li><li><strong>Bounded (by coercivity):</strong> \(\lim_{\|w\|\to\infty} f(w) = +\infty \implies \exists\, R &gt; 0\) such that \(\|w\|_2 &gt; R \implies f(w) &gt; f(w_0)\), so \(K \subseteq \{w : \|w\|_2 \le R\}\).</li><li><strong>Conclude:</strong> \(K\) is nonempty and compact \(\overset{\text{Weierstrass}}{\implies}\) minimizer exists on \(K\) (hence on \(S\)). \(\square\)</li></ul></div></details>
 <div class="nb-sec-tag">Existence · Interactive Sublevel Sets</div><h2 id="sublevel-reduction-for-regularized-logistic-loss"><span class="sec-num">§11</span>Sublevel Reduction for Regularized Logistic Loss</h2><p>Consider \(f_\lambda(w) = \log(1 + e^{-w}) + \tfrac{\lambda}{2}w^2\) on \(S = \mathbb{R}\) with anchor \(w_0 = 0\) (\(f_\lambda(0) = \ln 2 \approx 0.693\)).</p>
 <ul><li>At \(\lambda = 0\), the sublevel set \(\{w : f_0(w) \le \ln 2\} = [0, \infty)\) is <strong>unbounded</strong> and \(\inf = 0\) is unattained.</li><li>For every \(\lambda &gt; 0\), \(\tfrac{\lambda}{2}w^2 \to +\infty\) makes \(f_\lambda\) <strong>coercive</strong>, shrinking the sublevel set to a <strong>compact</strong> interval \([0, b(\lambda)]\).</li></ul>
 <blockquote><p>Drag \(\lambda\) from \(0\) to \(0.5\) to watch the sublevel set close into a compact interval!</p></blockquote>

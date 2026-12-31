@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Lecture 8: Gradient Descent &amp; Line Search (Notes &amp; Code) · ISE 5406</title>
 <link rel="icon" href="../../assets/mark.svg" type="image/svg+xml">
-<link rel="stylesheet" href="../../assets/notebook.css?v=14">
+<link rel="stylesheet" href="../../assets/notebook.css?v=15">
 <script>
 window.MathJax = {
   tex: { inlineMath: [['\\(', '\\)']], displayMath: [['\\[', '\\]']] },
@@ -13,8 +13,8 @@ window.MathJax = {
   options: { enableMenu: false }
 };
 </script>
-<script defer src="../../assets/math/tex-svg.js?v=14"></script>
-<script defer src="../../assets/notebook.js?v=14"></script>
+<script defer src="../../assets/math/tex-svg.js?v=15"></script>
+<script defer src="../../assets/notebook.js?v=15"></script>
 </head>
 <body>
 <div class="sb-backdrop" aria-hidden="true"></div>
@@ -96,7 +96,7 @@ plt.rcParams.update({<span class="tok-str">&quot;axes.spines.top&quot;</span>: <
 <ul><li><strong>Descent direction:</strong> \(d_k \in \mathbb{R}^d\) is a <strong>descent direction</strong> at \(w_k\) if \(\nabla f(w_k)^\top d_k &lt; 0\). By first-order Taylor, \(f(w_k + \alpha d_k) = f(w_k) + \alpha \nabla f(w_k)^\top d_k + o(\alpha) &lt; f(w_k)\) for all sufficiently small \(\alpha &gt; 0\).</li><li><strong>Why negative gradient?</strong> Over unit directions \(\|d\|_2 = 1\), Cauchy–Schwarz gives \[\nabla f(w_k)^\top d \ge -\|\nabla f(w_k)\|_2 \|d\|_2 = -\|\nabla f(w_k)\|_2,\] with equality uniquely at \(d = -\dfrac{\nabla f(w_k)}{\|\nabla f(w_k)\|_2}\)!</li><li><strong>Gradient Descent (GD):</strong> chooses \(d_k = -\nabla f(w_k)\), i.e., \(w_{k+1} = w_k - \alpha_k \nabla f(w_k)\).</li></ul>
 <blockquote><p>Warning: \(-\nabla f(w_k)\) guarantees local decrease for <em>small</em> \(\alpha_k\), NOT for arbitrary large \(\alpha_k\)—choosing \(\alpha_k\) too large can overshoot and diverge!</p></blockquote>
 <div class="nb-sec-tag">Smoothness · Quadratic Upper Bound</div><h2 id="l-smoothness-and-the-descent-lemma"><span class="sec-num">§2</span>L-Smoothness and the Descent Lemma</h2><p>A function \(f \in C^1(\mathbb{R}^d)\) is <strong>\(L\)-smooth</strong> (\(L &gt; 0\)) if its gradient is \(L\)-Lipschitz: \[\|\nabla f(y) - \nabla f(w)\|_2 \le L\|y - w\|_2 \qquad \forall\, w, y \in \mathbb{R}^d.\] For \(f \in C^2(\mathbb{R}^d)\), this is equivalent to \(\|\nabla^2 f(w)\|_2 \le L\) (for convex \(f\): \(0 \preceq \nabla^2 f(w) \preceq L I\)).</p>
-<p><strong>Lemma (Descent Lemma, proved in Appendix A).</strong> If \(f\) is \(L\)-smooth, then for all \(w, y \in \mathbb{R}^d\): \[f(y) \le f(w) + \nabla f(w)^\top(y - w) + \frac{L}{2}\|y - w\|_2^2.\]</p>
+<p><strong>Lemma (Descent Lemma — proof available in Appendix A at the end of the slides).</strong> If \(f\) is \(L\)-smooth, then for all \(w, y \in \mathbb{R}^d\): \[f(y) \le f(w) + \nabla f(w)^\top(y - w) + \frac{L}{2}\|y - w\|_2^2.\]</p>
 <table><thead><tr><th style="text-align:left">Recurring ML Objective</th><th style="text-align:left">Exact / Sharp Smoothness Constant \(L\)</th></tr></thead><tbody><tr><td style="text-align:left">Least Squares \(\frac{1}{2n}\|Xw - y\|_2^2\)</td><td style="text-align:left">\(L = \frac{1}{n}\lambda_{\max}(X^\top X)\)</td></tr><tr><td style="text-align:left">Ridge Regression \(+\frac{\lambda}{2}\|w\|_2^2\)</td><td style="text-align:left">\(L = \frac{1}{n}\lambda_{\max}(X^\top X) + \lambda\)</td></tr><tr><td style="text-align:left">Binary Logistic Loss \(\frac{1}{n}\sum_i \log(1+e^{-y_i w^\top x_i})\)</td><td style="text-align:left">\(L \le \frac{1}{4n}\lambda_{\max}(X^\top X)\) (since \(p_i(1-p_i) \le \frac{1}{4}\))</td></tr></tbody></table>
 <div class="nb-sec-tag">Smoothness · Guaranteed Decrease</div><h2 id="optimal-fixed-step-size-1-l-and-stability-limit-2-l"><span class="sec-num">§3</span>Optimal Fixed Step Size η = 1/L and Stability Limit 2/L</h2><p><em>Idea:</em> Substitute \(w_{k+1} = w_k - \eta\nabla f(w_k)\) into the Descent Lemma and maximize the guaranteed drop over \(\eta &gt; 0\)!</p>
 <p>\[f(w_{k+1}) \;\overset{\text{Descent}}{\le}\; f(w_k) - \eta\|\nabla f(w_k)\|_2^2 + \frac{L\eta^2}{2}\|\nabla f(w_k)\|_2^2 = f(w_k) - \eta\!\left(1 - \frac{L\eta}{2}\right)\!\|\nabla f(w_k)\|_2^2.\]</p>
@@ -152,7 +152,7 @@ plt.tight_layout(); plt.show()</code></pre><div class="nb-output"><div class="nb
 <div class="nb-sec-tag">Inexact Line Search · Armijo Backtracking</div><h2 id="armijo-sufficient-decrease-backtracking-line-search"><span class="sec-num">§7</span>Armijo Sufficient Decrease &amp; Backtracking Line Search</h2><p>For general nonlinear/ML losses, exact 1D minimization is too expensive, and \(L\) is often unknown. Instead, require <strong>sufficient decrease</strong> (<strong>Armijo condition</strong>) with parameter \(c_1 \in (0, 1)\) (typically \(c_1 = 10^{-4}\)): \[f(w_k + \alpha d_k) \le f(w_k) + c_1 \alpha\,\nabla f(w_k)^\top d_k.\]</p>
 <p><strong>Backtracking Line Search</strong> (given \(\alpha_0 &gt; 0\), shrinkage \(\rho \in (0, 1)\) e.g. \(\rho = \tfrac{1}{2}\), and \(c_1 \in (0, 1)\)):</p>
 <ol><li>Set \(\alpha \leftarrow \alpha_0\) (often \(\alpha_0 = 1\)).</li><li><strong>While</strong> \(f(w_k + \alpha d_k) &gt; f(w_k) + c_1 \alpha \nabla f(w_k)^\top d_k\): set \(\alpha \leftarrow \rho \alpha\).</li><li>Return \(\alpha_k = \alpha\).</li></ol>
-<ul><li><strong>Why it works without knowing \(L\):</strong> Because \(c_1 &lt; 1\), the Armijo line \(f(w_k) + c_1 \alpha \nabla f(w_k)^\top d_k\) sits strictly <em>above</em> the tangent near \(\alpha = 0\), so backtracking always terminates in finitely many halvings (proved in Appendix B)!</li><li><strong>Why backtracking avoids tiny steps:</strong> Starting large (\(\alpha_0\)) and stopping at the <em>first</em> acceptable \(\rho^m \alpha_0\) keeps \(\alpha_k \ge \min\bigl(\alpha_0, \frac{2\rho(1-c_1)}{L}\bigr)\)!</li></ul>
+<ul><li><strong>Why it works without knowing \(L\):</strong> Because \(c_1 &lt; 1\), the Armijo line \(f(w_k) + c_1 \alpha \nabla f(w_k)^\top d_k\) sits strictly <em>above</em> the tangent near \(\alpha = 0\), so backtracking always terminates in finitely many halvings <em>(proved in <strong>Appendix B</strong> at the end of the slides)</em>!</li><li><strong>Why backtracking avoids tiny steps:</strong> Starting large (\(\alpha_0\)) and stopping at the <em>first</em> acceptable \(\rho^m \alpha_0\) keeps \(\alpha_k \ge \min\bigl(\alpha_0, \frac{2\rho(1-c_1)}{L}\bigr)\)!</li></ul>
 <div class="nb-sec-tag">Inexact Line Search · Interactive Explorer</div><h2 id="visualizing-armijo-backtracking-along-f-w-d"><span class="sec-num">§8</span>Visualizing Armijo Backtracking Along φ(α) = f(wₖ + αdₖ)</h2><p>Adjust Armijo slope \(c_1\) and shrinkage \(\rho\) on \(\phi(\alpha) = 5.5 - 101\alpha + 500.5\alpha^2\): watch rejected trials \(\alpha_0, \rho\alpha_0, \dots\) shrink until landing inside the shaded Armijo zone!</p>
 <div class="nb-cell" id="cell-l08-nb-fig3"><div class="nb-cell-bar"><span class="nb-in-tag">In [4]: &nbsp;Python</span><button type="button" class="nb-copy-btn" aria-label="Copy Python code">Copy</button></div><pre class="nb-code-pre"><code><span class="tok-com"># Figure 8.3: Armijo backtracking trials on f(w) = 0.5*(w1^2 + 10*w2^2) from w0=(1,1), d=(-1,-10)</span>
 phi = <span class="tok-kw">lambda</span> a: <span class="tok-num">5.5</span> - <span class="tok-num">101.0</span> * a + <span class="tok-num">500.5</span> * a**<span class="tok-num">2</span>
